@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGoogleFlightsUrl } from "../features/results/lib/google-flights-link";
+import { buildGoogleFlightsSearchUrl, buildGoogleFlightsUrl } from "../features/results/lib/google-flights-link";
 import type { RouteOption } from "../lib/types";
 
 function route(overrides: Partial<RouteOption> = {}): RouteOption {
@@ -43,5 +43,38 @@ describe("Google Flights comparison hand-off", () => {
     const parsed = new URL(buildGoogleFlightsUrl(route(), "invalid", 99)!);
     expect(parsed.searchParams.get("curr")).toBe("EUR");
     expect(parsed.searchParams.get("adults")).toBe("9");
+  });
+});
+
+describe("Google Flights hand-off from search criteria", () => {
+  const request = {
+    origins: ["KTM"], destination: "LHR", departureDate: "2027-02-15",
+    adults: 2, checkedBags: 1, allowSelfTransfer: true, allowGround: false, currency: "EUR"
+  };
+
+  it("creates a direct one-way search without requiring a provider", () => {
+    const parsed = new URL(buildGoogleFlightsSearchUrl({ ...request, tripType: "one_way" })!);
+    expect(parsed.searchParams.get("q")).toContain("Flights from KTM to LHR on 2027-02-15");
+    expect(parsed.searchParams.get("q")).toContain("2 adults");
+  });
+
+  it("includes the return date for round-trip searches", () => {
+    const parsed = new URL(buildGoogleFlightsSearchUrl({ ...request, tripType: "round_trip", returnDate: "2027-03-01" })!);
+    expect(parsed.searchParams.get("q")).toContain("returning 2027-03-01");
+  });
+
+  it("includes every independently dated leg for multi-city searches", () => {
+    const parsed = new URL(buildGoogleFlightsSearchUrl({
+      ...request, tripType: "multi_city", multiCityLegs: [
+        { origin: "KTM", destination: "DOH", departureDate: "2027-02-15" },
+        { origin: "DOH", destination: "LHR", departureDate: "2027-02-18" }
+      ]
+    })!);
+    expect(parsed.searchParams.get("q")).toContain("KTM to DOH on 2027-02-15");
+    expect(parsed.searchParams.get("q")).toContain("DOH to LHR on 2027-02-18");
+  });
+
+  it("rejects incomplete multi-city requests", () => {
+    expect(buildGoogleFlightsSearchUrl({ ...request, tripType: "multi_city", multiCityLegs: [] })).toBeNull();
   });
 });
