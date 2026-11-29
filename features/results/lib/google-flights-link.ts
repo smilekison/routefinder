@@ -71,9 +71,7 @@ export function buildGoogleFlightsUrl(
   const passengerCount = Math.max(1, Math.min(9, Math.floor(adults) || 1));
   const query = route.tripType === "round_trip" && legs.length === 2
     ? `Flights from ${legs[0].origin} to ${legs[0].destination} on ${legs[0].date} returning ${legs[1].date} ${passengerCount} adults`
-    : route.tripType === "multi_city"
-      ? `Multi-city flights: ${legs.map(leg => `${leg.origin} to ${leg.destination} on ${leg.date}`).join("; ")} · ${passengerCount} adults`
-      : `Flights from ${legs[0].origin} to ${legs[0].destination} on ${legs[0].date} ${passengerCount} adults`;
+    : `Flights from ${legs[0].origin} to ${legs[0].destination} on ${legs[0].date} ${passengerCount} adults`;
 
   const url = new URL("https://www.google.com/travel/flights");
   url.searchParams.set("q", query);
@@ -97,9 +95,10 @@ export function buildGoogleFlightsSearchUrl(request: SearchRequest): string | nu
       !/^[A-Z]{3}$/.test(leg.destination) ||
       !/^\\d{4}-\\d{2}-\\d{2}$/.test(leg.departureDate)
     )) return null;
-    query = `Multi-city flights: ${legs.map(leg =>
-      `${leg.origin} to ${leg.destination} on ${leg.departureDate}`
-    ).join("; ")} · ${passengerCount} adults`;
+    // Google Flights accepts natural-language one-way/return queries reliably.
+    // Open the first leg and let customers add the remaining multi-city legs in its UI.
+    const firstLeg = legs[0];
+    query = `Flights from ${firstLeg.origin} to ${firstLeg.destination} on ${firstLeg.departureDate} ${passengerCount} adults`;
   } else {
     const destination = request.destination?.trim().toUpperCase();
     if (!destination || !/^[A-Z]{3}$/.test(destination) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(request.departureDate)) return null;
