@@ -277,6 +277,6 @@ describe("multi-city search orchestration",()=>{
   expect(response.provider).toBe("demo");
   expect(response.routes.length).toBeGreaterThan(0);
   expect(response.routes.every(route=>route.tripType==="multi_city"&&route.dataQuality==="DEMO")).toBe(true);
-  expect(response.meta?.multiCityLegCount).toBe(2);
+  expect((response.meta as {multiCityLegCount?:number}|undefined)?.multiCityLegCount).toBe(2);
  });
 });
