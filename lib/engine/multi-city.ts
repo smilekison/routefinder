@@ -9,6 +9,9 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
   for (const current of combinations) {
    for (const option of options) {
     if (current.some(existing => existing.currency !== option.currency)) continue;
+    const previousArrival = current.at(-1)?.segments.at(-1)?.arrival;
+    const nextDeparture = option.segments[0]?.departure;
+    if (previousArrival && nextDeparture && Date.parse(nextDeparture) < Date.parse(previousArrival)) continue;
     next.push([...current, option]);
     if (next.length >= limit) break;
    }
@@ -24,8 +27,13 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
   const transferCost = items.reduce((sum, item) => sum + item.transferCost, 0);
   const overnightCost = items.reduce((sum, item) => sum + item.overnightCost, 0);
   const first = segments[0], last = segments.at(-1);
+  const firstDeparture = first?.departure;
+  const lastArrival = last?.arrival;
+  const elapsed = firstDeparture && lastArrival ? Math.round((Date.parse(lastArrival)-Date.parse(firstDeparture))/60000) : Number.NaN;
+  const durationMinutes = Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : items.reduce((sum, item) => sum + item.durationMinutes, 0);
   const itinerary = request.multiCityLegs ?? [];
   const label = itinerary.map(leg => leg.origin + " → " + leg.destination).join(" · ");
+  const airportChange = items.some((item,index) => index > 0 && items[index-1].segments.at(-1)?.to !== item.segments[0]?.from);
   return {
    id: "multi-" + index + "-" + items.map(item => item.id).join("-"),
    label: label || (first?.from ?? request.origins[0]) + " → " + (last?.to ?? request.destination),
@@ -33,14 +41,19 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
    ticketPrice, baggageCost, transferCost, overnightCost,
    totalCost: ticketPrice + baggageCost + transferCost + overnightCost,
    currency: items[0].currency,
-   durationMinutes: items.reduce((sum, item) => sum + item.durationMinutes, 0),
+   durationMinutes,
    selfTransfer: true,
-   risk: items.some(item => item.risk === "HIGH") ? "HIGH" : items.some(item => item.risk === "MEDIUM") ? "MEDIUM" : "LOW",
-   warnings: [...new Set([...items.flatMap(item => item.warnings), "Multi-city flights are priced as separate legs. Confirm every booking, baggage allowance and airport transfer independently.", "Allow enough time between planned city stays; these legs are not protected connections."])],
+   risk: items.some(item => item.risk === "HIGH") ? "HIGH" : "MEDIUM",
+   warnings: [...new Set([
+    ...items.flatMap(item => item.warnings),
+    "Multi-city flights are priced as separate legs. Confirm every booking, baggage allowance and airport transfer independently.",
+    "Allow enough time between planned city stays; these legs are not protected connections.",
+    ...(airportChange ? ["At least one multi-city leg uses a different airport from the previous arrival. Arrange and price the ground transfer."] : [])
+   ])],
    sources: [...new Set(items.flatMap(item => item.sources))],
    dataQuality: items.every(item => item.dataQuality === "LIVE") ? "LIVE" : items.some(item => item.dataQuality === "DEMO") ? "DEMO" : "ESTIMATE",
    observedAt: items.map(item => item.observedAt).filter(Boolean).sort().at(-1),
-   bookingIds: items.flatMap(item => item.bookingIds ?? (item.bookingId ? [item.bookingId] : [])),
+   bookingIds: [...new Set(items.flatMap(item => item.bookingIds ?? (item.bookingId ? [item.bookingId] : [])))],
    tripType: "multi_city" as const
   };
  });
