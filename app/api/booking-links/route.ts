@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getIgnavBookingLinks } from "@/lib/providers/ignav";
-import { getOrCreateSearchResult } from "@/lib/search-cache";
+import { buildSearchCacheKey, getOrCreateSearchResult } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
 
 const schema = z.object({
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   try {
     const input = schema.parse(await readJsonBody(request, 5_000));
     const bookingLinks = await getOrCreateSearchResult(
-      "booking-links:" + input.ignavId,
+      buildSearchCacheKey({ ignavId: input.ignavId }, { provider: "ignav", credential: process.env.IGNAV_API_KEY }),
       () => getIgnavBookingLinks(input.ignavId),
       5 * 60 * 1000,
     );
