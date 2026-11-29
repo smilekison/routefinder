@@ -17,6 +17,7 @@ import { RouteInsightStrip } from "@/features/results/components/route-insight-s
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 import { formatAirport } from "@/features/search/lib/airport-directory";
 import { SearchSummary } from "@/features/search/components/search-summary";
+import { buildGoogleFlightsSearchUrl } from "@/features/results/lib/google-flights-link";
 
 export function ResultsWorkspace() {
  const [routes,setRoutes] = useState<RouteOption[]>([]);
@@ -53,10 +54,12 @@ export function ResultsWorkspace() {
  const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
+ const googleFlightsSearchUrl = searchRequest ? buildGoogleFlightsSearchUrl(searchRequest) : null;
  function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <>
   <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
   {searchRequest && <SearchSummary request={searchRequest}/>}
+  {googleFlightsSearchUrl && <div className="notice"><strong>Want to compare directly with Google Flights?</strong><div className="small muted">Open Google Flights with your main route and travel date prefilled. Live prices and availability are shown by Google, not fetched into RouteFinder.</div><a className="text-link" href={googleFlightsSearchUrl} target="_blank" rel="noopener noreferrer">Compare this search on Google Flights ↗</a></div>}
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "ignav" && Array.isArray(meta.hubDiscovery) && (meta.hubDiscovery as unknown[]).length > 0 && <div className="notice"><strong>Global connection discovery</strong><div className="small muted">The planner checks geographically relevant hubs; the primary destination and first departure airport also get bounded two-intermediate-airport route exploration. {(meta.hubDiscovery as Array<{destination:string;strategy?:string;maxHubsPerOrigin?:number;origins?:Array<{origin:string;searched:string[];firstLegMatches:string[];connectedHubs:string[];failedHubs:string[];multiHopCombinations?:number}>}>).map(group => group.origins?.map(item => formatAirport(group.destination) + " · " + formatAirport(item.origin) + ": " + item.searched.length + " hubs checked, " + item.firstLegMatches.length + " first-leg matches, " + item.connectedHubs.length + " one-hub connections, " + (item.multiHopCombinations ?? 0) + " multi-hop options").join(" | ")).filter(Boolean).join(" · ")}</div><details><summary className="text-link">Show searched hub airports</summary><div className="small muted">{(meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched:string[];connectedHubs:string[]}>}>).map(group => group.origins?.map(item => formatAirport(item.origin) + " → " + formatAirport(group.destination) + ": " + item.searched.map(formatAirport).join(" · ") + (item.connectedHubs.length ? " · viable one-hub: " + item.connectedHubs.map(formatAirport).join(", ") : "")).join(" | ")).filter(Boolean).join(" | ")}</div></details></div>}
