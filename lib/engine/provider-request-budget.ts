@@ -31,3 +31,15 @@ export function createProviderRequestBudget(profile: SearchProfile): ProviderReq
     }
   };
 }
+
+export function reserveAvailableOrigins(
+  budget: ProviderRequestBudget,
+  origins: string[]
+): { selected: string[]; skipped: string[] } {
+  const count = Math.min(origins.length, budget.remaining);
+  const selected = origins.slice(0, count);
+  if (selected.length && !budget.tryReserve(selected.length)) {
+    return { selected: [], skipped: origins };
+  }
+  return { selected, skipped: origins.slice(count) };
+}
