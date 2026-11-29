@@ -271,8 +271,6 @@ export async function runSearch(input: unknown) {
   const hubDiscovery = successfulDestinationResults.flatMap(item =>
    item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []
   );
-   item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []
-  );
   const skippedOrigins = [...new Set(destinationResults.flatMap(result => result.skippedOrigins))];
   return {
    provider: "ignav",
