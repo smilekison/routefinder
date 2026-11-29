@@ -154,3 +154,14 @@ describe("fare target rule normalisation", () => {
   expect(rules[0].createdAt).toBe(new Date(0).toISOString());
  });
 });
+
+import { runSearch } from "../lib/search";
+
+describe("first-run explicit demo mode", () => {
+ it("returns sample routes without calling live providers when demo mode is requested", async () => {
+  const response = await runSearch({ origins: ["KTM"], destination: "PLQ", departureDate: "2027-02-01", tripType: "round_trip", returnDate: "2027-02-08", adults: 1, checkedBags: 1, carryOnBags: 1, cabinClass: "economy", minConnectionHours: 4, allowSelfTransfer: true, allowGround: false, currency: "EUR", demoMode: true });
+  expect(response.provider).toBe("demo");
+  expect(response.routes.length).toBeGreaterThan(0);
+  expect(response.routes.every(route => route.dataQuality === "DEMO")).toBe(true);
+ });
+});
