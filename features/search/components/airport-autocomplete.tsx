@@ -21,11 +21,11 @@ export function AirportAutocomplete({label,value,onChange}:{label:string;value:s
  useEffect(() => {
   const term = debouncedQuery.trim();
   setRemoteItems([]);
-  if (term.length < 2) { setLoading(false); return; }
+  if (term.length < 2 || process.env.NEXT_PUBLIC_LIVE_AIRPORT_AUTOCOMPLETE !== "true") { setLoading(false); return; }
   const controller = new AbortController();
   let active = true;
   setLoading(true);
-  fetch("/api/airports?q="+encodeURIComponent(term)+"&limit=8",{signal:controller.signal,cache:"no-store"})
+  fetch("/api/airports?q="+encodeURIComponent(term)+"&limit=8",{signal:controller.signal})
    .then(async response => { if (!response.ok) throw new Error("Airport provider unavailable"); return response.json(); })
    .then(data => { if(active) setRemoteItems(Array.isArray(data.airports) ? data.airports : []); })
    .catch(() => { if(active) setRemoteItems([]); })
