@@ -102,3 +102,9 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .directory-disclaimer{margin:0;color:#7b8799;font-size:11px;line-height:1.65}
 @media(max-width:900px){.directory-airline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.directory-filters{grid-template-columns:1fr 1fr}.directory-search{grid-column:1/-1}}
 @media(max-width:600px){.directory-airline-grid,.directory-filters{grid-template-columns:1fr}.directory-search{grid-column:auto}.directory-tabs{display:grid;grid-template-columns:1fr 1fr}.directory-tabs button{justify-content:center;padding:9px 6px}.directory-intro{padding:14px}}
+
+.directory-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.directory-pagination>div{display:flex;align-items:center;gap:10px}
+.directory-pagination .btn{padding:8px 11px;font-size:10px}
+.directory-pagination strong{white-space:nowrap;color:#52617a}
+@media(max-width:600px){.directory-pagination{align-items:flex-start;flex-direction:column}.directory-pagination>div{width:100%;justify-content:space-between}}
