@@ -50,7 +50,18 @@ export function BudgetPlanner() {
     try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify({ lines, currency, travellers, flightCost, limit })); } catch { /* Storage may be unavailable. */ }
   }, [lines, currency, travellers, flightCost, limit, ready]);
   const summary = useMemo(() => summariseBudget(lines, travellers, Number(flightCost) || 0, Number(limit) || 0), [lines, travellers, flightCost, limit]);
-  function exportBudget() {\n    const csv = budgetToCsv(lines, travellers, Number(flightCost) || 0, currency);\n    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));\n    const anchor = document.createElement("a");\n    anchor.href = url;\n    anchor.download = "routefinder-trip-budget-" + new Date().toISOString().slice(0, 10) + ".csv";\n    anchor.click();\n    URL.revokeObjectURL(url);\n  }\n  function addLine() {
+  function exportBudget() {
+    const csv = budgetToCsv(lines, travellers, Number(flightCost) || 0, currency);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "routefinder-trip-budget-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function addLine() {
     const value = Number(amount);
     if (!label.trim() || !Number.isFinite(value) || value <= 0 || value > 1_000_000) return;
     setLines(current => [...current, { id: crypto.randomUUID(), label: label.trim().slice(0, 80), amount: value, currency, category, perPerson }]);
