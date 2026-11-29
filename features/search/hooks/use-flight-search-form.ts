@@ -72,6 +72,8 @@ export function useFlightSearchForm() {
    }
   } else {
    if (!cleanOrigins.length || !isAirportCode(cleanDestination)) { setError("Enter valid IATA airport codes or select an airport."); return; }
+   if (destinationAirports.some(code => cleanOrigins.includes(code))) { setError("A destination airport cannot also be one of your departure airports."); return; }
+   if (destinationAirports.length > 8) { setError("Choose no more than eight destination airports."); return; }
    if (!departureDate || departureDate < today) { setError("Choose a valid future departure date."); return; }
    if (tripType === "round_trip" && (!returnDate || returnDate < departureDate)) { setError("Return date must not precede departure."); return; }
   }
