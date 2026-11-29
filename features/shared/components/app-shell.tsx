@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Bell, Bookmark, CalendarDays, LayoutDashboard, ListChecks, PlaneTakeoff, Route, Search, Settings } from "lucide-react";
+import { ArrowLeftRight, Bell, Bookmark, CalendarDays, LayoutDashboard, ListChecks, PlaneLanding, PlaneTakeoff, Route, Search, Settings } from "lucide-react";
 import { navigation } from "@/features/shared/navigation";
 import { AppFooter } from "@/features/shared/components/app-footer";
-const icons = { "layout-dashboard": LayoutDashboard, search: Search, "calendar-days": CalendarDays, route: Route, "arrow-left-right": ArrowLeftRight, "list-checks": ListChecks, bookmark: Bookmark, bell: Bell, settings: Settings };
+const icons = { "layout-dashboard": LayoutDashboard, search: Search, "calendar-days": CalendarDays, route: Route, "arrow-left-right": ArrowLeftRight, "list-checks": ListChecks, "plane-landing": PlaneLanding, bookmark: Bookmark, bell: Bell, settings: Settings };
 export function Shell({ children }: { children: React.ReactNode }) {
  const path = usePathname();
  const renderLinks = (group: "workspace"|"manage") => navigation.filter(item => item.group === group).map(item => {
