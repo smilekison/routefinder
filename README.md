@@ -1,162 +1,66 @@
 # RouteFinder
 
-A modular flight-discovery and route-planning workspace built with Next.js 15, React 19 and TypeScript. RouteFinder is designed around a simple idea: compare the complete journey, not only the headline airfare.
+A modular flight-discovery and route-planning workspace built with Next.js 15, React 19 and TypeScript. RouteFinder compares the complete journey, not only the headline airfare.
 
-## Core product capabilities
+## Core capabilities
 
-- Multi-airport search with accessible airport autocomplete and offline suggestions.
-- One-way and return flight searches with passenger, cabin, baggage, airline, stop and price preferences.
-- Live provider integration through server-side adapters, with a deterministic demo provider for first-run exploration.
-- One-click sample round-trip search from the overview; it uses demo data even when live API credentials are configured.
-- Direct and configured-hub self-transfer discovery with transfer-window checks and separate-ticket warnings.
-- Results ranking, airline/risk/duration/price filters, route insights and CSV export.
-- Route detail timelines, booking-seller handoffs and transparent itemised journey-cost breakdowns.
-- Locally saved journeys with search, filtering and sorting; side-by-side comparison of shortlisted routes.
-- Flexible-date fare exploration and local fare-target rules.
-- Connection planner for airport changes, layover duration and minimum-buffer assessment.
-- Whole-trip budget planner with shared/per-person expenses, budget limits and CSV export.
-- Travel preparation checklist with progress tracking across documents, bookings, connections and airport-day tasks.
-- Server-side request validation, bounded JSON parsing, safe API errors and secret-safe provider configuration.
+- Multi-airport, one-way and return flight search with passenger, cabin, baggage, airline, stop and price preferences.
+- Live Ignav or Amadeus provider integration and a deterministic first-run demo mode.
+- Automatic geographic self-transfer discovery across a curated global pool of major connecting airports.
+- Optional preferred hubs that expand discovery instead of restricting it.
+- Separate-ticket connection validation, route ranking, price comparison and transparent risk warnings.
+- Results workspace, journey details, seller handoffs, CSV export, saved journeys and side-by-side comparison.
+- Flexible-date exploration, local fare-target rules, travel checklist, connection planner and trip budget.
+- Modular feature folders, server-side provider adapters and validated API requests.
 
-Demo prices and itineraries are illustrative only. They are not live fares, availability or bookable offers. Saved journeys, budget data, checklist progress and fare-target rules are stored in the browser and are not synced across devices.
+Demo itineraries and prices are illustrative only. They are not live fares, availability or bookable offers. Browser-saved journeys, budgets, checklist progress and fare rules are not cloud-synchronised.
 
 ## Project structure
 
-The codebase is organised by product capability rather than concentrating behaviour in page components:
+- `app/` — Next.js pages and server API routes.
+- `features/search/` — search form, airport autocomplete, request handling and demo launch.
+- `features/results/` — results workspace, filters, route details and exports.
+- `features/calendar/`, `features/compare/`, `features/saved/`, `features/alerts/` — dedicated product workspaces.
+- `features/budget/`, `features/checklist/`, `features/connections/` — trip-planning tools.
+- `features/settings/`, `features/shared/` — provider status, navigation and shared UI utilities.
+- `lib/engine/` — route composition, geographic hub discovery, connection validation, ranking and pricing.
+- `lib/providers/` — server-side flight provider adapters.
+- `lib/validation/` — request schemas.
+- `tests/` — engine, validation, HTTP and feature-module regression tests.
 
-- `app/` — Next.js routes, layouts and server API endpoints.
-- `features/search/` — search contracts, input normalisation, request client, form state, keyboard-accessible autocomplete, offline airport suggestions and a one-click explicit demo-search launcher.
-- `features/calendar/` — flexible-date request client, strict date-window validation, search form and fare-date results.
-- `features/compare/` — saved-route comparison state, comparison cards and empty state.
-- `features/checklist/` — a locally persisted journey-readiness checklist with typed categories and progress tracking.
-- `features/budget/` — trip expense planning, group and per-person calculations, budget limits, safe local persistence and spreadsheet-ready CSV export.
-- `features/connections/` — a connection-window assessment tool for independent-ticket transfers and airport changes.
-- `features/results/` — route filters, metrics, CSV export and a dedicated results workspace; the Next.js page remains a composition layer.
-- `features/saved/` — browser-persisted itinerary shortlist with search, filtering and cost/risk/duration sorting.
-- `features/alerts/` — validated local fare-target rules and a dedicated alerts workspace.
-- `features/settings/` — provider readiness and configuration guidance.
-- `features/shared/` — navigation, constants, accessible UI primitives, hooks and utilities.
-- `lib/engine/` and `lib/providers/` — domain algorithms and provider adapters.
+## Live search configuration
 
-Feature modules own their domain logic and UI. Pages compose these modules and should remain orchestration layers, not large collections of business logic. The former root-level shell, search form, airport autocomplete and route card have been moved into their owning feature folders.
+Copy `.env.example` to `.env.local`. For live data, configure either:
 
-```text
-app/
-  api/
-    airports/
-    booking-links/
-    cheapest-dates/
-    health/
-    search/
-  alerts/
-  budget/
-  calendar/
-  checklist/
-  compare/
-  connections/
-  results/
-  saved/
-  search/
-  settings/
-features/
-  alerts/
-    components/
-    lib/
-    types.ts
-  budget/
-    components/
-    lib/
-    types.ts
-  calendar/
-    components/
-    hooks/
-    lib/
-    types.ts
-  checklist/
-    components/
-    lib/
-    types.ts
-  compare/
-    components/
-    hooks/
-  connections/
-    components/
-    lib/
-    types.ts
-  results/
-    components/
-    lib/
-    types.ts
-  saved/
-    components/
-    lib/
-  search/
-    components/
-    hooks/
-    lib/
-    types.ts
-  settings/
-    components/
-    lib/
-  shared/
-    components/
-    hooks/
-    utils/
-    constants.ts
-    navigation.ts
-    types.ts
-lib/
-  engine/
-  http/
-  providers/
-  validation/
-tests/
-```
+- `IGNAV_API_KEY` — Ignav API key; or
+- `AMADEUS_CLIENT_ID` and `AMADEUS_CLIENT_SECRET` — both required for Amadeus.
 
+No provider credentials are needed for demo mode. Keep all keys server-side and never expose them through `NEXT_PUBLIC_` variables.
 
+### Automatic transfer-hub discovery
 
-## Environment variables
+When **Discover separate-ticket hub routes** is enabled, RouteFinder no longer treats `IST,DOH,DXB` as the complete hub list. It ranks a curated global pool of 49 major connecting airports using great-circle distance and route detour, then searches up to 18 geographically relevant hubs per departure airport by default.
 
-No environment variables are compulsory for the first run. RouteFinder starts in demo mode without API credentials.
+The candidate pool includes hubs across the Middle East, South Asia, Southeast Asia, East Asia, Europe, Africa and the Americas. It can consider Istanbul, Doha, Dubai, Abu Dhabi, Muscat, Bahrain, Kuwait City, Riyadh, Jeddah, Cairo, Addis Ababa, Delhi, Mumbai, Colombo, Bangkok, Singapore, Kuala Lumpur, Hong Kong, Seoul, Tokyo, Warsaw, Vienna, Frankfurt, Munich, Amsterdam, Paris, London, Helsinki, Copenhagen, Stockholm and more.
 
-For live flight data, configure **one** provider:
+`ROUTEFINDER_HUBS` is now an optional preferred-hub list. It adds those airports to the automatic candidate pool; it does not turn off the other candidates. `ROUTEFINDER_MAX_HUBS` controls the per-origin search breadth (default 18, maximum 30). More hubs mean more provider requests and potentially slower searches. The result metadata records the candidate list, hubs actually queried, hubs with first-leg matches, hubs that produced valid connections and provider failures.
 
-| Variable | Required when | Purpose |
-|---|---|---|
-| `IGNAV_API_KEY` | Using Ignav | Ignav API key. This alone enables Ignav live search. |
-| `AMADEUS_CLIENT_ID` | Using Amadeus | Amadeus API client ID; must be set with the secret below. |
-| `AMADEUS_CLIENT_SECRET` | Using Amadeus | Amadeus API client secret; must be set with the client ID above. |
-| `IGNAV_MARKET` | Never | Optional Ignav market override. Defaults from currency (EUR=LT, GBP=GB, USD=US). |
-| `AMADEUS_BASE_URL` | Never | Optional Amadeus endpoint. Defaults to the test API at `https://test.api.amadeus.com`. |
-| `ROUTEFINDER_HUBS` | Never | Optional comma-separated self-transfer hub list. Defaults to `IST,DOH,DXB`. |
-| `ENABLE_DEMO_RESULTS` | Never | Optional demo fallback switch. Defaults to enabled unless explicitly set to `false`. |
+The current planner discovers **one intermediate hub per self-transfer itinerary**. It is not yet an exhaustive all-airport graph or a two-or-more-hub multi-stop optimiser. It only combines provider results that share the same connecting airport and meet the configured time buffer, with a maximum layover of 36 hours. If no same-day onward itinerary composes, it also tries the following arrival date. Separate tickets are not protected connections: baggage collection, immigration, terminal changes, transit visas, overnight costs and seller rules must be checked before booking.
 
-Do not configure both providers unless you intentionally want Ignav to take precedence: the current search service selects Ignav first, then Amadeus. Keep credentials server-side; never prefix them with `NEXT_PUBLIC_`.
-
-## Setup
+## Setup and checks
 
 1. Install Node.js 20.9 or newer.
 2. Copy `.env.example` to `.env.local`.
-3. For demo mode, leave provider credentials blank. No further configuration is needed.
-4. For live fares, either add `IGNAV_API_KEY`, or add both `AMADEUS_CLIENT_ID` and `AMADEUS_CLIENT_SECRET`.
-5. Install dependencies with `npm install`.
-6. Start the app with `npm run dev`.
+3. Run `npm install`.
+4. Run `npm run dev`.
+5. Run `npm run check` for type checking, unit tests and a production build.
 
-The overview includes a one-click sample round-trip search that explicitly selects demo data even when live provider credentials are configured. Demo routes and prices are illustrative only; they are not live fares, availability or bookable offers.
-
-For Ignav, create an account at https://ignav.com/signup. The first 1,000 successful requests are free; check the provider's current pricing before production use. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
-
-Set `ROUTEFINDER_HUBS` to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage provider usage.
+The overview includes a one-click demo search. Demo results are never represented as live fares.
 
 ## API
-- POST /api/search — direct fares and optional hub combinations.
-- GET /api/airports?q= — airport autocomplete.
-- POST /api/booking-links — seller links for a selected itinerary.
-- POST /api/cheapest-dates — compare a 1–31 day date window.
-- GET /api/health — provider configuration status without exposing secrets.
 
-## Important limitations
-The self-transfer composer searches a configured hub list, then searches onward flights on the arrival date and the following date. It combines results only when arrival and onward departure use the same airport, have at least four hours between them and no more than 36 hours between flights. Long overnight layovers receive an elevated risk label. It is not an exhaustive global graph. Each hub can require up to three provider calls (first leg plus up to two onward-date searches). Baggage, transit-visa eligibility, terminal changes and immigration permissions are not fully validated. Booking links are external handoffs, not ticket issuance. Fare freshness does not guarantee availability. Saved routes and alert rules are browser-local. Alert rules do not poll in the background or send email. Ground fares remain indicative. No authentication, cloud sync, payment processing or ticketing is included.
-
-## Security
-Provider requests run server-side. Never commit .env.local or expose credentials using NEXT_PUBLIC variables. Rotate exposed API keys.
+- `POST /api/search` — direct fares and optional automatic hub combinations.
+- `GET /api/airports?q=` — airport autocomplete.
+- `POST /api/booking-links` — external seller links.
+- `POST /api/cheapest-dates` — flexible-date search.
+- `GET /api/health` — provider configuration status without exposing secrets.
