@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Generate lockfile from manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
