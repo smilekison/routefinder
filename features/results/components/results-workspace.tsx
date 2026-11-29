@@ -106,6 +106,9 @@ export function ResultsWorkspace() {
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice results-notice">{notice}</div>}
   {error && <div className="error-panel" role="alert">{error}</div>}
+  {searchRequest?.allowSelfTransfer && provider === "ignav" && Number(meta.maxHubs ?? 0) === 0 && <InlineAlert tone="warning">Separate-ticket discovery is switched off on the server. Set ROUTEFINDER_SEARCH_PROFILE=balanced and ROUTEFINDER_MAX_HUBS=3 in your deployment environment, then redeploy and run the search again. The browser setting alone cannot enable provider searches.</InlineAlert>}
+  {searchRequest?.allowSelfTransfer && provider === "amadeus" && <InlineAlert tone="warning">The configured Amadeus search currently returns provider itineraries only; RouteFinder's separate-ticket combination builder requires the Ignav live-fare provider.</InlineAlert>}
+  {searchRequest?.allowSelfTransfer && provider === "demo" && <InlineAlert tone="info">Demo mode does not generate live separate-ticket combinations. Configure the Ignav live-fare provider and enable Balanced search to discover real multi-ticket routes.</InlineAlert>}
   {provider === "demo" && <ProviderDisclaimer demo/>}
   {provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
 
