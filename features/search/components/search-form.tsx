@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { AirportAutocomplete } from "./airport-autocomplete";
 import { useFlightSearchForm } from "@/features/search/hooks/use-flight-search-form";
 import { AIRPORT_SEED_COUNTRIES, formatAirportLabel } from "@/features/search/lib/airport-seed";
@@ -7,6 +8,15 @@ import { TooltipNote } from "@/features/shared/components/tooltip-note";
 
 export function SearchForm() {
  const { state:s, actions:a } = useFlightSearchForm();
+ const [airportCountries,setAirportCountries] = useState<string[]>(AIRPORT_SEED_COUNTRIES);
+ useEffect(() => {
+  const controller = new AbortController();
+  fetch("/api/airports?mode=directory&limit=1",{signal:controller.signal})
+   .then(response => response.ok ? response.json() : Promise.reject(new Error("Country directory unavailable")))
+   .then(data => { if(Array.isArray(data.countries)) setAirportCountries(data.countries); })
+   .catch(() => undefined);
+  return () => controller.abort();
+ },[]);
  return <div className="search-panel">
   <div className="mode-tabs" role="group" aria-label="Trip type">
    <button type="button" className={s.tripType === "one_way" ? "selected" : ""} aria-pressed={s.tripType === "one_way"} onClick={() => a.setTripType("one_way")}>One way</button>
@@ -25,8 +35,8 @@ export function SearchForm() {
    </div>)}
    <button className="btn secondary" type="button" onClick={a.addLeg} disabled={s.multiCityLegs.length>=6}>+ Add another flight leg</button>
   </section> : <div className="form-grid">
-   <div className="field country-picker"><label htmlFor="origin-country">ORIGIN COUNTRY · OPTIONAL</label><select id="origin-country" value={s.originCountry} onChange={event => a.chooseOriginCountry(event.target.value)}><option value="">Choose airports manually</option>{AIRPORT_SEED_COUNTRIES.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.originCountry ? "Using up to five listed airports in "+s.originCountry : "Select a country to search from several airports."}</small></div>
-   <div className="field country-picker"><label htmlFor="destination-country">DESTINATION COUNTRY · OPTIONAL</label><select id="destination-country" value={s.destinationCountry} onChange={event => a.chooseDestinationCountry(event.target.value)}><option value="">Choose a destination country</option>{AIRPORT_SEED_COUNTRIES.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.destinationCountry ? "Searching up to five listed airports in "+s.destinationCountry : "Search multiple airports across a destination country."}</small></div>
+   <div className="field country-picker"><label htmlFor="origin-country">ORIGIN COUNTRY · OPTIONAL</label><select id="origin-country" value={s.originCountry} onChange={event => a.chooseOriginCountry(event.target.value)}><option value="">Choose airports manually</option>{airportCountries.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.countryLookupLoading ? "Finding scheduled-service airports…" : s.originCountry ? "Using up to five listed airports in "+s.originCountry : "Select a country to search from several airports."}</small></div>
+   <div className="field country-picker"><label htmlFor="destination-country">DESTINATION COUNTRY · OPTIONAL</label><select id="destination-country" value={s.destinationCountry} onChange={event => a.chooseDestinationCountry(event.target.value)}><option value="">Choose a destination country</option>{airportCountries.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.destinationCountry ? "Searching up to five listed airports in "+s.destinationCountry : "Search multiple airports across a destination country."}</small></div>
    <div><AirportAutocomplete label="FROM · DEPARTURE AIRPORT" value={s.origins[0] ?? ""} onChange={value => {a.setOrigins([value]);a.setOriginCountry("");}}/><small className="muted">Additional departure airports: {s.origins.slice(1).map(formatAirportLabel).join(" · ") || "none"}</small><input className="compact-input" value={s.origins.slice(1).join(",")} onChange={event => {a.setOrigins([s.origins[0] ?? "",...event.target.value.toUpperCase().split(",").map(code=>code.trim()).filter(Boolean)].slice(0,5));a.setOriginCountry("");}} placeholder="Add airport codes: DEL, BWA" aria-label="Additional departure airports"/></div>
    <AirportAutocomplete label="TO · DESTINATION AIRPORT" value={s.destination} onChange={value => {a.setDestination(value);a.setDestinationAirports([]);a.chooseDestinationCountry("");}}/>
    <div className="field destination-airport-list"><label htmlFor="destination-airport-list">DESTINATION AIRPORTS · OPTIONAL</label><input id="destination-airport-list" value={s.destinationAirports.join(",")} onChange={event => {const codes=[...new Set(event.target.value.toUpperCase().split(",").map(code=>code.trim()).filter(code=>/^[A-Z]{3}$/.test(code)))].slice(0,8);a.setDestinationAirports(codes);if(codes[0])a.setDestination(codes[0]);a.setDestinationCountry("");}} placeholder="Add airport codes: LAX, SFO, SEA"/><small className="field-hint">Enter up to eight airport codes to compare several arrival airports.</small></div>
