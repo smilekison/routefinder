@@ -9,7 +9,7 @@ export function normaliseBudgetLines(value: unknown): BudgetLine[] {
     const row = item as Record<string, unknown>;
     if (typeof row.id !== "string" || typeof row.label !== "string" || typeof row.category !== "string") return [];
     if (!["accommodation", "food", "local_transport", "activities", "visa", "insurance", "other"].includes(row.category)) return [];
-    if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || row.amount < 0 || typeof row.currency !== "string" || !supportedCurrencies.has(row.currency)) return [];
+    if (typeof row.amount !== "number" || !Number.isFinite(row.amount) || row.amount < 0 || row.amount > 1_000_000 || typeof row.currency !== "string" || !supportedCurrencies.has(row.currency)) return [];
     if (typeof row.perPerson !== "boolean") return [];
     return [{ id: row.id.slice(0, 80), label: row.label.slice(0, 80), category: row.category as BudgetLine["category"], amount: row.amount, currency: row.currency, perPerson: row.perPerson }];
   });
