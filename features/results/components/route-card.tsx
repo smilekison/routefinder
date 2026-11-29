@@ -22,6 +22,11 @@ export function RouteCard({ route, index, onSave, airportLabel }: { route: Route
  const airlineLinks = getOfficialAirlineLinks(route);
  const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);
  const ticketCount = route.ticketGroups?.length;
+ const shortAirportLabel = (code: string) => {
+  const full = airportLabel(code);
+  const city = full.split(" — ")[0];
+  return city === full ? code : city + " (" + code + ")";
+ };
  async function findBookingOptions() {
   if (!bookingIds.length) return;
   setBusy(true); setBookingError("");
@@ -37,7 +42,7 @@ export function RouteCard({ route, index, onSave, airportLabel }: { route: Route
   finally { setBusy(false); }
  }
  return <article className="route-card">
-  <div className="route-card-top"><div><span className="pill">OPTION {String(index + 1).padStart(2,"0")} · {route.dataQuality}</span> <span className={"pill risk-" + route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer && <span className="pill separate-ticket-pill">{ticketCount ? ticketCount + " SEPARATE TICKETS" : "SEPARATE TICKETS"}</span>}<h3>{route.segments.length ? airportLabel(route.segments[0].from) + " → " + airportLabel(route.segments.at(-1)!.to) : route.label}</h3><div className="muted small route-via">{[...new Set(route.segments.slice(0,-1).map(segment => segment.to))].map(code => airportLabel(code)).join(" · ")}</div><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {freshness.label}</div></div><div className={"price-block price-"+pricePresentation.tone}><small className="muted">{pricePresentation.label.toUpperCase()}</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div><small className="muted">{pricePresentation.detail}</small></div></div>
+  <div className="route-card-top"><div><span className="pill">OPTION {String(index + 1).padStart(2,"0")} · {route.dataQuality}</span> <span className={"pill risk-" + route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer && <span className="pill separate-ticket-pill">{ticketCount ? ticketCount + " SEPARATE TICKETS" : "SELF-TRANSFER · TICKET COUNT UNKNOWN"}</span>}<h3>{route.segments.length ? shortAirportLabel(route.segments[0].from) + " → " + shortAirportLabel(route.segments.at(-1)!.to) : route.label}</h3><div className="muted small route-via">{[...new Set(route.segments.slice(0,-1).map(segment => segment.to))].map(code => shortAirportLabel(code)).join(" · ")}</div><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {freshness.label}</div></div><div className={"price-block price-"+pricePresentation.tone}><small className="muted">{pricePresentation.label.toUpperCase()}</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div><small className="muted">{pricePresentation.detail}</small></div></div>
   <div className="route-actions"><button className="btn secondary" onClick={() => onSave(route)}>☆ Save journey</button>{googleFlightsUrl && <a className="btn secondary" href={googleFlightsUrl} target="_blank" rel="noopener noreferrer">{route.tripType === "multi_city" ? "Open first leg on Google Flights ↗" : "Compare on Google Flights ↗"}</a>}<button className="btn secondary" aria-expanded={detailsOpen} onClick={() => setDetailsOpen(value => !value)}>{detailsOpen ? "Hide details" : "View details"}</button>{bookingIds.length > 0 && <button className="btn" disabled={busy} onClick={findBookingOptions}>{busy ? "Loading sellers…" : "Find booking options ↗"}</button>}{airlineLinks.length > 0 && <button className="btn secondary" aria-expanded={airlineSitesOpen} onClick={() => setAirlineSitesOpen(value => !value)}>{airlineSitesOpen ? "Hide airline sites" : "Official airline websites"}</button>}</div>
   <TicketBreakdown route={route} airportLabel={airportLabel}/>
   <RouteStats route={route}/>
