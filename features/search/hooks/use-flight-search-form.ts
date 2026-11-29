@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
 import { toLocalDateInput, addDays } from "@/features/shared/utils/dates";
 import { isAirportCode, parseAirportCodes } from "@/features/shared/utils/airports";
-import { findSeedAirportsByCountry } from "@/features/search/lib/airport-seed";
 import type { MultiCityLeg, SearchRequest } from "@/lib/types";
 
 export function useFlightSearchForm() {
