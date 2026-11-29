@@ -34,6 +34,8 @@ export function AirportAutocomplete({label,value,onChange}:{label:string;value:s
   [...remoteItems,...localItems].forEach(airport => merged.set(airport.code,airport));
   return [...merged.values()].slice(0,8);
  },[remoteItems,localItems]);
+ const selectedAirport = items.find(airport => airport.code === value.trim().toUpperCase());
+ const selectedAirportLabel = selectedAirport ? selectedAirport.city + " — " + selectedAirport.name + ", " + selectedAirport.country + " (" + selectedAirport.code + ")" : formatAirportLabel(value);
  function selectAirport(airport: Airport) { setQuery(airport.code); onChange(airport.code); setOpen(false); }
  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
   if (event.key === "ArrowDown" && items.length) { event.preventDefault(); setOpen(true); setActiveIndex(index => Math.min(index+1,items.length-1)); }
@@ -45,6 +47,6 @@ export function AirportAutocomplete({label,value,onChange}:{label:string;value:s
   <label>{label}</label>
   <input role="combobox" aria-autocomplete="list" aria-expanded={open && items.length>0} aria-controls={listId} aria-activedescendant={open && items[activeIndex] ? listId+"-"+items[activeIndex].code : undefined} value={query} onChange={event => { const next = event.target.value.toUpperCase(); setQuery(next); onChange(next); setOpen(true); }} onKeyDown={handleKeyDown} onFocus={() => setOpen(true)} onBlur={() => window.setTimeout(() => setOpen(false),120)} placeholder="Search airport, city or country" autoComplete="off"/>
   {open && (items.length>0 || loading) && <div className="airport-options" id={listId} role="listbox">{loading && <div className="airport-option muted">Checking live airport data…</div>}{items.map((airport,index) => <button type="button" role="option" id={listId+"-"+airport.code} aria-selected={index===activeIndex} className={"airport-option"+(index===activeIndex?" active":"")} key={airport.code} onMouseEnter={() => setActiveIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => selectAirport(airport)}><b>{airport.code}</b><span>{airport.city}, {airport.country}<small>{airport.name}</small></span></button>)}</div>}
-  <small className="field-hint">{value.length===3 && /^[A-Z]{3}$/.test(value) ? formatAirportLabel(value) : "Select an airport to see its full name and country."}</small>
+  <small className="field-hint">{value.length===3 && /^[A-Z]{3}$/.test(value) ? selectedAirportLabel : "Select an airport to see its full name and country."}</small>
  </div>;
 }
