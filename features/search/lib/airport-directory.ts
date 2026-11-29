@@ -56,3 +56,12 @@ export function searchAirportDirectory(options: { query?: string; country?: stri
  }).sort((a, b) => a.city.localeCompare(b.city) || a.code.localeCompare(b.code));
  return { airports: filtered.slice(offset, offset + limit), total: filtered.length, offset, limit, countries: AIRPORT_COUNTRIES };
 }
+
+export function findAirportsByCodes(codes: string[]): Airport[] {
+ const requested = [...new Set(codes.map(code => code.trim().toUpperCase()).filter(code => /^[A-Z]{3}$/.test(code)))].slice(0, 50);
+ const byCode = new Map(AIRPORT_DIRECTORY.map(airport => [airport.code, airport]));
+ return requested.flatMap(code => {
+  const airport = byCode.get(code);
+  return airport ? [airport] : [];
+ });
+}
