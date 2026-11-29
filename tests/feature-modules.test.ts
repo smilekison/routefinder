@@ -229,7 +229,7 @@ describe("customer-friendly airport directory",()=>{
   expect(AIRPORT_COUNTRIES).toContain("Lithuania");
  });
  it("returns multiple departure or arrival airports for a selected country",()=>{
-  expect(findAirportsByCountry("Nepal",5).map(item=>item.code)).toEqual(["KTM","PKR","BWA"]);
+  expect(findAirportsByCountry("Nepal",5).map(item=>item.code)).toEqual(["KTM","PKR","BWA","BIR"]);
  });
 });
 describe("multi-city itinerary composition",()=>{
