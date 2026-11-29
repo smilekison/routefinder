@@ -65,3 +65,27 @@ export function findAirportsByCodes(codes: string[]): Airport[] {
   return airport ? [airport] : [];
  });
 }
+
+const EARTH_RADIUS_KM = 6371;
+function toRadians(value: number) { return value * Math.PI / 180; }
+function airportDistanceKm(a: Airport, b: Airport): number {
+ const latitudeDelta = toRadians((b.latitude ?? 0) - (a.latitude ?? 0));
+ const longitudeDelta = toRadians((b.longitude ?? 0) - (a.longitude ?? 0));
+ const latitudeA = toRadians(a.latitude ?? 0);
+ const latitudeB = toRadians(b.latitude ?? 0);
+ const haversine = Math.sin(latitudeDelta / 2) ** 2 + Math.cos(latitudeA) * Math.cos(latitudeB) * Math.sin(longitudeDelta / 2) ** 2;
+ return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, haversine)));
+}
+
+export function findNearbyAirports(code: string, radiusKm = 250, limit = 5): Array<Airport & { distanceKm: number }> {
+ const origin = getAirport(code);
+ if (!origin || typeof origin.latitude !== "number" || typeof origin.longitude !== "number") return [];
+ const radius = Math.max(25, Math.min(1000, Number.isFinite(radiusKm) ? radiusKm : 250));
+ const maximum = Math.max(1, Math.min(10, Math.floor(limit) || 5));
+ return AIRPORT_DIRECTORY
+  .filter(airport => airport.code !== origin.code && typeof airport.latitude === "number" && typeof airport.longitude === "number")
+  .map(airport => ({ ...airport, distanceKm: Math.round(airportDistanceKm(origin, airport)) }))
+  .filter(airport => airport.distanceKm <= radius)
+  .sort((a, b) => a.distanceKm - b.distanceKm)
+  .slice(0, maximum);
+}
