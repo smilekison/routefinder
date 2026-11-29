@@ -9,7 +9,7 @@ import { composeRouteGraph } from "./engine/route-graph";
 import { composeMultiCityItineraries } from "./engine/multi-city";
 import { selectHubCandidates } from "./engine/hub-discovery";
 import { getServerSearchProfile } from "@/features/search/lib/search-profile";
-import { createProviderRequestBudget, type ProviderRequestBudget } from "./engine/provider-request-budget";
+import { createProviderRequestBudget, reserveAvailableOrigins, type ProviderRequestBudget } from "./engine/provider-request-budget";
 
 const DEFAULT_MAX_HUBS = 30;
 function dateOffset(date: string, days: number) {
@@ -124,12 +124,8 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
 }
 
 async function searchOneDestination(request: SearchRequest, destination: string, discoverMultiHop: boolean, hubLimit: number, budget: ProviderRequestBudget) {
- const availableOriginCount = Math.min(request.origins.length, budget.remaining);
- const directOrigins = request.origins.slice(0, availableOriginCount);
- const skippedOrigins = request.origins.slice(availableOriginCount);
- if (!directOrigins.length || !budget.tryReserve(directOrigins.length)) {
-  throw new Error("Provider request budget exhausted before direct fares could be checked.");
- }
+ const { selected: directOrigins, skipped: skippedOrigins } = reserveAvailableOrigins(budget, request.origins);
+ if (!directOrigins.length) throw new Error("Provider request budget exhausted before direct fares could be checked.");
  const scoped: SearchRequest = { ...request, origins: directOrigins, destination, destinationAirports: undefined };
  const direct = await searchIgnav(scoped);
  let oneHub: RouteOption[] = [];
@@ -268,10 +264,8 @@ export async function runSearch(input: unknown) {
   };
  }
  const destinationResults = await mapWithConcurrency(destinations, 3, async destination => {
-  const originCount = Math.min(request.origins.length, budget.remaining);
-  const origins = request.origins.slice(0, originCount);
-  const skippedOrigins = request.origins.slice(originCount);
-  if (!origins.length || !budget.tryReserve(origins.length)) return { destination, routes: [] as RouteOption[], failed: true, skippedOrigins };
+  const { selected: origins, skipped: skippedOrigins } = reserveAvailableOrigins(budget, request.origins);
+  if (!origins.length) return { destination, routes: [] as RouteOption[], failed: true, skippedOrigins };
   try { return { destination, routes: await searchAmadeus({ ...request, origins, destination, destinationAirports: undefined }), skippedOrigins }; }
   catch { return { destination, routes: [] as RouteOption[], failed: true, skippedOrigins }; }
  });
