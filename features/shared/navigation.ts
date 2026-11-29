@@ -7,6 +7,7 @@ export const navigation: NavigationItem[] = [
  { href: "/compare", label: "Compare", description: "Compare saved itineraries", icon: "arrow-left-right", group: "workspace" },
  { href: "/checklist", label: "Travel checklist", description: "Prepare every part of your journey", icon: "list-checks", group: "workspace" },
  { href: "/connections", label: "Connection planner", description: "Assess independent-ticket transfers", icon: "plane-landing", group: "workspace" },
+ { href: "/budget", label: "Trip budget", description: "Plan total and per-person costs", icon: "wallet-cards", group: "workspace" },
  { href: "/saved", label: "Saved routes", description: "Your shortlisted journeys", icon: "bookmark", group: "manage" },
  { href: "/alerts", label: "Fare alerts", description: "Manage target fares", icon: "bell", group: "manage" },
  { href: "/settings", label: "Settings", description: "Provider and preferences", icon: "settings", group: "manage" }
