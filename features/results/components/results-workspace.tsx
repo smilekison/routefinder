@@ -54,7 +54,14 @@ export function ResultsWorkspace() {
  const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
- const airportLabel = useAirportLabels(visible.flatMap(route => route.segments.flatMap(segment => [segment.from, segment.to])));
+ const discoveryAirportCodes = Array.isArray(meta.hubDiscovery)
+  ? (meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched?:string[];connectedHubs?:string[]} >}>).flatMap(group => [group.destination, ...(group.origins ?? []).flatMap(item => [item.origin, ...(item.searched ?? []), ...(item.connectedHubs ?? [])])])
+  : [];
+ const airportLabel = useAirportLabels([
+  ...visible.flatMap(route => route.segments.flatMap(segment => [segment.from, segment.to])),
+  ...(Array.isArray(meta.destinationAirports) ? meta.destinationAirports as string[] : []),
+  ...discoveryAirportCodes
+ ]);
  const googleFlightsSearchUrl = searchRequest ? buildGoogleFlightsSearchUrl(searchRequest) : null;
  function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <>
