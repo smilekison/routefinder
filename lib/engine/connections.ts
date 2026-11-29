@@ -1,0 +1,4 @@
+import type {RouteOption,Segment} from "../types";
+export function minutesBetween(a:string,b:string){const x=Date.parse(a),y=Date.parse(b);return Number.isFinite(x)&&Number.isFinite(y)?Math.round((y-x)/60000):-1;}
+export function connectionRisk(gap:number,sameAirport=true):RouteOption["risk"]{if(gap<0||!sameAirport||gap<180)return "HIGH";if(gap<360)return "MEDIUM";return "LOW";}
+export function validateConnection(a:Segment,b:Segment,min=240){const gapMinutes=minutesBetween(a.arrival,b.departure),sameAirport=a.to===b.from;return{gapMinutes,sameAirport,feasible:gapMinutes>=min&&sameAirport,risk:connectionRisk(gapMinutes,sameAirport)};}
