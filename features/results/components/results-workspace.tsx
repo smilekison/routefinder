@@ -15,7 +15,7 @@ import { saveRoute } from "@/features/saved/lib/saved-routes";
 import { getRouteInsights } from "@/features/results/lib/route-insights";
 import { RouteInsightStrip } from "@/features/results/components/route-insight-strip";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
-import { formatAirport } from "@/features/search/lib/airport-seed";
+import { formatAirportLabel } from "@/features/search/lib/airport-seed";
 import { SearchSummary } from "@/features/search/components/search-summary";
 import { buildGoogleFlightsSearchUrl } from "@/features/results/lib/google-flights-link";
 
