@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ignavPost } from "@/lib/providers/ignav-client";
+import { getOrCreateFlexibleDateResult } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
 import { validateDateWindow } from "@/features/calendar/lib/date-window";
 const schema = z.object({
@@ -17,13 +18,14 @@ export async function POST(request: Request) {
   const input = schema.parse(await readJsonBody(request,10_000));
   const window = validateDateWindow(input.start,input.end,new Date().toISOString().slice(0,10),31);
   if (!window.valid) return NextResponse.json({error:window.message},{status:400});
-  const data = await ignavPost("/fares/cheapest-dates",{
+  const cacheKey = JSON.stringify(input);
+  const data = await getOrCreateFlexibleDateResult(cacheKey, () => ignavPost("/fares/cheapest-dates",{
    origin:input.origin,destination:input.destination,
    departure_date_range:{start:input.start,end:input.end},
    adults:input.adults,checked_bags:input.checkedBags*input.adults,
    stay_days:input.stayDays,market:process.env.IGNAV_MARKET||"LT"
-  });
-  return NextResponse.json(data,{headers:{"Cache-Control":"private, no-store"}});
+  }));
+  return NextResponse.json(data,{headers:{"Cache-Control":"private, max-age=60, stale-while-revalidate=300"}});
  } catch (error) {
   const mapped = safeApiError(error,"Cheapest-date search failed. Check the route and provider configuration.");
   return NextResponse.json({error:mapped.error},{status:mapped.status});
