@@ -2,7 +2,7 @@ import type { SearchProfile } from "@/features/settings/lib/search-budget";
 
 const DEFAULT_PROVIDER_REQUEST_BUDGET: Record<SearchProfile, number> = {
   economy: 8,
-  balanced: 24,
+  balanced: 32,
   discovery: 100
 };
 
