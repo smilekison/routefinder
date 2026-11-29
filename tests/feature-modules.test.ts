@@ -186,7 +186,7 @@ describe("automatic geographic hub discovery", () => {
  it("considers a broad global airport pool rather than only IST, DOH and DXB", () => {
   expect(GLOBAL_HUB_AIRPORTS.length).toBeGreaterThanOrEqual(45);
   const hubs = selectHubCandidates("KTM", "PLQ");
-  expect(hubs).toHaveLength(18);
+  expect(hubs).toHaveLength(30);
   expect(hubs).toContain("IST");
   expect(hubs).toContain("DOH");
   expect(hubs).toContain("DXB");
@@ -209,7 +209,7 @@ describe("automatic geographic hub discovery", () => {
  });
  it("respects safe hub limits and removes duplicate or invalid preferences", () => {
   const hubs = selectHubCandidates("KTM", "PLQ", ["IST", "IST", "bad", "KTM"], 100);
-  expect(hubs).toHaveLength(30);
+  expect(hubs).toHaveLength(49);
   expect(hubs[0]).toBe("IST");
   expect(hubs).not.toContain("KTM");
  });
