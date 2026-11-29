@@ -1,3 +1,4 @@
 import {NextResponse} from "next/server";
 import {runSearch} from "@/lib/search";
-export async function POST(request:Request){try{const body=await request.json();const result=await runSearch(body);return NextResponse.json(result);}catch(error){const message=error instanceof Error?error.message:"Unexpected search error";return NextResponse.json({error:message},{status:400});}}
+export const runtime="nodejs";
+export async function POST(request:Request){try{const size=Number(request.headers.get("content-length")||0);if(size>20000)return NextResponse.json({error:"Search request too large."},{status:413});const result=await runSearch(await request.json());return NextResponse.json(result,{headers:{"Cache-Control":"private, no-store"}});}catch(e){const status=typeof e==="object"&&e&&"status"in e?Number((e as {status:number}).status):400;return NextResponse.json({error:e instanceof Error?e.message:"Unexpected search error"},{status:status>=400&&status<600?status:400});}}
