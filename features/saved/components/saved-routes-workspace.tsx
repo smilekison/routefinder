@@ -8,6 +8,7 @@ import { formatMoney, formatDuration } from "@/lib/engine/format";
 import { getSavedRoutes, removeSavedRoute } from "../lib/saved-routes";
 import { SavedEmptyState } from "./saved-empty-state";
 import { StatusPill } from "@/features/shared/components/status-pill";
+import { formatAirport } from "@/features/search/lib/airport-directory";
 
 type SortMode = "recent" | "cheapest" | "fastest" | "safest";
 type RouteFilter = "all" | "single" | "separate";
@@ -22,7 +23,7 @@ export function SavedRoutesWorkspace() {
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
     const filtered = items.filter(route => {
-      const matchesText = !term || route.label.toLowerCase().includes(term) || route.segments.some(segment => segment.carrier.toLowerCase().includes(term) || segment.from.toLowerCase().includes(term) || segment.to.toLowerCase().includes(term));
+      const matchesText = !term || route.label.toLowerCase().includes(term) || route.segments.some(segment => segment.carrier.toLowerCase().includes(term) || segment.from.toLowerCase().includes(term) || segment.to.toLowerCase().includes(term) || formatAirport(segment.from).toLowerCase().includes(term) || formatAirport(segment.to).toLowerCase().includes(term));
       const matchesFilter = filter === "all" || (filter === "separate" ? route.selfTransfer : !route.selfTransfer);
       return matchesText && matchesFilter;
     });
@@ -46,7 +47,7 @@ export function SavedRoutesWorkspace() {
     </div>
     {visible.length ? <div className="saved-route-grid">{visible.map(route=><article className="card saved-route-card" key={route.id}>
       <div className="saved-route-card-top"><StatusPill tone={route.selfTransfer?"warning":"success"}>{route.selfTransfer?"Separate tickets":"Single itinerary"}</StatusPill><span className="muted small">{route.risk.toLowerCase()} risk</span></div>
-      <h3>{route.label}</h3><p className="muted small">{route.segments.length} flight segments · {formatDuration(route.durationMinutes)} · {route.dataQuality.toLowerCase()} data</p>
+      <h3>{route.segments.length ? formatAirport(route.segments[0].from) + " → " + formatAirport(route.segments.at(-1)!.to) : route.label}</h3><p className="muted small">{route.segments.length} flight segments · {formatDuration(route.durationMinutes)} · {route.dataQuality.toLowerCase()} data</p><p className="muted small">{[...new Set(route.segments.slice(0,-1).map(segment=>segment.to))].map(formatAirport).join(" · ")}</p>
       <div className="saved-route-price"><strong>{formatMoney(route.totalCost,route.currency)}</strong><span>estimated journey total</span></div>
       <div className="saved-route-card-actions"><Link className="btn secondary" href="/compare"><ArrowLeftRight size={15}/> Compare</Link><button className="btn secondary" type="button" onClick={()=>remove(route.id)}><Trash2 size={15}/> Remove</button></div>
     </article>)}</div> : <div className="card saved-filter-empty"><BookmarkX size={22}/><strong>No matching saved journeys</strong><p className="muted small">Try a different search term or filter.</p><button className="btn secondary" onClick={()=>{setQuery("");setFilter("all");}}>Clear filters</button></div>}
