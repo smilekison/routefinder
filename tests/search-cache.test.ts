@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearSearchResultCache, getOrCreateSearchResult } from "../lib/search-cache";
+import { clearSearchResultCache, clearFlexibleDateCache, getOrCreateSearchResult, getOrCreateFlexibleDateResult, getSearchCacheTtlMs } from "../lib/search-cache";
 
 afterEach(() => {
   clearSearchResultCache();
+  clearFlexibleDateCache();
   vi.restoreAllMocks();
 });
 
@@ -38,5 +39,39 @@ describe("short-lived search result cache", () => {
     await expect(getOrCreateSearchResult("KTM-LHR", () => load("KTM-LHR"))).resolves.toBe("KTM-LHR");
     await expect(getOrCreateSearchResult("KTM-DOH", () => load("KTM-DOH"))).resolves.toBe("KTM-DOH");
     expect(load).toHaveBeenCalledTimes(2);
+  });
+});
+
+
+describe("flexible-date cache", () => {
+  it("coalesces identical flexible-date fare requests", async () => {
+    const load = vi.fn(async () => ({ dates: [{ date: "2027-02-01", price: 190 }] }));
+    const [first, second] = await Promise.all([
+      getOrCreateFlexibleDateResult("KTM-PLQ-2027-02", load),
+      getOrCreateFlexibleDateResult("KTM-PLQ-2027-02", load),
+    ]);
+    expect(first).toEqual(second);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not share results across different flexible-date filters", async () => {
+    const load = vi.fn(async (key: string) => key);
+    await getOrCreateFlexibleDateResult("KTM-PLQ-Feb", () => load("Feb"));
+    await getOrCreateFlexibleDateResult("KTM-PLQ-Mar", () => load("Mar"));
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache rejected flexible-date requests", async () => {
+    const load = vi.fn()
+      .mockRejectedValueOnce(new Error("quota limit"))
+      .mockResolvedValueOnce("recovered");
+    await expect(getOrCreateFlexibleDateResult("date-retry", load)).rejects.toThrow("quota limit");
+    await expect(getOrCreateFlexibleDateResult("date-retry", load)).resolves.toBe("recovered");
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("supports server-configured search cache TTL", () => {
+    vi.stubEnv("ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS", "900");
+    expect(getSearchCacheTtlMs()).toBe(900_000);
   });
 });
