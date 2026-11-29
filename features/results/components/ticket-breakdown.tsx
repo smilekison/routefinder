@@ -33,7 +33,7 @@ export function TicketBreakdown({ route, airportLabel }: { route: RouteOption; a
 
  const visibleGroups = groups.map(group => ({
   ...group,
-  segments: group.segmentIndexes.map(index => ({ segment: route.segments[index], index })).filter(item => item.segment)
+  segments: group.segmentIndexes.flatMap(index => { const segment = route.segments[index]; return segment ? [{ segment, index }] : []; })
  })).filter(group => group.segments.length > 0);
 
  return <section className="ticket-breakdown" aria-label="Ticket-by-ticket flight itinerary">
