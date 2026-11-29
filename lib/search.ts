@@ -9,6 +9,7 @@ const HUBS = (process.env.ROUTEFINDER_HUBS || "IST,DOH,DXB").split(",").map(x =>
 function dateOffset(date: string, days: number) { const value = new Date(date + "T12:00:00Z"); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); }
 export async function runSearch(input: unknown) {
  const request = searchSchema.parse(input) as SearchRequest;
+ if (request.demoMode) return { provider: "demo", routes: rankRoutes(demoRoutes(request)), notice: "Demo mode: these sample itineraries help you explore the product. They are not live fares, availability or bookable offers." };
  if (process.env.IGNAV_API_KEY) {
   const direct = await searchIgnav(request);
   let combinations: RouteOption[] = [];
