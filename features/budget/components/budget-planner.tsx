@@ -33,8 +33,9 @@ export function BudgetPlanner() {
         const parsed = JSON.parse(raw) as unknown;
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           const data = parsed as Record<string, unknown>;
-          setLines(normaliseBudgetLines(data.lines));
-          if (typeof data.currency === "string" && ["EUR","GBP","USD"].includes(data.currency)) setCurrency(data.currency);
+          const storedCurrency = typeof data.currency === "string" && ["EUR","GBP","USD"].includes(data.currency) ? data.currency : "EUR";
+          setCurrency(storedCurrency);
+          setLines(normaliseBudgetLines(data.lines).filter(line => line.currency === storedCurrency));
           if (typeof data.travellers === "number" && Number.isInteger(data.travellers)) setTravellers(Math.max(1, Math.min(9, data.travellers)));
           if (typeof data.flightCost === "string" && /^\d+(\.\d{1,2})?$/.test(data.flightCost)) setFlightCost(data.flightCost);
           if (typeof data.limit === "string" && /^\d+(\.\d{1,2})?$/.test(data.limit)) setLimit(data.limit);
