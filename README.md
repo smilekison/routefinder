@@ -103,3 +103,8 @@ Open **Airport & airline directory** from the main navigation or visit `/directo
 The airline list is a curated reference catalogue, not an authoritative operational registry or a complete list of every active airline. Airport data in the current bundled directory is also curated. Airport autocomplete merges live provider matches with local records and remains usable when the live airport provider is unavailable. The API endpoint `GET /api/airlines` supports `q`, `country`, `alliance` and `limit` filters.
 
 Reference codes, names, alliances and websites can change. Confirm current operating status, route availability and codes with the airline or airport before booking.\n\nAirport data source: [AirportMiles CC0 airport dataset](https://airportmiles.com/data), built from [OurAirports public-domain data](https://ourairports.com/data/) and Wikidata CC0. The upstream provider states that the dataset includes more than 4,000 IATA airports with scheduled passenger flights; its coverage and accuracy can change between refreshes. See the [OurAirports data dictionary](https://ourairports.com/help/data-dictionary.html) for field definitions.\n
+
+### Price quality and estimated costs
+
+Every itinerary is labelled by data quality. A verified provider fare is shown as a **Provider fare**; when baggage, transfers or other add-ons are estimated, the card explicitly says **Provider fare + estimated costs**. Unverified provider offers are labelled as estimates. Demo itineraries are labelled as illustrative and not bookable. Route totals are planning comparisons, not checkout quotes; final prices and inclusions must be confirmed with the seller.
+
