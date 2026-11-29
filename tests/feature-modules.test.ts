@@ -5,6 +5,14 @@ import { formatMoney } from "../features/shared/utils/currency";
 import { normaliseSearchRequest } from "../features/search/lib/normalise-search";
 import { routesToCsv } from "../features/results/lib/export-csv";
 import type { RouteOption, SearchRequest } from "../lib/types";
+import { validateDateWindow } from "../features/calendar/lib/date-window";
+describe("flexible date-window validation", () => {
+ it("accepts a valid 31-day window", () => expect(validateDateWindow("2027-01-01","2027-01-31","2026-12-01")).toEqual({valid:true,days:31}));
+ it("rejects windows longer than 31 days", () => expect(validateDateWindow("2027-01-01","2027-02-01","2026-12-01").valid).toBe(false));
+ it("rejects impossible dates", () => expect(validateDateWindow("2027-02-31","2027-03-01","2026-12-01").valid).toBe(false));
+ it("rejects past dates", () => expect(validateDateWindow("2026-01-01","2026-01-03","2026-11-29").valid).toBe(false));
+});
+
 describe("shared airport utilities", () => {
  it("normalises IATA codes", () => expect(normaliseAirportCode(" ktm ")).toBe("KTM"));
  it("validates three-letter codes", () => { expect(isAirportCode("KTM")).toBe(true); expect(isAirportCode("KATMANDU")).toBe(false); });
