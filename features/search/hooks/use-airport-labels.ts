@@ -11,8 +11,10 @@ export function useAirportLabels(codes: string[]) {
 
   useEffect(() => {
     if (!key) return;
+    const unresolved = key.split(",").filter(code => !labels[code]);
+    if (!unresolved.length) return;
     const controller = new AbortController();
-    const codes = key.split(",");
+    const codes = unresolved;
     const batches = Array.from({ length: Math.ceil(codes.length / 50) }, (_, index) => codes.slice(index * 50, (index + 1) * 50));
     Promise.allSettled(batches.map(async batch => {
       const response = await fetch("/api/airports?mode=lookup&codes=" + encodeURIComponent(batch.join(",")), { signal: controller.signal });
@@ -29,7 +31,7 @@ export function useAirportLabels(codes: string[]) {
       if (!controller.signal.aborted) setLabels(current => ({ ...current, ...next }));
     }).catch(() => undefined);
     return () => controller.abort();
-  }, [key]);
+  }, [key, labels]);
 
   return useCallback((code: string) => labels[code.trim().toUpperCase()] ?? formatAirportLabel(code), [labels]);
 }
