@@ -60,7 +60,17 @@ export function findAirportsByCountry(country: string, limit = 5): Airport[] {
 export function findAirports(query: string, limit = 8): Airport[] {
  const term = normalise(query);
  if (!term) return [];
- return AIRPORT_DIRECTORY.filter(airport => [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))).slice(0, Math.max(1, Math.min(20, limit)));
+ const matches = AIRPORT_DIRECTORY.filter(airport =>
+  [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))
+ );
+ // Include curated city/airport aliases for cities whose airport is physically
+ // outside the city (for example PLQ serving Klaipėda).
+ const curatedMatches = AIRPORT_SEED.filter(airport =>
+  [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))
+ );
+ const merged = new Map<string, Airport>();
+ for (const airport of [...curatedMatches, ...matches]) merged.set(airport.code, { ...matches.find(item => item.code === airport.code), ...airport });
+ return [...merged.values()].slice(0, Math.max(1, Math.min(20, limit)));
 }
 
 /** Merge live provider suggestions with the offline catalogue, preferring live identity fields. */
