@@ -77,8 +77,15 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
  const finalHubs = selectHubCandidates(destination, origin, preferences, 3);
  if (!firstHubs.length || !finalHubs.length) return [];
  const tasks = firstHubs.flatMap(first => finalHubs.filter(final => final !== first.outcome.hub).flatMap(final => {
-  const dates = [...new Set(first.firstLegRoutes.slice(0, 3).map(route => route.segments.at(-1)?.arrival?.slice(0, 10)).filter((value): value is string => Boolean(value)))].slice(0, 2);
-  return dates.map(date => ({ firstHub: first.outcome.hub, finalHub: final, date }));
+  const dateCandidates = new Set<string>();
+  for (const route of first.firstLegRoutes.slice(0, 3)) {
+   const arrivalDate = route.segments.at(-1)?.arrival?.slice(0, 10);
+   if (arrivalDate) {
+    dateCandidates.add(arrivalDate);
+    dateCandidates.add(dateOffset(arrivalDate, 1));
+   }
+  }
+  return [...dateCandidates].slice(0, 2).map(date => ({ firstHub: first.outcome.hub, finalHub: final, date }));
  }));
  const middleResults = await mapWithConcurrency(tasks, 4, async task => {
   try { return { ...task, routes: await searchIgnavLeg(task.firstHub, task.finalHub, task.date, request) }; }
