@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ignavPost } from "@/lib/providers/ignav-client";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
+import { validateDateWindow } from "@/features/calendar/lib/date-window";
 const schema = z.object({
  origin:z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
  destination:z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
@@ -14,9 +15,8 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
  try {
   const input = schema.parse(await readJsonBody(request,10_000));
-  const span = (Date.parse(input.end+"T00:00:00Z")-Date.parse(input.start+"T00:00:00Z"))/86_400_000;
-  if (span < 0 || span > 30) return NextResponse.json({error:"Date range must span 1–31 days."},{status:400});
-  if (input.start < new Date().toISOString().slice(0,10)) return NextResponse.json({error:"Start date cannot be in the past."},{status:400});
+  const window = validateDateWindow(input.start,input.end,new Date().toISOString().slice(0,10),31);
+  if (!window.valid) return NextResponse.json({error:window.message},{status:400});
   const data = await ignavPost("/fares/cheapest-dates",{
    origin:input.origin,destination:input.destination,
    departure_date_range:{start:input.start,end:input.end},
