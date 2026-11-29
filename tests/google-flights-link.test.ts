@@ -20,7 +20,7 @@ describe("Google Flights comparison hand-off", () => {
     expect(url).not.toBeNull();
     const parsed = new URL(url!);
     expect(parsed.origin + parsed.pathname).toBe("https://www.google.com/travel/flights");
-    expect(parsed.searchParams.get("q")).toContain("flights from KTM to LHR on 2027-02-15");
+    expect(parsed.searchParams.get("q")).toContain("Flights from KTM to LHR on 2027-02-15");
     expect(parsed.searchParams.get("curr")).toBe("EUR");
   });
 
