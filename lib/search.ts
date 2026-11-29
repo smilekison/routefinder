@@ -18,7 +18,7 @@ export async function runSearch(input:unknown){
       const first=await searchIgnavLeg(origin,hub,req.departureDate,req);
       const dates=new Set<string>();
       for(const option of first){const arrival=option.segments.at(-1)?.arrival;if(arrival){const day=arrival.slice(0,10);dates.add(day);dates.add(dateOffset(day,1));}}
-      const secondSets=await Promise.all([...dates].slice(0,3).map(date=>searchIgnavLeg(hub,req.destination,date,req)));
+      const secondSets=await Promise.all([...dates].slice(0,2).map(date=>searchIgnavLeg(hub,req.destination,date,req)));
       return composeSelfTransfers(first,secondSets.flat(),12);
      }catch{return[];}
     }));
