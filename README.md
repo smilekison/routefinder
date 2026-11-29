@@ -80,3 +80,13 @@ The local directory currently contains more than 80 commonly used airports acros
 Multi-city legs are queried separately and combined into complete itineraries. Their prices are added together, and results are explicitly marked as separate-ticket journeys. Multi-city stays are not treated as short airport connections; customers should confirm the time between legs and any airport change themselves.
 
 For standard one-way searches, the route graph adds a bounded two-hub search on top of direct and one-hub alternatives for the first selected departure airport and primary destination. Direct and one-hub discovery still run for all selected origin and destination airports. It searches a small geographic shortlist of inter-hub flight edges and composes only paths that meet the selected minimum transfer buffer. This is a practical, quota-conscious search rather than an exhaustive all-airport graph; it can miss routes outside the selected candidate shortlist. It does not guarantee transit eligibility, baggage transfer, protected connections or live seat availability.
+
+## Free Google Flights comparison and low-cost search mode
+
+Route cards include a **Compare on Google Flights** hand-off. It builds a Google Flights search URL from the itinerary's airport codes, travel date(s), passenger count and currency. It does not use a Google API key, scrape Google, or retrieve Google's live prices inside RouteFinder. Google Flights controls the external results; customers must confirm the final fare, availability, baggage and booking conditions with the airline or seller.
+
+RouteFinder also coalesces identical in-flight searches and keeps a short-lived, 45-second per-process result cache (up to 150 search keys). This reduces duplicate provider requests and repeated clicks. The cache is intentionally short because fares change frequently; it is local to each running server process and is not a shared cache across serverless instances.
+
+**What can be free and effectively unlimited:** local route calculations, airport-directory lookups, route suggestions based on the bundled airport catalogue, and opening Google Flights comparison searches. These do not require a paid flight-data API.
+
+**What cannot be promised as free and unlimited:** live fare inventory, real-time seat availability, verified prices, or booking links from airlines and travel sellers. Those require data access from the relevant providers and may be quota-limited or commercial. When no live provider is configured, demo fares remain illustrative only; the Google Flights hand-off is the route to check current prices. Do not interpret a calculated route or demo itinerary as proof that a flight operates.
