@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createProviderRequestBudget } from "../lib/engine/provider-request-budget";
+import { createProviderRequestBudget, reserveAvailableOrigins } from "../lib/engine/provider-request-budget";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -19,6 +19,25 @@ describe("per-search provider request budget", () => {
     expect(budget.tryReserve(2)).toBe(false);
     expect(budget.used).toBe(7);
     expect(budget.remaining).toBe(1);
+  });
+
+  it("searches as many origins as the remaining budget permits", () => {
+    const budget = createProviderRequestBudget("economy");
+    expect(budget.tryReserve(6)).toBe(true);
+    expect(reserveAvailableOrigins(budget, ["KTM", "PKR", "BWA"])).toEqual({
+      selected: ["KTM", "PKR"],
+      skipped: ["BWA"]
+    });
+    expect(budget.used).toBe(8);
+  });
+
+  it("returns all origins as skipped when no budget remains", () => {
+    const budget = createProviderRequestBudget("economy");
+    expect(budget.tryReserve(8)).toBe(true);
+    expect(reserveAvailableOrigins(budget, ["KTM"])).toEqual({
+      selected: [],
+      skipped: ["KTM"]
+    });
   });
 
   it("supports a bounded server override", () => {
