@@ -39,7 +39,7 @@ No provider credentials are needed for demo mode. Keep all keys server-side and 
 
 ### Automatic transfer-hub discovery
 
-When **Discover separate-ticket hub routes** is enabled, RouteFinder no longer treats `IST,DOH,DXB` as the complete hub list. It ranks a curated global pool of 49 major connecting airports using great-circle distance and route detour, then searches up to 30 geographically relevant hubs per departure airport by default (or the full 49-airport candidate pool when configured).
+When **Discover separate-ticket hub routes** is enabled, RouteFinder no longer treats `IST,DOH,DXB` as the complete hub list. It ranks a curated global pool of 49 major connecting airports using great-circle distance and route detour, then searches up to 30 geographically relevant hubs per departure airport by default (or up to 49 candidates when configured (excluding the requested origin and destination airports)).
 
 The candidate pool includes hubs across the Middle East, South Asia, Southeast Asia, East Asia, Europe, Africa and the Americas. It can consider Istanbul, Doha, Dubai, Abu Dhabi, Muscat, Bahrain, Kuwait City, Riyadh, Jeddah, Cairo, Addis Ababa, Delhi, Mumbai, Colombo, Bangkok, Singapore, Kuala Lumpur, Hong Kong, Seoul, Tokyo, Warsaw, Vienna, Frankfurt, Munich, Amsterdam, Paris, London, Helsinki, Copenhagen, Stockholm and more.
 
