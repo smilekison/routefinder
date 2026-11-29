@@ -109,6 +109,7 @@ describe("trip budget calculations", () => {
   expect(summary.remaining).toBe(200);
   expect(summary.overBudget).toBe(false);
  });
+});
  it("flags an exceeded budget and clamps invalid traveller counts", () => {
   const summary = summariseBudget([], 0, 1200, 1000);
   expect(summary.total).toBe(1200);
@@ -123,8 +124,6 @@ describe("trip budget calculations", () => {
    null
   ])).toHaveLength(1);
  });
-});
-
  it("bounds unusually large expense values and non-finite flight costs", () => {
   const lines = normaliseBudgetLines([{ id: "huge", label: "Huge", category: "other", amount: 1000001, currency: "EUR", perPerson: false }]);
   expect(lines).toHaveLength(0);
