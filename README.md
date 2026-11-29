@@ -28,20 +28,43 @@ Feature modules own their domain logic and UI. Pages compose these modules and s
 ```text
 app/
   api/
-    airports/          # Airport autocomplete API
-    booking-links/     # Seller handoff API
-    cheapest-dates/    # Flexible-date API
-    health/            # Provider readiness API
-    search/            # Flight search API
-  alerts/              # Fare target workspace
-  calendar/            # Cheapest-date calendar
-  compare/             # Saved journey comparison
-  results/             # Search results workspace
-  saved/               # Saved journeys
-  search/              # Search builder
-  settings/            # Provider configuration
+    airports/
+    booking-links/
+    cheapest-dates/
+    health/
+    search/
+  alerts/
+  budget/
+  calendar/
+  checklist/
+  compare/
+  connections/
+  results/
+  saved/
+  search/
+  settings/
 features/
   alerts/
+    components/
+    lib/
+    types.ts
+  budget/
+    components/
+    lib/
+    types.ts
+  calendar/
+    components/
+    hooks/
+    lib/
+    types.ts
+  checklist/
+    components/
+    lib/
+    types.ts
+  compare/
+    components/
+    hooks/
+  connections/
     components/
     lib/
     types.ts
@@ -68,10 +91,11 @@ features/
     navigation.ts
     types.ts
 lib/
-  engine/              # Route composition, ranking, filters and pricing
-  providers/           # Ignav, Amadeus and demo adapters
-  validation/          # Zod request schemas
-tests/                 # Engine, validation and feature utility tests
+  engine/
+  http/
+  providers/
+  validation/
+tests/
 ```
 
 
