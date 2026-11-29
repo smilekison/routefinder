@@ -64,3 +64,18 @@ The overview includes a one-click demo search. Demo results are never represente
 - `POST /api/booking-links` — external seller links.
 - `POST /api/cheapest-dates` — flexible-date search.
 - `GET /api/health` — provider configuration status without exposing secrets.
+
+## Customer-friendly itinerary planning
+
+The search form supports:
+- One-way and return trips.
+- Multi-city itineraries with 2–6 independently dated flight legs.
+- Origin-country selection that expands to up to five airports in the local directory.
+- Destination-country selection that checks up to five airports in that country, instead of silently choosing only one airport.
+- Airport autocomplete by IATA code, airport name, city or country. Selected airports and route cards show full airport names, city and country as well as the code.
+
+The local directory currently contains more than 50 commonly used airports across Europe, Asia, the Middle East, Africa and the Americas. Live airport autocomplete can add provider-returned airports when available. Country-wide search covers airports in the bundled directory, not every airport in the country.
+
+Multi-city legs are queried separately and combined into complete itineraries. Their prices are added together, and results are explicitly marked as separate-ticket journeys. Multi-city stays are not treated as short airport connections; customers should confirm the time between legs and any airport change themselves.
+
+For standard one-way searches, the route graph adds a bounded two-hub search on top of direct and one-hub alternatives. It searches a small geographic shortlist of inter-hub flight edges and composes only paths that meet the selected minimum transfer buffer. This is a practical, quota-conscious search rather than an exhaustive all-airport graph; it can miss routes outside the selected candidate shortlist. It does not guarantee transit eligibility, baggage transfer, protected connections or live seat availability.
