@@ -46,6 +46,13 @@ export async function GET(request: Request) {
   const requestedLimit = Number(url.searchParams.get("limit") ?? 8);
   const limit = Number.isFinite(requestedLimit) ? Math.min(20, Math.max(1, Math.floor(requestedLimit))) : 8;
   const local = findAirports(query, limit);
+  // Autocomplete is a high-frequency UI interaction. Keep this endpoint local-only
+  // unless live suggestions are explicitly enabled on the server.
+  if (process.env.ENABLE_LIVE_AIRPORT_AUTOCOMPLETE !== "true") {
+    return NextResponse.json({ airports: local, count: local.length, source: "local-directory" }, {
+      headers: { "Cache-Control": "public, max-age=900, stale-while-revalidate=3600" }
+    });
+  }
   try {
     const remote = await ignavGet<Array<{code:string;name:string;city:string;country:string}>>(
       "/airports?" + new URLSearchParams({ q: query, limit: String(limit) })
