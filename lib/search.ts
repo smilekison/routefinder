@@ -34,28 +34,34 @@ async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item
 
 type HubOutcome = { hub: string; firstLegCount: number; combinations: number; failed: boolean };
 async function searchThroughHub(origin: string, hub: string, request: SearchRequest): Promise<{ routes: RouteOption[]; outcome: HubOutcome }> {
+ let firstLeg: RouteOption[] = [];
+ let failed = false;
  try {
-  const firstLeg = await searchIgnavLeg(origin, hub, request.departureDate, request);
-  if (!firstLeg.length) return { routes: [], outcome: { hub, firstLegCount: 0, combinations: 0, failed: false } };
-  const arrivalDates = new Set<string>();
-  for (const route of firstLeg) {
-   const arrival = route.segments.at(-1)?.arrival;
-   if (!arrival) continue;
-   const day = arrival.slice(0, 10);
-   arrivalDates.add(day);
-   arrivalDates.add(dateOffset(day, 1));
-  }
-  const dates = [...arrivalDates].slice(0, 2);
-  const combinations: RouteOption[] = [];
-  for (const date of dates) {
-   const onward = await searchIgnavLeg(hub, request.destination, date, request);
-   combinations.push(...composeSelfTransfers(firstLeg, onward, 12, (request.minConnectionHours ?? 4) * 60));
-   if (combinations.length) break;
-  }
-  return { routes: combinations, outcome: { hub, firstLegCount: firstLeg.length, combinations: combinations.length, failed: false } };
+  firstLeg = await searchIgnavLeg(origin, hub, request.departureDate, request);
  } catch {
   return { routes: [], outcome: { hub, firstLegCount: 0, combinations: 0, failed: true } };
  }
+ if (!firstLeg.length) return { routes: [], outcome: { hub, firstLegCount: 0, combinations: 0, failed: false } };
+ const arrivalDates = new Set<string>();
+ for (const route of firstLeg) {
+  const arrival = route.segments.at(-1)?.arrival;
+  if (!arrival) continue;
+  const day = arrival.slice(0, 10);
+  arrivalDates.add(day);
+  arrivalDates.add(dateOffset(day, 1));
+ }
+ const dates = [...arrivalDates].slice(0, 2);
+ const combinations: RouteOption[] = [];
+ for (const date of dates) {
+  try {
+   const onward = await searchIgnavLeg(hub, request.destination, date, request);
+   combinations.push(...composeSelfTransfers(firstLeg, onward, 12, (request.minConnectionHours ?? 4) * 60));
+   if (combinations.length) break;
+  } catch {
+   failed = true;
+  }
+ }
+ return { routes: combinations, outcome: { hub, firstLegCount: firstLeg.length, combinations: combinations.length, failed } };
 }
 
 export async function runSearch(input: unknown) {
@@ -73,23 +79,31 @@ export async function runSearch(input: unknown) {
   if (request.allowSelfTransfer && request.tripType !== "round_trip") {
    const preferences = configuredHubPreferences();
    const maxHubs = configuredHubLimit();
-   const originResults = await Promise.all(request.origins.map(async origin => {
-    const candidates = selectHubCandidates(origin, request.destination, preferences, maxHubs);
-    const outcomes = await mapWithConcurrency(candidates, 6, async hub => searchThroughHub(origin, hub, request));
-    const routes = outcomes.flatMap(item => item.routes);
-    const searched = outcomes.map(item => item.outcome);
+   const candidatesByOrigin = request.origins.map(origin => ({
+    origin,
+    candidates: selectHubCandidates(origin, request.destination, preferences, maxHubs)
+   }));
+   const tasks = candidatesByOrigin.flatMap(item => item.candidates.map(hub => ({ origin: item.origin, hub })));
+   const searchedTasks = await mapWithConcurrency(tasks, 6, async task => ({
+    origin: task.origin,
+    result: await searchThroughHub(task.origin, task.hub, request)
+   }));
+   const originResults = candidatesByOrigin.map(item => {
+    const outcomes = searchedTasks.filter(task => task.origin === item.origin).map(task => task.result);
+    const routes = outcomes.flatMap(result => result.routes);
+    const searched = outcomes.map(result => result.outcome);
     return {
-     origin,
+     origin: item.origin,
      routes,
      summary: {
-      origin, candidates, searched: searched.map(item => item.hub),
-      firstLegMatches: searched.filter(item => item.firstLegCount > 0).map(item => item.hub),
-      connectedHubs: searched.filter(item => item.combinations > 0).map(item => item.hub),
-      failedHubs: searched.filter(item => item.failed).map(item => item.hub),
+      origin: item.origin, candidates: item.candidates, searched: searched.map(result => result.hub),
+      firstLegMatches: searched.filter(result => result.firstLegCount > 0).map(result => result.hub),
+      connectedHubs: searched.filter(result => result.combinations > 0).map(result => result.hub),
+      failedHubs: searched.filter(result => result.failed).map(result => result.hub),
       combinations: routes.length
      }
     };
-   }));
+   });
    combinations = originResults.flatMap(item => item.routes);
    hubDiscovery = { strategy: "automatic-geographic", maxHubsPerOrigin: maxHubs, preferredHubs: preferences, origins: originResults.map(item => item.summary) };
   }
