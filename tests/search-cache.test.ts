@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clearSearchResultCache, clearFlexibleDateCache, getOrCreateSearchResult, getOrCreateFlexibleDateResult, getSearchCacheTtlMs } from "../lib/search-cache";
+import { buildSearchCacheKey, clearSearchResultCache, clearFlexibleDateCache, getOrCreateSearchResult, getOrCreateFlexibleDateResult, getSearchCacheTtlMs } from "../lib/search-cache";
 
 afterEach(() => {
   clearSearchResultCache();
@@ -7,6 +7,18 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe("search cache namespace", () => {
+  it("changes when provider configuration changes without exposing credentials", () => {
+    const input = { origins: ["KTM"], destination: "PLQ" };
+    const first = buildSearchCacheKey(input, { provider: "ignav", credential: "private-api-key", profile: "balanced" });
+    const same = buildSearchCacheKey(input, { provider: "ignav", credential: "private-api-key", profile: "balanced" });
+    const changed = buildSearchCacheKey(input, { provider: "ignav", credential: "private-api-key", profile: "discovery" });
+    expect(first).toBe(same);
+    expect(first).not.toBe(changed);
+    expect(first).not.toContain("private-api-key");
+  });
 });
 
 describe("short-lived search result cache", () => {
