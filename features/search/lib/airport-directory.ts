@@ -112,3 +112,14 @@ export function findAirports(query: string, limit = 8): Airport[] {
  if (!term) return [];
  return AIRPORT_DIRECTORY.filter(airport => [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))).slice(0, Math.max(1, Math.min(20, limit)));
 }
+
+/** Merge live provider suggestions with the offline catalogue, preferring live identity fields. */
+export function mergeAirportResults(local: Airport[], remote: Airport[], limit = 8): Airport[] {
+ const merged = new Map<string, Airport>();
+ for (const airport of [...remote, ...local]) {
+  const code = airport.code.trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(code)) continue;
+  if (!merged.has(code)) merged.set(code, { ...airport, code });
+ }
+ return [...merged.values()].slice(0, Math.max(1, Math.min(20, Math.floor(limit) || 8)));
+}
