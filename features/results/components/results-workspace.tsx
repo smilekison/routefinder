@@ -15,7 +15,7 @@ import { saveRoute } from "@/features/saved/lib/saved-routes";
 import { getRouteInsights } from "@/features/results/lib/route-insights";
 import { RouteInsightStrip } from "@/features/results/components/route-insight-strip";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
-import { formatAirportLabel } from "@/features/search/lib/airport-seed";
+import { useAirportLabels } from "@/features/search/hooks/use-airport-labels";
 import { SearchSummary } from "@/features/search/components/search-summary";
 import { buildGoogleFlightsSearchUrl } from "@/features/results/lib/google-flights-link";
 
@@ -54,6 +54,7 @@ export function ResultsWorkspace() {
  const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
+ const airportLabel = useAirportLabels(visible.flatMap(route => route.segments.flatMap(segment => [segment.from, segment.to])));
  const googleFlightsSearchUrl = searchRequest ? buildGoogleFlightsSearchUrl(searchRequest) : null;
  function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <>
@@ -75,6 +76,6 @@ export function ResultsWorkspace() {
    <div className="field"><label htmlFor="airline-filter">AIRLINE</label><select id="airline-filter" value={carrier} onChange={event => setCarrier(event.target.value)}><option value="all">All airlines</option>{carriers.map(code => <option key={code} value={code}>{code}</option>)}</select></div>
    <label className="check-filter"><input type="checkbox" checked={includeSelf} onChange={event => setIncludeSelf(event.target.checked)}/> Include separate tickets</label>
   </section>
-  {loading ? <div className="card">Searching configured providers and route options…</div> : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave}/>) : <ResultsEmptyState filtered={hasSearch && routes.length > 0}/>}
+  {loading ? <div className="card">Searching configured providers and route options…</div> : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave} airportLabel={airportLabel}/>) : <ResultsEmptyState filtered={hasSearch && routes.length > 0}/>}
  </>;
 }
