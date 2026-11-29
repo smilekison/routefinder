@@ -81,9 +81,9 @@ export function SearchBudgetPanel() {
         {saved ? "Browser preference saved. Server request limits are controlled by deployment environment variables." : "This control stores a local preference only; it does not change server quota settings."}
         <code>ROUTEFINDER_SEARCH_PROFILE={profile}</code>
         <code>ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS={Number(cacheMinutes) * 60}</code>
-        <button type="button" className="text-link" onClick={() => navigator.clipboard?.writeText(`ROUTEFINDER_SEARCH_PROFILE=${profile}\nROUTEFINDER_MAX_HUBS=${selected.maxHubs}\nROUTEFINDER_SEARCH_CACHE_TTL_SECONDS=${Number(cacheMinutes) * 60}\nENABLE_LIVE_AIRPORT_AUTOCOMPLETE=false\nNEXT_PUBLIC_LIVE_AIRPORT_AUTOCOMPLETE=false`)}>Copy server environment settings</button>
+        <button type="button" className="text-link" onClick={() => navigator.clipboard?.writeText(`ROUTEFINDER_SEARCH_PROFILE=${profile}\nROUTEFINDER_MAX_HUBS=${selected.maxHubs}\nROUTEFINDER_MAX_PROVIDER_CALLS=${profile === "economy" ? 8 : profile === "balanced" ? 32 : 100}\nROUTEFINDER_SEARCH_CACHE_TTL_SECONDS=${Number(cacheMinutes) * 60}\nENABLE_LIVE_AIRPORT_AUTOCOMPLETE=false\nNEXT_PUBLIC_LIVE_AIRPORT_AUTOCOMPLETE=false`)}>Copy server environment settings</button>
       </div>
-      <p className="search-budget-disclaimer">To activate a profile, set ROUTEFINDER_SEARCH_PROFILE on the server. For two-ticket self-transfer discovery use balanced with ROUTEFINDER_MAX_HUBS=3. Economy mode disables connection discovery. Search estimates are approximate, not a provider billing quote. Local airport/directory lookups do not consume live fare quota.</p>
+      <p className="search-budget-disclaimer">To activate a profile, set ROUTEFINDER_SEARCH_PROFILE on the server. For two-ticket self-transfer discovery use balanced with ROUTEFINDER_MAX_HUBS=3. ROUTEFINDER_MAX_PROVIDER_CALLS caps all provider requests made by one search. Economy mode disables connection discovery. Search estimates are approximate, not a provider billing quote. Local airport/directory lookups do not consume live fare quota.</p>
     </div>
   );
 }

@@ -30,7 +30,7 @@ export const SEARCH_PROFILES: SearchProfileConfig[] = [
     discoverConnections: true,
     discoverMultiHop: false,
     description: "Small set of connection hubs with capped country-airport fan-out.",
-    estimatedRequestRange: "Direct search plus up to 3 hubs per origin",
+    estimatedRequestRange: "Up to 32 provider calls per search · direct fares plus capped hub discovery",
   },
   {
     id: "discovery",
@@ -40,7 +40,7 @@ export const SEARCH_PROFILES: SearchProfileConfig[] = [
     discoverConnections: true,
     discoverMultiHop: true,
     description: "Wider search with bounded multi-hop exploration. Uses the most provider requests.",
-    estimatedRequestRange: "Variable; may make dozens of calls",
+    estimatedRequestRange: "Up to 100 provider calls per search · widest bounded discovery",
   },
 ];
 
