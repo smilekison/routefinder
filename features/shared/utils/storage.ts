@@ -9,5 +9,5 @@ export function writeStorage<T>(key: string, value: T): boolean {
  catch { return false; }
 }
 export function removeStorage(key: string): void {
- if (typeof window !== "undefined") window.localStorage.removeItem(key);
+ if (typeof window !== "undefined") { try { window.localStorage.removeItem(key); } catch { /* Storage can be disabled by browser policy. */ } }
 }
