@@ -262,3 +262,21 @@ describe("multi-city itinerary composition",()=>{
   expect(composeMultiCityItineraries([[make("one","KTM","DOH",100)],[]],request)).toEqual([]);
  });
 });
+
+describe("multi-city search orchestration",()=>{
+ it("returns complete multi-city demo itineraries from separate flight-leg searches",async()=>{
+  const response=await runSearch({
+   origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",
+   multiCityLegs:[
+    {origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},
+    {origin:"DOH",destination:"PLQ",departureDate:"2027-02-05"}
+   ],
+   adults:1,checkedBags:1,carryOnBags:1,cabinClass:"economy",minConnectionHours:4,
+   allowSelfTransfer:true,allowGround:false,currency:"EUR",demoMode:true
+  });
+  expect(response.provider).toBe("demo");
+  expect(response.routes.length).toBeGreaterThan(0);
+  expect(response.routes.every(route=>route.tripType==="multi_city"&&route.dataQuality==="DEMO")).toBe(true);
+  expect(response.meta?.multiCityLegCount).toBe(2);
+ });
+});
