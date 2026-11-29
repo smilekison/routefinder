@@ -124,7 +124,7 @@ export function ResultsWorkspace() {
    </article>)}
   </section>}
 
-  <section className="results-route-summary" aria-label="Route result summary"><strong>{visible.length} routes</strong><span>{visible.filter(route => !route.selfTransfer).length} single booking</span><span>{visible.filter(route => route.selfTransfer).length} separate-ticket journeys</span></section>
+  <section className="results-route-summary" aria-label="Route result summary"><strong>{visible.length} routes</strong><span>{visible.filter(route => !route.selfTransfer).length} single booking</span><span>{visible.filter(route => route.selfTransfer).length} separate-ticket journeys</span>{typeof meta.providerRequestsUsed === "number" && typeof meta.providerRequestLimit === "number" && <span>Provider requests {meta.providerRequestsUsed}/{meta.providerRequestLimit}</span>}</section>
 
   <section className="filter-panel results-filter-panel" aria-label="Filter flight results">
    <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
