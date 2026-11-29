@@ -2,7 +2,8 @@ import type { Airport } from "@/lib/types";
 
 export const AIRPORT_SEED: Airport[] = [
  {code:"KTM",name:"Tribhuvan International Airport",city:"Kathmandu",country:"Nepal"},
- {code:"PKR",name:"Pokhara Airport",city:"Pokhara",country:"Nepal"},
+ {code:"PHH",name:"Pokhara International Airport",city:"Pokhara",country:"Nepal",icao:"VNPR",latitude:28.1838,longitude:84.0147,size:"large",scheduledFlights:true},
+ {code:"PKR",name:"Pokhara Domestic Airport",city:"Pokhara",country:"Nepal"},
  {code:"BWA",name:"Gautam Buddha International Airport",city:"Bhairahawa",country:"Nepal"},
  {code:"DEL",name:"Indira Gandhi International Airport",city:"New Delhi",country:"India"},
  {code:"BOM",name:"Chhatrapati Shivaji Maharaj International Airport",city:"Mumbai",country:"India"},
