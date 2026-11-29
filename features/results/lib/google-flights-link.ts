@@ -93,7 +93,7 @@ export function buildGoogleFlightsSearchUrl(request: SearchRequest): string | nu
     if (legs.length < 2 || legs.some(leg =>
       !/^[A-Z]{3}$/.test(leg.origin) ||
       !/^[A-Z]{3}$/.test(leg.destination) ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/.test(leg.departureDate)
+      !/^\d{4}-\\d{2}-\\d{2}$/.test(leg.departureDate)
     )) return null;
     // Google Flights accepts natural-language one-way/return queries reliably.
     // Open the first leg and let customers add the remaining multi-city legs in its UI.
@@ -101,7 +101,7 @@ export function buildGoogleFlightsSearchUrl(request: SearchRequest): string | nu
     query = `Flights from ${firstLeg.origin} to ${firstLeg.destination} on ${firstLeg.departureDate} ${passengerCount} adults`;
   } else {
     const destination = request.destination?.trim().toUpperCase();
-    if (!destination || !/^[A-Z]{3}$/.test(destination) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(request.departureDate)) return null;
+    if (!destination || !/^[A-Z]{3}$/.test(destination) || !/^\d{4}-\\d{2}-\\d{2}$/.test(request.departureDate)) return null;
     query = request.tripType === "round_trip" && request.returnDate
       ? `Flights from ${origin} to ${destination} on ${request.departureDate} returning ${request.returnDate} ${passengerCount} adults`
       : `Flights from ${origin} to ${destination} on ${request.departureDate} ${passengerCount} adults`;
