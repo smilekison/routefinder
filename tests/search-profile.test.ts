@@ -7,14 +7,14 @@ afterEach(() => {
 });
 
 describe("quota-aware search profiles", () => {
-  it("defaults to the economy profile when no profile is configured", () => {
+  it("defaults to balanced connection discovery when no profile is configured", () => {
     vi.stubEnv("ROUTEFINDER_SEARCH_PROFILE", "");
     vi.stubEnv("ROUTEFINDER_MAX_HUBS", "");
     expect(getServerSearchProfile()).toMatchObject({
-      id: "economy",
-      maxHubs: 0,
-      destinationFanout: 1,
-      discoverConnections: false,
+      id: "balanced",
+      maxHubs: 3,
+      destinationFanout: 2,
+      discoverConnections: true,
       discoverMultiHop: false,
     });
   });
