@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AIRLINE_DIRECTORY, AIRLINE_COUNTRIES, findAirlines, getAirline } from "../features/directory/lib/airline-directory";
-import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport } from "../features/search/lib/airport-directory";
+import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport, mergeAirportResults } from "../features/search/lib/airport-directory";
 
 describe("aviation reference directories", () => {
   it("keeps unique valid airline IATA and ICAO identifiers", () => {
@@ -38,5 +38,26 @@ describe("aviation reference directories", () => {
   it("limits country airport lookups and supports accent-insensitive city search", () => {
     expect(findAirportsByCountry("Nepal", 2)).toHaveLength(2);
     expect(findAirports("Klaipeda")[0]?.code).toBe("PLQ");
+  });
+});
+
+describe("live and offline airport result merging", () => {
+  it("prefers live airport identities, deduplicates by IATA code and ignores invalid codes", () => {
+    const merged = mergeAirportResults(
+      [{ code: "KTM", name: "Local KTM", city: "Kathmandu", country: "Nepal" }],
+      [
+        { code: "ktm", name: "Live KTM", city: "Kathmandu", country: "Nepal" },
+        { code: "LHR", name: "Heathrow", city: "London", country: "United Kingdom" },
+        { code: "INVALID", name: "Bad", city: "Bad", country: "Nowhere" }
+      ],
+      8
+    );
+    expect(merged.map(airport => airport.code)).toEqual(["KTM", "LHR"]);
+    expect(merged[0].name).toBe("Live KTM");
+  });
+
+  it("respects a safe maximum result limit", () => {
+    expect(mergeAirportResults(AIRPORT_DIRECTORY, [], 2)).toHaveLength(2);
+    expect(mergeAirportResults(AIRPORT_DIRECTORY, [], 500)).toHaveLength(20);
   });
 });
