@@ -5,6 +5,8 @@ afterEach(() => {
   clearSearchResultCache();
   clearFlexibleDateCache();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("short-lived search result cache", () => {
