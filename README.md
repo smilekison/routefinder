@@ -8,7 +8,7 @@ A modular flight-discovery and route-comparison workspace built with Next.js 15,
 ## Setup
 Node.js 20.9+. Copy .env.example to .env.local. Create a free Ignav account at https://ignav.com/signup and add IGNAV_API_KEY. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
 
-Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub currently adds two one-way searches per origin. Reduce this list to manage free-tier usage.
+Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage free-tier usage.
 
 ## API
 - POST /api/search — direct fares and optional hub combinations.
