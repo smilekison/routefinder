@@ -5,7 +5,7 @@ import {searchIgnav,searchIgnavLeg} from "./providers/ignav";
 import {demoRoutes} from "./providers/demo";
 import {rankRoutes} from "./engine/optimizer";
 import {composeSelfTransfers} from "./engine/route-composer";
-const HUBS=(process.env.ROUTEFINDER_HUBS||"IST,DOH,DXB,FRA,WAW").split(",").map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z]{3}$/.test(x)).slice(0,6);
+const HUBS=(process.env.ROUTEFINDER_HUBS||"IST,DOH,DXB").split(",").map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z]{3}$/.test(x)).slice(0,6);
 function dateOffset(date:string,days:number){const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
 export async function runSearch(input:unknown){
  const req=searchSchema.parse(input) as SearchRequest;
