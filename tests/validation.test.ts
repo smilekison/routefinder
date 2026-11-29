@@ -29,6 +29,10 @@ describe("multi-city and country search validation",()=>{
  it("accepts country searches with multiple destination airports",()=>{
   expect(searchSchema.safeParse({...valid,destinationAirports:["PLQ","VNO","RIX"]}).success).toBe(true);
  });
+
+ it("rejects duplicate destination airport codes",()=>{
+  expect(searchSchema.safeParse({...valid,destinationAirports:["PLQ","PLQ"]}).success).toBe(false);
+ });
  it("rejects destination airports that overlap departure airports",()=>{
   expect(searchSchema.safeParse({...valid,destinationAirports:["KTM","PLQ"]}).success).toBe(false);
  });
