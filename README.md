@@ -4,10 +4,11 @@ A modular flight-discovery and route-planning workspace built with Next.js 15, R
 
 ## Core capabilities
 
-- Multi-airport, one-way and return flight search with passenger, cabin, baggage, airline, stop and price preferences.
+- Airport, city and country search; multi-airport one-way, return and 2–6-leg multi-city itineraries with passenger, cabin, baggage, airline, stop and price preferences.
 - Live Ignav or Amadeus provider integration and a deterministic first-run demo mode.
-- Automatic geographic self-transfer discovery across a curated global pool of major connecting airports.
+- Automatic geographic self-transfer discovery across 49 major connecting airports, plus bounded two-intermediate-hub route-graph exploration.
 - Optional preferred hubs that expand discovery instead of restricting it.
+- Full airport names, cities and countries throughout search and results, with country-wide arrival-airport selection.
 - Separate-ticket connection validation, route ranking, price comparison and transparent risk warnings.
 - Results workspace, journey details, seller handoffs, CSV export, saved journeys and side-by-side comparison.
 - Flexible-date exploration, local fare-target rules, travel checklist, connection planner and trip budget.
@@ -18,12 +19,12 @@ Demo itineraries and prices are illustrative only. They are not live fares, avai
 ## Project structure
 
 - `app/` — Next.js pages and server API routes.
-- `features/search/` — search form, airport autocomplete, request handling and demo launch.
+- `features/search/` — airport/country directory, multi-city and country search forms, autocomplete, request handling and demo launch.
 - `features/results/` — results workspace, filters, route details and exports.
 - `features/calendar/`, `features/compare/`, `features/saved/`, `features/alerts/` — dedicated product workspaces.
 - `features/budget/`, `features/checklist/`, `features/connections/` — trip-planning tools.
 - `features/settings/`, `features/shared/` — provider status, navigation and shared UI utilities.
-- `lib/engine/` — route composition, geographic hub discovery, connection validation, ranking and pricing.
+- `lib/engine/` — multi-city composition, bounded multi-hop route graph, geographic hub discovery, connection validation, ranking and pricing.
 - `lib/providers/` — server-side flight provider adapters.
 - `lib/validation/` — request schemas.
 - `tests/` — engine, validation, HTTP and feature-module regression tests.
