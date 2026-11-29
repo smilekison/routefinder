@@ -20,6 +20,57 @@ The codebase is organised by product capability rather than concentrating behavi
 
 Feature modules own their domain logic and UI. Pages compose these modules and should remain orchestration layers, not large collections of business logic. The former root-level shell, search form, airport autocomplete and route card have been moved into their owning feature folders.
 
+```text
+app/
+  api/
+    airports/          # Airport autocomplete API
+    booking-links/     # Seller handoff API
+    cheapest-dates/    # Flexible-date API
+    health/            # Provider readiness API
+    search/            # Flight search API
+  alerts/              # Fare target workspace
+  calendar/            # Cheapest-date calendar
+  compare/             # Saved journey comparison
+  results/             # Search results workspace
+  saved/               # Saved journeys
+  search/              # Search builder
+  settings/            # Provider configuration
+features/
+  alerts/
+    components/
+    lib/
+    types.ts
+  results/
+    components/
+    lib/
+    types.ts
+  saved/
+    components/
+    lib/
+  search/
+    components/
+    hooks/
+    lib/
+    types.ts
+  settings/
+    components/
+    lib/
+  shared/
+    components/
+    hooks/
+    utils/
+    constants.ts
+    navigation.ts
+    types.ts
+lib/
+  engine/              # Route composition, ranking, filters and pricing
+  providers/           # Ignav, Amadeus and demo adapters
+  validation/          # Zod request schemas
+tests/                 # Engine, validation and feature utility tests
+```
+
+
+
 ## Setup
 Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
 
