@@ -28,6 +28,8 @@ Demo itineraries and prices are illustrative only. They are not live fares, avai
 - `lib/engine/` — multi-city composition, bounded multi-hop route graph, geographic hub discovery, connection validation, ranking and pricing.
 - `lib/providers/` — server-side flight provider adapters.
 - `lib/validation/` — request schemas.
+- `data/` — generated airport catalogue snapshots, kept out of browser bundles and served through paginated API routes.
+- `scripts/` — repeatable data-ingestion and catalogue-validation jobs.
 - `tests/` — engine, validation, HTTP and feature-module regression tests.
 
 ## Live search configuration
@@ -77,7 +79,7 @@ The search form supports:
 - Destination-country selection that checks up to five airports in that country, plus manual selection of up to eight destination airport codes.
 - Airport autocomplete by IATA code, airport name, city or country. Selected airports and route cards show full airport names, city and country as well as the code.
 
-The airport directory combines a curated seed catalogue with a generated global scheduled-service catalogue. The daily sync workflow imports IATA airports from the CC0 AirportMiles dataset (built from OurAirports public-domain data and Wikidata CC0), filters out airports without scheduled passenger flights, validates unique IATA codes and stores ICAO codes and coordinates where available. The first push includes the curated seed; use **Actions → Sync airport reference catalogue → Run workflow** to populate the full catalogue immediately, after which it refreshes daily. Airport autocomplete also merges live provider results and falls back to local records when that provider is unavailable. The upstream dataset is community-maintained and is not a guarantee that a particular route operates.
+The airport directory combines a curated seed catalogue with a generated global scheduled-service catalogue. The daily sync workflow imports IATA airports from the CC0 AirportMiles dataset (built from OurAirports public-domain data and Wikidata CC0), filters out airports without scheduled passenger flights, validates unique IATA codes and stores ICAO codes and coordinates where available. The first push includes the curated seed; use **Actions → Sync airport reference catalogue → Run workflow** to populate the full catalogue immediately, after which it refreshes daily. The directory UI requests 50 records per page from the server so the complete airport dataset is not downloaded into the customer browser bundle. Airport autocomplete also merges live provider results and falls back to local records when that provider is unavailable. The upstream dataset is community-maintained and is not a guarantee that a particular route operates.
 
 Multi-city legs are queried separately and combined into complete itineraries. Their prices are added together, and results are explicitly marked as separate-ticket journeys. Multi-city stays are not treated as short airport connections; customers should confirm the time between legs and any airport change themselves.
 
