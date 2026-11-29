@@ -179,3 +179,23 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .system-error-reference{color:#98a2b3;font-size:10px}
 .loading-announcement{margin:0;color:#718096;font-size:12px}
 @media(max-width:600px){.system-state{padding:26px 17px}.system-state-actions{width:100%;flex-direction:column;gap:12px}}
+
+
+/* Ensure legacy tablet navigation rules do not override the mobile drawer */
+@media(max-width:900px){
+ .sidebar{display:flex;flex-direction:column;padding:24px 18px}
+ .sidebar-label,.sidebar-bottom{display:block}
+ .sidebar .nav{display:flex;flex:initial;align-items:center;gap:12px;padding:11px 12px;font-size:13px}
+ .sidebar .nav svg{display:block}
+ .nav-list{display:grid;overflow:visible;gap:4px;padding:0}
+ .manage-label{display:block}
+ .brand{padding:0}
+ .mobile-brand{display:flex}
+ .mobile-topbar{display:flex}
+ .sidebar-collapsed .sidebar{display:flex}
+ .sidebar-collapsed .sidebar-label,.sidebar-collapsed .sidebar-bottom,.sidebar-collapsed .brand-copy,.sidebar-collapsed .nav span,.sidebar-collapsed .manage-label{display:initial}
+}
+@media(min-width:901px){
+ .mobile-topbar{display:none}
+ .sidebar-mobile-close{display:none}
+}
