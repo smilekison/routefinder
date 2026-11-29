@@ -419,3 +419,5 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .ticket-breakdown-note{padding:10px 12px;background:#fff8e9;border-radius:8px;color:#795d27;font-size:11px;line-height:1.55}
 @media(max-width:1050px){.results-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.results-route-summary{gap:8px}.results-route-summary span{padding-left:0;border-left:0}.results-filter-panel{grid-template-columns:1fr}.results-toolbar-actions{width:100%;flex-wrap:wrap}.results-toolbar-actions select{flex:1;min-width:0}.ticket-transfer{margin:8px 0;align-items:flex-start;flex-wrap:wrap}.ticket-not-protected{margin-left:0}.ticket-group-segment-count{margin-left:0}.ticket-group-heading>strong{width:100%}}
+
+.results-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-7px 2px 12px;color:#718096;font-size:11px}.results-filter-footer .text-link{border:0;background:transparent;color:#315fce;font-weight:700;cursor:pointer;padding:4px 0}
