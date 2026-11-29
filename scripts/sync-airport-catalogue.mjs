@@ -39,8 +39,12 @@ async function main() {
   const previous = await readFile(OUTPUT, "utf8").catch(() => "");
   const previousData = previous ? JSON.parse(previous) : null;
   const airports = [...unique.values()].sort((a, b) => a.city.localeCompare(b.city) || a.code.localeCompare(b.code));
+  if (previousData && JSON.stringify(previousData.airports ?? []) === JSON.stringify(airports)) {
+    console.log("Airport catalogue is unchanged (" + airports.length + " airports).");
+    return;
+  }
   const next = JSON.stringify({
-    generated: new Date().toISOString().slice(0, 10),
+    generated: payload.generated ?? new Date().toISOString().slice(0, 10),
     license: "CC0-1.0",
     sources: ["AirportMiles airport dataset", "OurAirports (public domain)", "Wikidata (CC0)"],
     sourceUrl: DATA_URL,
@@ -49,10 +53,6 @@ async function main() {
   }, null, 2) + "\n";
 
   await mkdir(dirname(OUTPUT), { recursive: true });
-  if (previousData?.airportCount === airports.length && previousData?.generated === new Date().toISOString().slice(0, 10) && previous === next) {
-    console.log("Airport catalogue is already current (" + airports.length + " airports).");
-    return;
-  }
   await writeFile(OUTPUT, next, "utf8");
   console.log("Updated airport catalogue: " + airports.length + " scheduled-service IATA airports.");
 }
