@@ -9,8 +9,8 @@ import type { MultiCityLeg, SearchRequest } from "@/lib/types";
 export function useFlightSearchForm() {
  const router = useRouter();
  const today = toLocalDateInput();
- const [origins,setOrigins] = useState(["KTM","PKR"]);
- const [destination,setDestination] = useState("PLQ");
+ const [origins,setOrigins] = useState<string[]>([]);
+ const [destination,setDestination] = useState("");
  const [departureDate,setDepartureDate] = useState(addDays(today,45));
  const [returnDate,setReturnDate] = useState(addDays(today,52));
  const [tripType,setTripType] = useState<SearchRequest["tripType"]>("one_way");
@@ -34,8 +34,8 @@ export function useFlightSearchForm() {
 
  function changeTripType(next: SearchRequest["tripType"]) {
   if (next === "multi_city" && multiCityLegs.length === 0) {
-   const origin = origins[0] || "KTM";
-   const arrival = destination || "PLQ";
+   const origin = origins[0] || "";
+   const arrival = destination || "";
    const secondDate = returnDate >= departureDate ? returnDate : addDays(departureDate,7);
    setMultiCityLegs([
     { origin, destination: arrival, departureDate },
