@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Trash2, Wallet } from "lucide-react";
+import { Download, Plus, Trash2, Wallet } from "lucide-react";
 import type { BudgetCategory, BudgetLine } from "../types";
 import { BUDGET_STORAGE_KEY, normaliseBudgetLines, summariseBudget } from "../lib/budget";
+import { budgetToCsv } from "../lib/export-budget";
 
 const categories: { value: BudgetCategory; label: string }[] = [
   { value: "accommodation", label: "Accommodation" }, { value: "food", label: "Food & drinks" },
@@ -49,7 +50,7 @@ export function BudgetPlanner() {
     try { window.localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify({ lines, currency, travellers, flightCost, limit })); } catch { /* Storage may be unavailable. */ }
   }, [lines, currency, travellers, flightCost, limit, ready]);
   const summary = useMemo(() => summariseBudget(lines, travellers, Number(flightCost) || 0, Number(limit) || 0), [lines, travellers, flightCost, limit]);
-  function addLine() {
+  function exportBudget() {\n    const csv = budgetToCsv(lines, travellers, Number(flightCost) || 0, currency);\n    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));\n    const anchor = document.createElement("a");\n    anchor.href = url;\n    anchor.download = "routefinder-trip-budget-" + new Date().toISOString().slice(0, 10) + ".csv";\n    anchor.click();\n    URL.revokeObjectURL(url);\n  }\n  function addLine() {
     const value = Number(amount);
     if (!label.trim() || !Number.isFinite(value) || value <= 0 || value > 1_000_000) return;
     setLines(current => [...current, { id: crypto.randomUUID(), label: label.trim().slice(0, 80), amount: value, currency, category, perPerson }]);
@@ -71,7 +72,7 @@ export function BudgetPlanner() {
       <article className={"budget-summary-card "+(summary.overBudget?"is-over-budget":"")}><small>{summary.overBudget?"OVER BUDGET":"BUDGET REMAINING"}</small><strong>{money(Math.abs(summary.remaining),currency)}</strong><span>{Number(limit)>0?"Against your planned limit":"Set a limit to track remaining budget"}</span></article>
     </section>
     <section className="card budget-expenses">
-      <div className="budget-section-heading"><div><strong>Additional trip expenses</strong><p className="muted small">Add costs per person or once for the whole group.</p></div><span className="checklist-count">{lines.length} items</span></div>
+      <div className="budget-section-heading"><div><strong>Additional trip expenses</strong><p className="muted small">Add costs per person or once for the whole group.</p></div><div className="budget-heading-actions"><span className="checklist-count">{lines.length} items</span><button className="btn secondary" type="button" onClick={exportBudget}><Download size={15}/> Export CSV</button></div></div>
       <div className="budget-add-row">
         <div className="field"><label htmlFor="budget-item-name">EXPENSE</label><input id="budget-item-name" value={label} maxLength={80} onChange={event=>setLabel(event.target.value)} placeholder="e.g. Hotel for 4 nights"/></div>
         <div className="field"><label htmlFor="budget-item-category">CATEGORY</label><select id="budget-item-category" value={category} onChange={event=>setCategory(event.target.value as BudgetCategory)}>{categories.map(item=><option value={item.value} key={item.value}>{item.label}</option>)}</select></div>
