@@ -23,6 +23,19 @@ describe("airport autocomplete quota protection", () => {
     expect(body.airports.map((airport: { code: string }) => airport.code)).toEqual(["KTM", "PLQ"]);
   });
 
+  it("includes Pokhara International Airport (PHH) separately from the old Pokhara domestic airport (PKR)", async () => {
+    const lookup = await GET(new Request("http://localhost/api/airports?mode=lookup&codes=PHH,PKR"));
+    const lookupBody = await lookup.json();
+    expect(lookup.status).toBe(200);
+    expect(lookupBody.airports.map((airport: { code: string }) => airport.code)).toEqual(["PHH", "PKR"]);
+    expect(lookupBody.airports[0]).toMatchObject({ name: "Pokhara International Airport", city: "Pokhara", country: "Nepal", icao: "VNPR" });
+    expect(lookupBody.airports[1].name).toBe("Pokhara Domestic Airport");
+
+    const directory = await GET(new Request("http://localhost/api/airports?mode=directory&country=Nepal&query=Pokhara"));
+    const directoryBody = await directory.json();
+    expect(directoryBody.airports.map((airport: { code: string }) => airport.code)).toContain("PHH");
+  });
+
   it("keeps directory pages local and cacheable", async () => {
     const response = await GET(new Request("http://localhost/api/airports?mode=directory&limit=1"));
     const body = await response.json();
