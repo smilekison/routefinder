@@ -124,15 +124,20 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
 }
 
 async function searchOneDestination(request: SearchRequest, destination: string, discoverMultiHop: boolean, hubLimit: number, budget: ProviderRequestBudget) {
- const scoped: SearchRequest = { ...request, destination, destinationAirports: undefined };
- if (!budget.tryReserve(scoped.origins.length)) throw new Error("Provider request budget exhausted before direct fares could be checked.");
+ const availableOriginCount = Math.min(request.origins.length, budget.remaining);
+ const directOrigins = request.origins.slice(0, availableOriginCount);
+ const skippedOrigins = request.origins.slice(availableOriginCount);
+ if (!directOrigins.length || !budget.tryReserve(directOrigins.length)) {
+  throw new Error("Provider request budget exhausted before direct fares could be checked.");
+ }
+ const scoped: SearchRequest = { ...request, origins: directOrigins, destination, destinationAirports: undefined };
  const direct = await searchIgnav(scoped);
  let oneHub: RouteOption[] = [];
  let multiHop: RouteOption[] = [];
  let hubDiscovery: HubDiscoverySummary | undefined;
  if (request.allowSelfTransfer && request.tripType !== "round_trip" && hubLimit > 0) {
   const preferences = configuredHubPreferences();
-  const candidatesByOrigin = request.origins.map(origin => ({ origin, candidates: selectHubCandidates(origin, destination, preferences, hubLimit) }));
+  const candidatesByOrigin = directOrigins.map(origin => ({ origin, candidates: selectHubCandidates(origin, destination, preferences, hubLimit) }));
   const hubTasks = candidatesByOrigin.flatMap((item, originIndex) => item.candidates.map(hub => ({ origin: item.origin, originIndex, hub })));
   const searchedTasks = await mapWithConcurrency(hubTasks, 6, async task => ({
    originIndex: task.originIndex,
@@ -166,7 +171,7 @@ async function searchOneDestination(request: SearchRequest, destination: string,
    origins: originResults.map(item => item.summary)
   };
  }
- return { direct, oneHub, multiHop, hubDiscovery };
+ return { direct, oneHub, multiHop, hubDiscovery, skippedOrigins };
 }
 
 async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amadeus" | "demo", budget: ProviderRequestBudget) {
@@ -252,27 +257,32 @@ export async function runSearch(input: unknown) {
    if (!existing || route.totalCost < existing.totalCost) unique.set(signature, route);
   }
   const hubDiscovery = destinationSettled.flatMap(item => "result" in item && item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []);
+  const skippedOrigins = [...new Set(destinationResults.flatMap(result => result.skippedOrigins))];
   return {
    provider: "ignav",
    routes: rankRoutes([...unique.values()]).slice(0, 100),
    notice: (destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
-    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some connection options may not have been checked." : ""),
-   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
+    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (skippedOrigins.length ? " Provider budget limited direct searches for departure airports: " + skippedOrigins.join(", ") + "." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some connection options may not have been checked." : ""),
+   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, skippedOrigins, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
   };
  }
  const destinationResults = await mapWithConcurrency(destinations, 3, async destination => {
-  if (!budget.tryReserve(request.origins.length)) return { destination, routes: [] as RouteOption[], failed: true };
-  try { return { destination, routes: await searchAmadeus({ ...request, destination, destinationAirports: undefined }) }; }
-  catch { return { destination, routes: [] as RouteOption[], failed: true }; }
+  const originCount = Math.min(request.origins.length, budget.remaining);
+  const origins = request.origins.slice(0, originCount);
+  const skippedOrigins = request.origins.slice(originCount);
+  if (!origins.length || !budget.tryReserve(origins.length)) return { destination, routes: [] as RouteOption[], failed: true, skippedOrigins };
+  try { return { destination, routes: await searchAmadeus({ ...request, origins, destination, destinationAirports: undefined }), skippedOrigins }; }
+  catch { return { destination, routes: [] as RouteOption[], failed: true, skippedOrigins }; }
  });
  const routes = destinationResults.flatMap(result => result.routes);
  const failedDestinations = destinationResults.filter(result => "failed" in result).map(result => result.destination);
+ const skippedOrigins = [...new Set(destinationResults.flatMap(result => result.skippedOrigins))];
  if (!routes.length && failedDestinations.length === destinations.length) throw new Error("All Amadeus destination searches failed. Check provider status and try again.");
  return {
   provider: "amadeus",
   routes: rankRoutes(routes),
-  notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some destination options may not have been checked." : ""),
-  meta: { destinationAirports: destinations, failedDestinations, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
+  notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (skippedOrigins.length ? " Provider budget limited direct searches for departure airports: " + skippedOrigins.join(", ") + "." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some destination options may not have been checked." : ""),
+  meta: { destinationAirports: destinations, failedDestinations, skippedOrigins, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
  };
 }
