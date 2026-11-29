@@ -33,5 +33,6 @@ demoMode:z.boolean().default(false)
    if(v.multiCityLegs[i].departureDate<v.multiCityLegs[i-1].departureDate)c.addIssue({code:"custom",path:["multiCityLegs",i,"departureDate"],message:"Each multi-city leg must be on or after the previous leg's departure date."});
   }
  }
+ if(v.destinationAirports && new Set(v.destinationAirports).size !== v.destinationAirports.length)c.addIssue({code:"custom",path:["destinationAirports"],message:"Destination airports must be unique."});
  if(v.destinationAirports?.some(code=>v.origins.includes(code)))c.addIssue({code:"custom",path:["destinationAirports"],message:"A destination airport cannot also be selected as a departure airport."});
 });
