@@ -13,7 +13,10 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
     const nextDeparture = option.segments[0]?.departure;
     if (previousArrival && nextDeparture) {
      const previousTime = Date.parse(previousArrival), nextTime = Date.parse(nextDeparture);
-     if (!Number.isFinite(previousTime) || !Number.isFinite(nextTime) || nextTime < previousTime) continue;
+     const previousAirport = current.at(-1)?.segments.at(-1)?.to;
+     const nextAirport = option.segments[0]?.from;
+     const minimumBuffer = previousAirport === nextAirport ? 120 : 240;
+     if (!Number.isFinite(previousTime) || !Number.isFinite(nextTime) || nextTime - previousTime < minimumBuffer * 60_000) continue;
     }
     next.push([...current, option]);
     if (next.length >= limit) break;
