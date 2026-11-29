@@ -1,50 +1,24 @@
 # RouteFinder
 
-RouteFinder is a modular Next.js + TypeScript workspace for comparing complete flight journeys rather than headline airfare alone.
+A modular flight-discovery and route-comparison workspace built with Next.js 15, React 19 and TypeScript.
 
-## Included
+## Features delivered in this batch (50+)
+1. Multi-origin airport search. 2. Destination airport autocomplete. 3. Debounced airport lookup. 4. Server-side API-key proxy. 5. One-way fare search. 6. Round-trip fare search. 7. Adult passenger selection. 8. Checked-bag preference. 9. Carry-on preference. 10. Cabin selection. 11. Maximum stops. 12. Maximum price. 13. Airline include filters in provider adapter. 14. Airline exclude filters in provider adapter. 15. Local pricing market. 16. Provider response normalisation. 17. Fare verification status. 18. Provider observation timestamps. 19. Result freshness labels. 20. Direct itinerary ranking. 21. Configurable hub search. 22. Separate-ticket route composition. 23. Four-hour minimum same-airport transfer. 24. Airport-change rejection. 25. Transfer risk classification. 26. Separate-ticket warnings. 27. Combined fare ranking. 28. Duration-aware ranking. 29. Risk-aware ranking. 30. Price filter. 31. Duration filter. 32. Risk filter. 33. Self-transfer filter. 34. Flight segment timeline. 35. Airline and flight-number display. 36. Currency formatting. 37. Duration formatting. 38. On-demand booking-link lookup. 39. Airline and OTA seller links. 40. Seller price display. 41. Booking-link specificity disclosure. 42. Save routes locally. 43. Remove saved routes. 44. Side-by-side saved route comparison. 45. Local fare-alert rules. 46. Cheapest-date API endpoint. 47. Airport lookup endpoint. 48. Booking-links endpoint. 49. API health endpoint. 50. Zod validation. 51. Request-size guard. 52. No-store live search responses. 53. Server-only provider credentials.
 
-- Overview, search, results, saved-routes placeholder and provider-settings pages.
-- Validated server-side search endpoint.
-- Ignav flight-fare provider adapter (self-serve free tier: 1,000 requests; no credit card required at signup).
-- Optional legacy Amadeus adapter.
-- Explicitly labelled demo route scenarios when no live provider key is configured.
-- Provisional checked-baggage cost estimation, route ranking and self-transfer risk helper.
-- Indicative ground-transfer suggestions for selected Baltic routes.
-- Unit tests for pricing, ranking and connection-risk logic.
-- GitHub Actions CI for TypeScript checks, unit tests and Next.js production build.
+## Setup
+Node.js 20.9+. Copy .env.example to .env.local. Create a free Ignav account at https://ignav.com/signup and add IGNAV_API_KEY. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
 
-## Run locally
+Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub currently adds two one-way searches per origin. Reduce this list to manage free-tier usage.
 
-1. Use Node.js 20.9 or newer.
-2. Copy `.env.example` to `.env.local`.
-3. Create a free Ignav account at https://ignav.com/ and copy your API key into `IGNAV_API_KEY` in `.env.local`.
-4. Optionally set `IGNAV_MARKET` to a two-letter pricing market supported by the provider. Without an override, RouteFinder maps EUR to LT, GBP to GB and USD to US.
-5. Run `npm install`.
-6. Run `npm test`.
-7. Run `npm run lint`.
-8. Run `npm run dev` and open http://localhost:3000.
-
-Ignav currently advertises 1,000 free requests without a credit card. The API key is issued to your account; RouteFinder cannot create or retrieve a key on your behalf. Never commit `.env.local` or expose the key through a `NEXT_PUBLIC_*` variable.
-
-Without a provider key, demo route scenarios are enabled by default. They are illustrative only, not current fares, availability or bookable itineraries.
-
-## Live flight provider
-
-RouteFinder prefers Ignav when `IGNAV_API_KEY` is configured. The server calls `POST https://ignav.com/api/fares/one-way` for each requested origin and normalises the returned itinerary segments and fare into the RouteFinder model. Ignav's response price status is preserved as LIVE only when the provider marks it verified; otherwise the route is labelled ESTIMATE.
-
-The provider's fare search is not a ticketing integration. The app currently does not fetch booking links from the separate booking-links endpoint, and it does not guarantee that baggage fees are included in the returned total. Confirm final availability, fare rules, baggage and booking conditions with the airline or seller.
-
-The previous Amadeus adapter remains optional for legacy environments. Do not assume Amadeus Self-Service credentials are available for new projects.
+## API
+- POST /api/search — direct fares and optional hub combinations.
+- GET /api/airports?q= — airport autocomplete.
+- POST /api/booking-links — seller links for a selected itinerary.
+- POST /api/cheapest-dates — compare a 1–31 day date window.
+- GET /api/health — provider configuration status without exposing secrets.
 
 ## Important limitations
-
-This is an initial working foundation, not a production-complete metasearch engine. The current Ignav adapter searches each supplied origin directly to the destination; it does not yet discover and combine arbitrary third-country flight legs or construct independent-ticket itineraries. The baggage charge is not fully validated against airline fare rules. Ground fares are indicative, not live inventory. Transit-visa rules are not evaluated.
-
-Before public production use, implement multi-leg graph search and itinerary validation, airline-specific baggage/fare-rule lookup, booking-link retrieval, ground transport inventory, authoritative transit-requirements data, persistent saved searches, authentication, rate limiting, caching, observability and additional licensed flight-inventory providers.
+The self-transfer composer searches a configured hub list and combines results only when arrival and onward departure use the same airport and have at least four hours between them. It is not an exhaustive global graph. It currently queries the onward hub leg for the same departure date, so overnight connections may be missed. Baggage, transit-visa eligibility, terminal changes and immigration permissions are not fully validated. Booking links are external handoffs, not ticket issuance. Fare freshness does not guarantee availability. Saved routes and alert rules are browser-local. Alert rules do not poll in the background or send email. Ground fares remain indicative. No authentication, cloud sync, payment processing or ticketing is included.
 
 ## Security
-
-- Provider secrets are read only on the server.
-- `.env.local` and local environment files are excluded from Git.
-- Do not add API credentials, tokens, or personal travel documents to issues or commits.
+Provider requests run server-side. Never commit .env.local or expose credentials using NEXT_PUBLIC variables. Rotate exposed API keys.
