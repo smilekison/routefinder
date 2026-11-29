@@ -72,3 +72,33 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .search-summary strong{overflow-wrap:anywhere;line-height:1.45}
 .multi-city-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
 .multi-city-summary>div{min-width:0}
+
+/* Aviation directory workspace */
+.directory-workspace{display:grid;gap:16px;margin-top:20px}
+.directory-intro{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;background:linear-gradient(120deg,#f0f5ff,#fff);border:1px solid #dfe8fb;border-radius:14px}
+.directory-intro-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#e1eaff;color:#315fce}
+.directory-intro strong{font-size:14px}.directory-intro p{font-size:12px;line-height:1.65;color:#62718a;margin:5px 0 0;max-width:850px}
+.directory-toolbar{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.directory-tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);padding-bottom:13px}
+.directory-tabs button{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:9px;padding:10px 13px;background:transparent;color:#65738a;font-size:12px;font-weight:700;cursor:pointer}
+.directory-tabs button.active{background:#edf3ff;border-color:#dce7ff;color:#2854b2}
+.directory-tabs button span{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:20px;background:#fff;color:#536681;font-size:10px}
+.directory-filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,240px) minmax(160px,210px);gap:9px}
+.directory-search,.directory-select{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:0 11px;color:#8390a4}
+.directory-search input,.directory-select select{width:100%;min-width:0;border:0;outline:0;background:transparent;padding:11px 0;color:#26354c;font-size:12px}
+.directory-result-count{font-size:11px;color:var(--muted)}.directory-result-count strong{font-size:14px;color:var(--ink)}.directory-result-count span{padding:0 5px}
+.directory-table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:13px}
+.directory-table{width:100%;border-collapse:collapse;min-width:600px;text-align:left}
+.directory-table th{padding:12px 16px;background:#f8faff;color:#718096;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.directory-table td{padding:12px 16px;border-top:1px solid #eef1f5;color:#58677e;font-size:12px}
+.directory-table td:first-child strong{color:#27364e;font-size:12px}
+.directory-code{display:inline-grid;place-items:center;min-width:38px;padding:5px 7px;border:1px solid #dce7ff;border-radius:7px;background:#f1f5ff;color:#2854b2;font-size:11px;font-weight:800;letter-spacing:.5px}
+.directory-airline-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.directory-airline-card{display:grid;gap:8px;align-content:start;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
+.directory-airline-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.directory-alliance{padding:4px 7px;border-radius:20px;background:#f3f5f8;color:#66748a;font-size:9px;font-weight:700}
+.directory-airline-card>strong{font-size:13px;line-height:1.4}.directory-airline-card>a{display:inline-flex;align-items:center;gap:5px;margin-top:4px;color:#315fce;font-size:11px;font-weight:700}
+.directory-empty{grid-column:1/-1;padding:36px 18px;text-align:center;color:var(--muted);font-size:12px}
+.directory-disclaimer{margin:0;color:#7b8799;font-size:11px;line-height:1.65}
+@media(max-width:900px){.directory-airline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.directory-filters{grid-template-columns:1fr 1fr}.directory-search{grid-column:1/-1}}
+@media(max-width:600px){.directory-airline-grid,.directory-filters{grid-template-columns:1fr}.directory-search{grid-column:auto}.directory-tabs{display:grid;grid-template-columns:1fr 1fr}.directory-tabs button{justify-content:center;padding:9px 6px}.directory-intro{padding:14px}}
