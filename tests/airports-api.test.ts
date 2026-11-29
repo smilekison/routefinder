@@ -41,3 +41,19 @@ describe("GET /api/airports identity lookup mode", () => {
     expect(oversized.status).toBe(400);
   });
 });
+
+describe("GET /api/airports nearby mode", () => {
+  it("returns nearby alternatives with distance metadata", async () => {
+    const response = await GET(new Request("http://localhost/api/airports?mode=nearby&code=KTM&radiusKm=300&limit=6"));
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.origin).toBe("KTM");
+    expect(body.airports.length).toBeGreaterThan(0);
+    expect(body.airports.every((airport: { distanceKm: number }) => typeof airport.distanceKm === "number")).toBe(true);
+  });
+
+  it("validates nearby airport lookup parameters", async () => {
+    const response = await GET(new Request("http://localhost/api/airports?mode=nearby&code=KATHMANDU"));
+    expect(response.status).toBe(400);
+  });
+});
