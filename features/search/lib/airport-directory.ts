@@ -29,8 +29,13 @@ for (const airport of GENERATED_AIRPORTS) {
   : airport);
 }
 const canonicalSeedByCity = new Map(AIRPORT_SEED.map(airport => [normalise(airport.city) + "|" + normalise(airport.country), airport.code]));
+const canonicalSeedByAirportIdentity = new Map(AIRPORT_SEED.flatMap(airport => {
+ const key = normalise(airport.name) + "|" + normalise(airport.country);
+ return [[key, airport.code] as const];
+}));
 for (const airport of [...airportIndex.values()]) {
- const canonical = canonicalSeedByCity.get(normalise(airport.city) + "|" + normalise(airport.country));
+ const canonical = canonicalSeedByCity.get(normalise(airport.city) + "|" + normalise(airport.country))
+  ?? canonicalSeedByAirportIdentity.get(normalise(airport.name) + "|" + normalise(airport.country));
  if (canonical && canonical !== airport.code && !AIRPORT_SEED.some(seed => seed.code === airport.code)) airportIndex.delete(airport.code);
 }
 export const AIRPORT_DIRECTORY: Airport[] = [...airportIndex.values()];
