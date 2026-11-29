@@ -2,12 +2,13 @@
 
 RouteFinder is a modular Next.js + TypeScript workspace for comparing complete flight journeys rather than headline airfare alone.
 
-## Included in this initial repository
+## Included
 
 - Overview, search, results, saved-routes placeholder and provider-settings pages.
 - Validated server-side search endpoint.
-- Amadeus Self-Service flight-offer adapter using server-side OAuth credentials.
-- Explicitly labelled demo route scenarios when `ENABLE_DEMO_RESULTS=true`.
+- Ignav flight-fare provider adapter (self-serve free tier: 1,000 requests; no credit card required at signup).
+- Optional legacy Amadeus adapter.
+- Explicitly labelled demo route scenarios when no live provider key is configured.
 - Provisional checked-baggage cost estimation, route ranking and self-transfer risk helper.
 - Indicative ground-transfer suggestions for selected Baltic routes.
 - Unit tests for pricing, ranking and connection-risk logic.
@@ -17,22 +18,30 @@ RouteFinder is a modular Next.js + TypeScript workspace for comparing complete f
 
 1. Use Node.js 20.9 or newer.
 2. Copy `.env.example` to `.env.local`.
-3. Run `npm install`.
-4. Run `npm test`.
-5. Run `npm run lint`.
-6. Run `npm run dev` and open http://localhost:3000.
+3. Create a free Ignav account at https://ignav.com/ and copy your API key into `IGNAV_API_KEY` in `.env.local`.
+4. Optionally set `IGNAV_MARKET` to a two-letter pricing market (for example `GB`, `US`, or another market supported by the provider). The default is `US`.
+5. Run `npm install`.
+6. Run `npm test`.
+7. Run `npm run lint`.
+8. Run `npm run dev` and open http://localhost:3000.
 
-Without Amadeus credentials, the demo route scenarios are enabled by default in `.env.example`. They are illustrative only, not current fares, availability or bookable itineraries.
+Ignav currently advertises 1,000 free requests without a credit card. The API key is issued to your account; RouteFinder cannot create or retrieve a key on your behalf. Never commit `.env.local` or expose the key through a `NEXT_PUBLIC_*` variable.
+
+Without a provider key, demo route scenarios are enabled by default. They are illustrative only, not current fares, availability or bookable itineraries.
 
 ## Live flight provider
 
-Set `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` and optionally `AMADEUS_BASE_URL` in the server environment. Start with the Amadeus test environment. Never expose credentials through `NEXT_PUBLIC_*` variables or commit `.env.local`.
+RouteFinder prefers Ignav when `IGNAV_API_KEY` is configured. The server calls `POST https://ignav.com/api/fares/one-way` for each requested origin and normalises the returned itinerary segments and fare into the RouteFinder model. Ignav's response price status is preserved as LIVE only when the provider marks it verified; otherwise the route is labelled ESTIMATE.
+
+The provider's fare search is not a ticketing integration. The app currently does not fetch booking links from the separate booking-links endpoint, and it does not guarantee that baggage fees are included in the returned total. Confirm final availability, fare rules, baggage and booking conditions with the airline or seller.
+
+The previous Amadeus adapter remains optional for legacy environments. Do not assume Amadeus Self-Service credentials are available for new projects.
 
 ## Important limitations
 
-This is an initial working foundation, not a production-complete metasearch engine. The current Amadeus adapter searches the supplied origin airports directly to the destination; it does not yet discover and combine arbitrary third-country flight legs or construct independent-ticket itineraries. The baggage charge is a clearly labelled provisional estimate because the provider response does not confirm baggage allowance. Ground fares are indicative, not live inventory. Transit-visa rules are not evaluated.
+This is an initial working foundation, not a production-complete metasearch engine. The current Ignav adapter searches each supplied origin directly to the destination; it does not yet discover and combine arbitrary third-country flight legs or construct independent-ticket itineraries. The baggage charge is not fully validated against airline fare rules. Ground fares are indicative, not live inventory. Transit-visa rules are not evaluated.
 
-Before public production use, implement additional licensed flight-inventory providers, multi-leg graph search and itinerary validation, airline-specific baggage/fare-rule lookup, ground transport inventory, authoritative transit-requirements data, persistent saved searches, authentication, rate limiting, caching, observability and booking-provider deep links.
+Before public production use, implement multi-leg graph search and itinerary validation, airline-specific baggage/fare-rule lookup, booking-link retrieval, ground transport inventory, authoritative transit-requirements data, persistent saved searches, authentication, rate limiting, caching, observability and additional licensed flight-inventory providers.
 
 ## Security
 
