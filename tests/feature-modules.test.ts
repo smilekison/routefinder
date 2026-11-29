@@ -13,7 +13,7 @@ describe("shared airport utilities", () => {
 describe("date utilities", () => {
  it("adds days across a month boundary", () => expect(addDays("2027-01-30", 3)).toBe("2027-02-02"));
  it("handles leap day", () => expect(addDays("2028-02-28", 1)).toBe("2028-02-29"));
- it("validates date input shape and values", () => { expect(isValidDateInput("2027-02-01")).toBe(true); expect(isValidDateInput("not-a-date")).toBe(false); });
+ it("validates date input shape and values", () => { expect(isValidDateInput("2027-02-01")).toBe(true); expect(isValidDateInput("not-a-date")).toBe(false); expect(isValidDateInput("2027-02-31")).toBe(false); });
 });
 describe("currency formatting", () => {
  it("formats a supported currency", () => expect(formatMoney(1250,"EUR")).toContain("1,250"));
@@ -28,7 +28,7 @@ describe("search request normalisation", () => {
 });
 describe("CSV export", () => {
  it("escapes quotes and emits a header row", () => {
-  const route = { id:"r1", label:'KTM → PLQ "via hub"', segments:[], groundLegs:[], ticketPrice:100, baggageCost:0, transferCost:0, overnightCost:0, totalCost:100, currency:"EUR", durationMinutes:500, selfTransfer:false, risk:"LOW", warnings:[], sources:[], dataQuality:"DEMO" } as RouteOption;
+  const route = { id:"r1", label:'KTM → PLQ "via hub"', segments:[], groundLegs:[], ticketPrice:100, baggageCost:0, transferCost:0, overnightCost:0, totalCost:100, currency:"EUR", durationMinutes:500, selfTransfer:false, risk:"LOW" as const, warnings:[], sources:[], dataQuality:"DEMO" as const } as RouteOption;
   const csv = routesToCsv([route]);
   expect(csv.startsWith('"Route","Total price"')).toBe(true);
   expect(csv).toContain('""via hub""');
