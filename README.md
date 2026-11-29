@@ -10,7 +10,9 @@ A modular flight-discovery and route-comparison workspace built with Next.js 15,
 The codebase is organised by product capability rather than concentrating behaviour in page components:
 
 - `app/` — Next.js routes, layouts and server API endpoints.
-- `features/search/` — search contracts, input normalisation, request client and search hooks.
+- `features/search/` — search contracts, input normalisation, request client, form state and airport/search UI.
+- `features/calendar/` — flexible-date request client, validation hook, search form and fare-date results.
+- `features/compare/` — saved-route comparison state, comparison cards and empty state.
 - `features/results/` — route filters, metrics, CSV export and results UI.
 - `features/saved/` — browser-persisted itinerary shortlist.
 - `features/alerts/` — local fare-target rules and their UI.
