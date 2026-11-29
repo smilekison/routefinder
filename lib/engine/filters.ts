@@ -1,0 +1,3 @@
+import type {RouteOption} from "../types";
+export type ResultFilters={maxPrice?:number;maxDurationHours?:number;risks?:string[];airlines?:string[];includeSelfTransfers:boolean};
+export function filterRoutes(routes:RouteOption[],f:ResultFilters){return routes.filter(r=>{if(f.maxPrice!==undefined&&r.totalCost>f.maxPrice)return false;if(f.maxDurationHours!==undefined&&r.durationMinutes>f.maxDurationHours*60)return false;if(!f.includeSelfTransfers&&r.selfTransfer)return false;if(f.risks?.length&&!f.risks.includes(r.risk))return false;if(f.airlines?.length&&!r.segments.some(s=>f.airlines?.includes(s.carrier)))return false;return true;});}
