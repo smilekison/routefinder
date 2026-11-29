@@ -120,7 +120,7 @@ export function ResultsWorkspace() {
    {insights.map(insight => <article className={"results-highlight highlight-" + insight.kind} key={insight.kind}>
     <span>{insight.label}</span>
     <strong>{formatMoney(insight.route.totalCost,insight.route.currency)}</strong>
-    <small>{insight.route.segments.length ? insight.route.segments[0].from + " → " + insight.route.segments.at(-1)!.to : insight.route.label}</small>
+    <small>{insight.route.tripType === "round_trip" ? insight.route.label : insight.route.segments.length ? insight.route.segments[0].from + " → " + insight.route.segments.at(-1)!.to : insight.route.label}</small>
     <small>{formatDuration(insight.route.durationMinutes)} · {insight.route.selfTransfer ? (insight.route.ticketGroups?.length ? insight.route.ticketGroups.length + " separate tickets" : "Ticket count unavailable") : "1 ticket"}</small>
    </article>)}
   </section>}
