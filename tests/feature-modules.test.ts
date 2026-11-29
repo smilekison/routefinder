@@ -239,12 +239,23 @@ describe("multi-city itinerary composition",()=>{
  });
  it("combines separately searched multi-city legs and reconciles the total fare",()=>{
   const request:SearchRequest={origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",multiCityLegs:[{origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},{origin:"DOH",destination:"PLQ",departureDate:"2027-02-05"}],adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
-  const routes=composeMultiCityItineraries([[make("one","KTM","DOH",100)],[make("two","DOH","PLQ",150)]],request);
+  const second=make("two","DOH","PLQ",150);
+  second.segments[0].departure="2027-02-05T08:00:00Z";
+  second.segments[0].arrival="2027-02-05T10:00:00Z";
+  const routes=composeMultiCityItineraries([[make("one","KTM","DOH",100)],[second]],request);
   expect(routes).toHaveLength(1);
   expect(routes[0].totalCost).toBe(250);
   expect(routes[0].segments).toHaveLength(2);
   expect(routes[0].tripType).toBe("multi_city");
   expect(routes[0].warnings.some(warning=>warning.includes("Multi-city flights"))).toBe(true);
+ });
+
+ it("rejects a same-day multi-city leg with an insufficient connection buffer",()=>{
+  const request:SearchRequest={origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",multiCityLegs:[{origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},{origin:"DOH",destination:"PLQ",departureDate:"2027-02-01"}],adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
+  const second=make("two","DOH","PLQ",150);
+  second.segments[0].departure="2027-02-01T10:30:00Z";
+  second.segments[0].arrival="2027-02-01T12:30:00Z";
+  expect(composeMultiCityItineraries([[make("one","KTM","DOH",100)],[second]],request)).toEqual([]);
  });
  it("returns no complete itinerary when one requested leg has no fares",()=>{
   const request:SearchRequest={origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",multiCityLegs:[{origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},{origin:"DOH",destination:"PLQ",departureDate:"2027-02-05"}],adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
