@@ -37,7 +37,7 @@ export function demoRoutes(request: SearchRequest): RouteOption[] {
    totalCost:ticketPrice+baggageCost,currency:request.currency,durationMinutes,
    selfTransfer:path.selfTransfer,risk:path.risk,
    warnings:["Illustrative route only. Not bookable and not a current fare.",...(path.selfTransfer?["Separate tickets are not protected connections; verify baggage, immigration and transit-entry requirements."]:[])],
-   sources:["RouteFinder demo data"],dataQuality:"DEMO"
+   sources:["RouteFinder demo data"],dataQuality:"DEMO",tripType:request.tripType??"one_way"
   };
  }));
 }
