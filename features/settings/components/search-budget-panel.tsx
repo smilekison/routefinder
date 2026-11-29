@@ -47,7 +47,7 @@ export function SearchBudgetPanel() {
           <strong>Current profile: {selected.label}</strong>
           <p>{selected.description}</p>
         </div>
-        <span className="search-budget-default"><ShieldCheck size={14} /> Local preference</span>
+        <span className="search-budget-default"><ShieldCheck size={14} /> Browser preference</span>
       </div>
       <div className="search-profile-grid" role="group" aria-label="Search request profile">
         {SEARCH_PROFILES.map((item) => (
@@ -78,11 +78,11 @@ export function SearchBudgetPanel() {
         </label>
       </div>
       <div className="search-budget-note" role="status">
-        {saved ? "Search profile saved in this browser. Apply the matching server environment values to activate request limits." : "Profile preferences stay on this device."}
+        {saved ? "Browser preference saved. Server request limits are controlled by deployment environment variables." : "This control stores a local preference only; it does not change server quota settings."}
         <code>ROUTEFINDER_SEARCH_PROFILE={profile}</code>
         <code>ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS={Number(cacheMinutes) * 60}</code>
       </div>
-      <p className="search-budget-disclaimer">Search estimates are approximate, not a provider billing quote. Actual upstream requests depend on provider, origins, routes, connection exploration and retries. Local airport/directory lookups do not consume live fare quota.</p>
+      <p className="search-budget-disclaimer">To activate a profile, set ROUTEFINDER_SEARCH_PROFILE on the server. For reliable quota saving during development use economy, ROUTEFINDER_MAX_HUBS=0 and ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS=900. Search estimates are approximate, not a provider billing quote. Local airport/directory lookups do not consume live fare quota.</p>
     </div>
   );
 }
