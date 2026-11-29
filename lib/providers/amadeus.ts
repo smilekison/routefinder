@@ -121,7 +121,7 @@ export function mapAmadeusOffer(offer: AmadeusOffer, origin: string, request: Se
   if (request.maxPrice !== undefined && price > request.maxPrice) return null;
 
   const airlineCodes = [...new Set(segments.map(segment => segment.carrier))];
-  if (request.airlinesInclude?.length && !airlineCodes.some(code => request.airlinesInclude?.includes(code))) return null;
+  if (request.airlinesInclude?.length && airlineCodes.some(code => !request.airlinesInclude?.includes(code))) return null;
   if (request.airlinesExclude?.some(code => airlineCodes.includes(code))) return null;
 
   const baggageUnknown = request.checkedBags > 0 && segments.some(segment => segment.baggageIncluded === null);
