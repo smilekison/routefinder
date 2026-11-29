@@ -63,7 +63,7 @@ The overview includes a one-click demo search. Demo results are never represente
 
 - `POST /api/search` — direct fares and optional automatic hub combinations.
 - `GET /api/airports?q=` — live airport autocomplete merged with the offline airport directory; falls back locally when the provider is unavailable.
-- `GET /api/airlines?q=&country=&alliance=` — searchable airline reference directory.
+- `GET /api/airlines?q=&country=&alliance=` — searchable airline reference directory.\n\nRefresh the airport catalogue locally with `npm run data:airports`. The scheduled GitHub Actions workflow refreshes `data/airports.json` daily and commits it to `main` when the source changes.
 - `POST /api/booking-links` — external seller links.
 - `POST /api/cheapest-dates` — flexible-date search.
 - `GET /api/health` — provider configuration status without exposing secrets.
@@ -77,7 +77,7 @@ The search form supports:
 - Destination-country selection that checks up to five airports in that country, plus manual selection of up to eight destination airport codes.
 - Airport autocomplete by IATA code, airport name, city or country. Selected airports and route cards show full airport names, city and country as well as the code.
 
-The local directory currently contains more than 80 commonly used airports across Europe, Asia, the Middle East, Africa and the Americas. Live airport autocomplete can add provider-returned airports when available. Country-wide search covers airports in the bundled directory, not every airport in the country.
+The airport directory combines a curated seed catalogue with a generated global scheduled-service catalogue. The daily sync workflow imports IATA airports from the CC0 AirportMiles dataset (built from OurAirports public-domain data and Wikidata CC0), filters out airports without scheduled passenger flights, validates unique IATA codes and stores ICAO codes and coordinates where available. The first push includes the curated seed; use **Actions → Sync airport reference catalogue → Run workflow** to populate the full catalogue immediately, after which it refreshes daily. Airport autocomplete also merges live provider results and falls back to local records when that provider is unavailable. The upstream dataset is community-maintained and is not a guarantee that a particular route operates.
 
 Multi-city legs are queried separately and combined into complete itineraries. Their prices are added together, and results are explicitly marked as separate-ticket journeys. Multi-city stays are not treated as short airport connections; customers should confirm the time between legs and any airport change themselves.
 
@@ -100,4 +100,4 @@ Open **Airport & airline directory** from the main navigation or visit `/directo
 
 The airline list is a curated reference catalogue, not an authoritative operational registry or a complete list of every active airline. Airport data in the current bundled directory is also curated. Airport autocomplete merges live provider matches with local records and remains usable when the live airport provider is unavailable. The API endpoint `GET /api/airlines` supports `q`, `country`, `alliance` and `limit` filters.
 
-Reference codes, names, alliances and websites can change. Confirm current operating status, route availability and codes with the airline or airport before booking.
+Reference codes, names, alliances and websites can change. Confirm current operating status, route availability and codes with the airline or airport before booking.\n\nAirport data source: [AirportMiles CC0 airport dataset](https://airportmiles.com/data), built from [OurAirports public-domain data](https://ourairports.com/data/) and Wikidata CC0. The upstream provider states that the dataset includes more than 4,000 IATA airports with scheduled passenger flights; its coverage and accuracy can change between refreshes. See the [OurAirports data dictionary](https://ourairports.com/help/data-dictionary.html) for field definitions.\n
