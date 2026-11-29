@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight, CheckCircle2, Compass, ShieldCheck, Sparkles 
 import { Shell } from "@/features/shared/components/app-shell";
 import { PageHeading } from "@/features/shared/components/page-heading";
 import { FeatureGrid } from "@/features/shared/components/feature-grid";
-import { MetricCard } from "@/features/shared/components/metric-card";
 import { SectionCard } from "@/features/shared/components/section-card";
 import { StatusPill } from "@/features/shared/components/status-pill";
 const capabilities = [
