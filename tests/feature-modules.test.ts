@@ -7,6 +7,7 @@ import { routesToCsv } from "../features/results/lib/export-csv";
 import type { RouteOption, SearchRequest } from "../lib/types";
 import { validateDateWindow } from "../features/calendar/lib/date-window";
 import { findCommonAirports } from "../features/search/lib/common-airports";
+import { getRouteInsights } from "../features/results/lib/route-insights";
 describe("flexible date-window validation", () => {
  it("accepts a valid 31-day window", () => expect(validateDateWindow("2027-01-01","2027-01-31","2026-12-01")).toEqual({valid:true,days:31}));
  it("rejects windows longer than 31 days", () => expect(validateDateWindow("2027-01-01","2027-02-01","2026-12-01").valid).toBe(false));
@@ -14,6 +15,13 @@ describe("flexible date-window validation", () => {
  it("rejects past dates", () => expect(validateDateWindow("2026-01-01","2026-01-03","2026-11-29").valid).toBe(false));
 });
 
+describe("route insights", () => {
+ it("returns the cheapest route and distinct fastest and safest choices", () => {
+  const make = (id:string,price:number,duration:number,risk:"LOW"|"MEDIUM"|"HIGH"):RouteOption => ({id,label:id,segments:[],groundLegs:[],ticketPrice:price,baggageCost:0,transferCost:0,overnightCost:0,totalCost:price,currency:"EUR",durationMinutes:duration,selfTransfer:false,risk,warnings:[],sources:[],dataQuality:"DEMO"});
+  const results = getRouteInsights([make("cheap",100,900,"HIGH"),make("fast",150,300,"MEDIUM"),make("safe",200,500,"LOW")]);
+  expect(results.map(item=>item.route.id)).toEqual(["cheap","fast","safe"]);
+ });
+});
 describe("offline airport catalogue", () => {
  it("finds common airports by city and code", () => { expect(findCommonAirports("Kathmandu")[0]?.code).toBe("KTM"); expect(findCommonAirports("PLQ")[0]?.city).toBe("Klaipėda"); });
  it("returns no suggestions for an empty query", () => expect(findCommonAirports("")).toEqual([]));
