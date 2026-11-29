@@ -7,8 +7,6 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() ?? "";
-  if (query.length < 2 || query.length > 80) return NextResponse.json({ airports: [], count: 0 });
-
   const mode = url.searchParams.get("mode");
   if (mode === "directory") {
     const country = url.searchParams.get("country")?.trim() ?? "";
@@ -20,6 +18,8 @@ export async function GET(request: Request) {
     const result = searchAirportDirectory({ query, country, offset, limit: pageLimit });
     return NextResponse.json(result, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=900" } });
   }
+
+  if (query.length < 2 || query.length > 80) return NextResponse.json({ airports: [], count: 0 });
 
   const requestedLimit = Number(url.searchParams.get("limit") ?? 8);
   const limit = Number.isFinite(requestedLimit) ? Math.min(20, Math.max(1, Math.floor(requestedLimit))) : 8;
