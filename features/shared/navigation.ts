@@ -1,0 +1,11 @@
+import type { NavigationItem } from "./types";
+export const navigation: NavigationItem[] = [
+ { href: "/", label: "Overview", description: "Your travel workspace", icon: "layout-dashboard", group: "workspace" },
+ { href: "/search", label: "Search flights", description: "Build a flight search", icon: "search", group: "workspace" },
+ { href: "/calendar", label: "Cheapest dates", description: "Explore flexible dates", icon: "calendar-days", group: "workspace" },
+ { href: "/results", label: "Route results", description: "Compare available journeys", icon: "route", group: "workspace" },
+ { href: "/compare", label: "Compare", description: "Compare saved itineraries", icon: "arrow-left-right", group: "workspace" },
+ { href: "/saved", label: "Saved routes", description: "Your shortlisted journeys", icon: "bookmark", group: "manage" },
+ { href: "/alerts", label: "Fare alerts", description: "Manage target fares", icon: "bell", group: "manage" },
+ { href: "/settings", label: "Settings", description: "Provider and preferences", icon: "settings", group: "manage" }
+];
