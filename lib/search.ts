@@ -168,7 +168,8 @@ async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amad
   if (provider === "amadeus") return searchAmadeus(legRequest);
   return demoRoutes(legRequest);
  });
- const routes = composeMultiCityItineraries(options, request, 40);
+ const rankedOptions = options.map(items => rankRoutes(items).slice(0, 12));
+ const routes = composeMultiCityItineraries(rankedOptions, request, 40);
  return {
   provider,
   routes: rankRoutes(routes),
