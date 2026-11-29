@@ -12,7 +12,7 @@ export default function Settings() {
           Create a free account at ignav.com. The advertised free allowance is 1,000 requests with no credit card required.
           Add your personal key to the server environment as IGNAV_API_KEY. RouteFinder never sends this key to the browser.
         </p>
-        <pre>IGNAV_API_KEY=your_key_here{"\n"}IGNAV_MARKET=US</pre>
+        <pre>IGNAV_API_KEY=your_key_here{"\n"}IGNAV_MARKET=LT</pre>
         <p className="muted">
           Change IGNAV_MARKET to a supported two-letter pricing market. Search results can include airline and third-party
           fares. A returned fare is not a ticket: confirm the final price, baggage, availability and fare conditions at checkout.
