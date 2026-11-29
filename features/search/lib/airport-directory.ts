@@ -1,6 +1,7 @@
 import type { Airport } from "@/lib/types";
+import airportData from "@/data/airports.json";
 
-export const AIRPORT_DIRECTORY: Airport[] = [
+const CURATED_AIRPORTS: Airport[] = [
  {code:"KTM",name:"Tribhuvan International Airport",city:"Kathmandu",country:"Nepal"},
  {code:"PKR",name:"Pokhara International Airport",city:"Pokhara",country:"Nepal"},
  {code:"BWA",name:"Gautam Buddha International Airport",city:"Bhairahawa",country:"Nepal"},
@@ -88,6 +89,11 @@ export const AIRPORT_DIRECTORY: Airport[] = [
  {code:"MEL",name:"Melbourne Airport",city:"Melbourne",country:"Australia"},
  {code:"AKL",name:"Auckland Airport",city:"Auckland",country:"New Zealand"},
 ];
+
+const GENERATED_AIRPORTS = Array.isArray(airportData.airports) ? airportData.airports as Airport[] : [];
+const airportIndex = new Map<string, Airport>();
+for (const airport of [...GENERATED_AIRPORTS, ...CURATED_AIRPORTS]) airportIndex.set(airport.code, airport);
+export const AIRPORT_DIRECTORY: Airport[] = [...airportIndex.values()];
 
 const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export const AIRPORT_COUNTRIES = [...new Set(AIRPORT_DIRECTORY.map(airport => airport.country))].sort((a,b) => a.localeCompare(b));
