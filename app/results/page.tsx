@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Shell } from "@/components/Shell";
-import { RouteCard } from "@/components/RouteCard";
+import { Shell } from "@/features/shared/components/app-shell";
+import { RouteCard } from "@/features/results/components/route-card";
 import type { RouteOption, SearchRequest } from "@/lib/types";
 import { rankRoutes, type SortMode } from "@/lib/engine/optimizer";
 import { filterRoutes } from "@/lib/engine/filters";
