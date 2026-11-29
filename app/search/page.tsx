@@ -4,5 +4,5 @@ import { SectionCard } from "@/features/shared/components/section-card";
 import { SearchForm } from "@/components/SearchForm";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 export default function SearchPage() {
- return <Shell><PageHeading eyebrow="FLIGHT DISCOVERY" title="Plan a smarter journey" description="Start with your airports and dates. Then compare direct fares with carefully labelled independent-ticket connections."/><InlineAlert tone="info">You can try RouteFinder immediately in demo mode. Demo itineraries are illustrative and are not live fares or bookable offers.</InlineAlert><SectionCard title="Your trip details" description="Add more than one departure airport to widen your search."><SearchForm/></SectionCard></Shell>;
+ return <Shell><PageHeading eyebrow="FLIGHT DISCOVERY" title="Plan a smarter journey" description="Start with your airports and dates. Then compare direct fares with carefully labelled independent-ticket connections."/><InlineAlert tone="info">If no live provider credentials are configured, RouteFinder automatically uses demo mode so you can explore the workflow. Demo itineraries are illustrative and are not live fares or bookable offers.</InlineAlert><SectionCard title="Your trip details" description="Add more than one departure airport to widen your search."><SearchForm/></SectionCard></Shell>;
 }
