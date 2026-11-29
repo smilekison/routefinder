@@ -5,8 +5,24 @@ A modular flight-discovery and route-comparison workspace built with Next.js 15,
 ## Features delivered in this batch (50+)
 1. Multi-origin airport search. 2. Destination airport autocomplete. 3. Debounced airport lookup. 4. Server-side API-key proxy. 5. One-way fare search. 6. Round-trip fare search. 7. Adult passenger selection. 8. Checked-bag preference. 9. Carry-on preference. 10. Cabin selection. 11. Maximum stops. 12. Maximum price. 13. Airline include filters. 14. Airline exclude filters. 15. Local pricing market. 16. Provider response normalisation. 17. Fare verification status. 18. Provider observation timestamps. 19. Result freshness labels. 20. Direct itinerary ranking. 21. Configurable hub search. 22. Separate-ticket route composition. 23. Four-hour minimum same-airport transfer. 24. Airport-change rejection. 25. Transfer risk classification. 26. Separate-ticket warnings. 27. Combined fare ranking. 28. Duration-aware ranking. 29. Risk-aware ranking. 30. Price filter. 31. Duration filter. 32. Risk filter. 33. Self-transfer filter. 34. Flight segment timeline. 35. Airline and flight-number display. 36. Currency formatting. 37. Duration formatting. 38. On-demand booking-link lookup. 39. Airline and OTA seller links. 40. Seller price display. 41. Booking-link specificity disclosure. 42. Seller URL normalisation. 43. Multi-seller links for separate-ticket itineraries. 44. Save routes locally. 45. Remove saved routes. 46. Side-by-side saved route comparison. 47. Local fare-alert rules. 48. Cheapest-date API endpoint. 49. Interactive cheapest-date calendar. 50. Airport lookup endpoint. 51. Booking-links endpoint. 52. API health endpoint. 53. Zod validation. 54. Request-size guard. 55. No-store live search responses. 56. Server-only provider credentials. 57. Airline result filter. 58. CSV export of filtered results. 59. User-configurable minimum self-transfer buffer. 60. Same-day and next-day onward flight discovery.
 
+## Project structure
+
+The codebase is organised by product capability rather than concentrating behaviour in page components:
+
+- `app/` — Next.js routes, layouts and server API endpoints.
+- `features/search/` — search contracts, input normalisation, request client and search hooks.
+- `features/results/` — route filters, metrics, CSV export and results UI.
+- `features/saved/` — browser-persisted itinerary shortlist.
+- `features/alerts/` — local fare-target rules and their UI.
+- `features/settings/` — provider readiness and configuration guidance.
+- `features/shared/` — navigation, constants, accessible UI primitives, hooks and utilities.
+- `components/` — app shell and existing cross-feature flight components.
+- `lib/engine/` and `lib/providers/` — domain algorithms and provider adapters.
+
+Feature modules own their domain logic. Pages compose these modules and should remain orchestration layers, not large collections of business logic.
+
 ## Setup
-Node.js 20.9+. Copy .env.example to .env.local. Create a free Ignav account at https://ignav.com/signup and add IGNAV_API_KEY. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
+Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
 
 Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage free-tier usage.
 
