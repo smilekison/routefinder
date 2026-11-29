@@ -9,6 +9,8 @@ import { validateDateWindow } from "../features/calendar/lib/date-window";
 import { findCommonAirports } from "../features/search/lib/common-airports";
 import { getRouteInsights } from "../features/results/lib/route-insights";
 import { demoRoutes } from "../lib/providers/demo";
+import { AIRPORT_COUNTRIES, formatAirport, findAirports, findAirportsByCountry } from "../features/search/lib/airport-directory";
+import { composeMultiCityItineraries } from "../lib/engine/multi-city";
 describe("first-run demo itineraries", () => {
  const base:SearchRequest = {origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"one_way",adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
  it("creates sample one-way journeys", () => { const routes = demoRoutes(base); expect(routes.length).toBeGreaterThan(0); expect(routes.every(route=>route.dataQuality==="DEMO")).toBe(true); expect(routes[0].segments[0].from).toBe("KTM"); });
@@ -212,5 +214,40 @@ describe("automatic geographic hub discovery", () => {
   expect(hubs).toHaveLength(49);
   expect(hubs[0]).toBe("IST");
   expect(hubs).not.toContain("KTM");
+ });
+});
+
+describe("customer-friendly airport directory",()=>{
+ it("resolves IATA codes into complete airport identities",()=>{
+  expect(formatAirport("KTM")).toContain("Tribhuvan International Airport");
+  expect(formatAirport("KTM")).toContain("Nepal");
+  expect(formatAirport("KTM")).toContain("(KTM)");
+ });
+ it("searches airport names, cities and countries",()=>{
+  expect(findAirports("Nepal").map(item=>item.code)).toContain("KTM");
+  expect(findAirports("Klaipeda")[0]?.code).toBe("PLQ");
+  expect(AIRPORT_COUNTRIES).toContain("Lithuania");
+ });
+ it("returns multiple departure or arrival airports for a selected country",()=>{
+  expect(findAirportsByCountry("Nepal",5).map(item=>item.code)).toEqual(["KTM","PKR","BWA"]);
+ });
+});
+describe("multi-city itinerary composition",()=>{
+ const make=(id:string,from:string,to:string,price:number):RouteOption=>({
+  id,label:id,segments:[{from,to,departure:"2027-02-01T08:00:00Z",arrival:"2027-02-01T10:00:00Z",carrier:"XX",durationMinutes:120,baggageIncluded:null,source:"test"}],
+  groundLegs:[],ticketPrice:price,baggageCost:0,transferCost:0,overnightCost:0,totalCost:price,currency:"EUR",durationMinutes:120,selfTransfer:false,risk:"LOW",warnings:[],sources:["test"],dataQuality:"LIVE"
+ });
+ it("combines separately searched multi-city legs and reconciles the total fare",()=>{
+  const request:SearchRequest={origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",multiCityLegs:[{origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},{origin:"DOH",destination:"PLQ",departureDate:"2027-02-05"}],adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
+  const routes=composeMultiCityItineraries([[make("one","KTM","DOH",100)],[make("two","DOH","PLQ",150)]],request);
+  expect(routes).toHaveLength(1);
+  expect(routes[0].totalCost).toBe(250);
+  expect(routes[0].segments).toHaveLength(2);
+  expect(routes[0].tripType).toBe("multi_city");
+  expect(routes[0].warnings.some(warning=>warning.includes("Multi-city flights"))).toBe(true);
+ });
+ it("returns no complete itinerary when one requested leg has no fares",()=>{
+  const request:SearchRequest={origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"multi_city",multiCityLegs:[{origin:"KTM",destination:"DOH",departureDate:"2027-02-01"},{origin:"DOH",destination:"PLQ",departureDate:"2027-02-05"}],adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
+  expect(composeMultiCityItineraries([[make("one","KTM","DOH",100)],[]],request)).toEqual([]);
  });
 });
