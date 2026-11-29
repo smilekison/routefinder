@@ -114,10 +114,17 @@ async function searchOneDestination(request: SearchRequest, destination: string,
  if (request.allowSelfTransfer && request.tripType !== "round_trip") {
   const preferences = configuredHubPreferences();
   const candidatesByOrigin = request.origins.map(origin => ({ origin, candidates: selectHubCandidates(origin, destination, preferences, hubLimit) }));
-  const originResults = await Promise.all(candidatesByOrigin.map(async item => {
-   const outcomes = await mapWithConcurrency(item.candidates, 6, hub => searchThroughHub(item.origin, hub, scoped));
+  const hubTasks = candidatesByOrigin.flatMap((item, originIndex) => item.candidates.map(hub => ({ origin: item.origin, originIndex, hub })));
+  const searchedTasks = await mapWithConcurrency(hubTasks, 6, async task => ({
+   originIndex: task.originIndex,
+   result: await searchThroughHub(task.origin, task.hub, scoped)
+  }));
+  const originResults = await Promise.all(candidatesByOrigin.map(async (item, originIndex) => {
+   const outcomes = searchedTasks.filter(task => task.originIndex === originIndex).map(task => task.result);
    const routes = outcomes.flatMap(result => result.routes);
-   const graphRoutes = discoverMultiHop ? await searchTwoHubPaths(item.origin, destination, scoped, outcomes, preferences) : [];
+   const graphRoutes = discoverMultiHop && originIndex === 0
+    ? await searchTwoHubPaths(item.origin, destination, scoped, outcomes, preferences)
+    : [];
    const searched = outcomes.map(result => result.outcome);
    return {
     routes, graphRoutes,
@@ -185,7 +192,7 @@ export async function runSearch(input: unknown) {
   const multiHop = destinationResults.flatMap(result => result.multiHop);
   const unique = new Map<string, RouteOption>();
   for (const route of [...direct, ...oneHub, ...multiHop]) unique.set(route.id, route);
-  const hubDiscovery = destinationResults.map((result, index) => ({ destination: destinations[index], ...result.hubDiscovery }));
+  const hubDiscovery = destinationResults.flatMap((result, index) => result.hubDiscovery ? [{ destination: destinations[index], ...result.hubDiscovery }] : []);
   return {
    provider: "ignav",
    routes: rankRoutes([...unique.values()]).slice(0, 100),
