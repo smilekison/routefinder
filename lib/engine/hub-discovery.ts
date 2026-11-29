@@ -61,11 +61,11 @@ function distanceKm(a: Pick<HubAirport, "latitude" | "longitude">, b: Pick<HubAi
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(Math.min(1, haversine)));
 }
 
-export function selectHubCandidates(origin: string, destination: string, preferredHubs: string[] = [], limit = 18): string[] {
+export function selectHubCandidates(origin: string, destination: string, preferredHubs: string[] = [], limit = 30): string[] {
   const from = GLOBAL_HUB_AIRPORTS.find(airport => airport.code === origin.toUpperCase());
   const to = GLOBAL_HUB_AIRPORTS.find(airport => airport.code === destination.toUpperCase());
   const excluded = new Set([origin.toUpperCase(), destination.toUpperCase()]);
-  const maximum = Math.max(1, Math.min(30, Math.floor(Number.isFinite(limit) ? limit : 18)));
+  const maximum = Math.max(1, Math.min(49, Math.floor(Number.isFinite(limit) ? limit : 18)));
   const preferred = [...new Set(preferredHubs.map(code => code.trim().toUpperCase()).filter(code => /^[A-Z]{3}$/.test(code) && !excluded.has(code)))];
   const candidates = GLOBAL_HUB_AIRPORTS.filter(airport => !excluded.has(airport.code));
   if (!from || !to) return [...preferred, ...candidates.map(airport => airport.code).filter(code => !preferred.includes(code))].slice(0, maximum);
