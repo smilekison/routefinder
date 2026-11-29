@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";
+import {ignavGet} from "@/lib/providers/ignav-client";
+export const runtime="nodejs";
+export async function GET(request:Request){try{const u=new URL(request.url),q=u.searchParams.get("q")?.trim()??"";if(q.length<2||q.length>80)return NextResponse.json({airports:[]});const limit=Math.min(20,Math.max(1,Number(u.searchParams.get("limit")||8)));const airports=await ignavGet<Array<{code:string;name:string;city:string;country:string}>>("/airports?"+new URLSearchParams({q,limit:String(limit)}));return NextResponse.json({airports},{headers:{"Cache-Control":"private, max-age=300"}});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Airport lookup failed"},{status:502});}}
