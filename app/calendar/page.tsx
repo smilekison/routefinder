@@ -6,12 +6,13 @@ import { CalendarSearchForm } from "@/features/calendar/components/calendar-sear
 import { FareDateList } from "@/features/calendar/components/fare-date-list";
 import { useCheapestDates } from "@/features/calendar/hooks/use-cheapest-dates";
 export default function CalendarPage() {
- const { dates, busy, error, search } = useCheapestDates();
+ const { dates, busy, error, returnNotice, search } = useCheapestDates();
  return <Shell>
-  <PageHeading eyebrow="FLEXIBLE DATE INTELLIGENCE" title="Find cheaper travel dates" description="Explore a range of departure dates and spot opportunities before committing to a specific day."/>
-  <InlineAlert tone="info">Calendar prices are provider-reported date-level estimates, not selected flight offers or guaranteed availability.</InlineAlert>
+  <PageHeading eyebrow="FLEXIBLE DATE INTELLIGENCE" title="Find cheaper travel dates" description="Compare one-way fares across departure dates, and add a return stay to see both prices side by side."/>
+  <InlineAlert tone="info">One-way prices are shown for every departure date. Add a return stay to compare round-trip prices too. Fares are provider-reported estimates, not guaranteed availability.</InlineAlert>
   <CalendarSearchForm busy={busy} onSearch={search}/>
   {error && <InlineAlert tone="error">{error}</InlineAlert>}
+  {returnNotice && <InlineAlert tone="warning">{returnNotice}</InlineAlert>}
   {dates.length > 0 && <FareDateList dates={dates}/>}
  </Shell>;
 }
