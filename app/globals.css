@@ -67,3 +67,8 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .airport-options .airport-option span{min-width:0}
 .airport-options .airport-option small{font-size:10px;line-height:1.4;margin-top:3px}
 @media(max-width:800px){.multi-city-leg .form-grid{grid-template-columns:1fr}.multi-city-builder{padding:12px}}
+
+.search-summary>div{min-width:0;flex:1}
+.search-summary strong{overflow-wrap:anywhere;line-height:1.45}
+.multi-city-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
+.multi-city-summary>div{min-width:0}
