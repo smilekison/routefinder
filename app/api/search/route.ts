@@ -25,6 +25,7 @@ export async function POST(request: Request) {
             cacheTtlSeconds: Math.round(getSearchCacheTtlMs() / 1000),
             cacheEntries: cache.entries,
             cacheMaxEntries: cache.maxEntries,
+            sharedCacheEnabled: cache.sharedEnabled,
           },
         },
       },
