@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mapAmadeusOffer, parseIsoDurationMinutes, searchAmadeus } from "../lib/providers/amadeus";
+import type { SearchRequest } from "../lib/types";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -76,9 +77,9 @@ describe("Amadeus provider mapping", () => {
       origins: ["KTM"], destination: "PLQ", departureDate: "2027-02-01",
       adults: 1, checkedBags: 0, cabinClass: "economy", allowSelfTransfer: false,
       allowGround: false, currency: "EUR", airlinesInclude: ["AI"]
-    } as const;
-    expect(mapAmadeusOffer(offer, "KTM", request as never)).toBeNull();
-    expect(mapAmadeusOffer(offer, "KTM", { ...request, airlinesInclude: ["AI", "QR"] } as never)).not.toBeNull();
+    } satisfies Partial<SearchRequest>;
+    expect(mapAmadeusOffer(offer, "KTM", request as SearchRequest)).toBeNull();
+    expect(mapAmadeusOffer(offer, "KTM", { ...request, airlinesInclude: ["AI", "QR"] } as SearchRequest)).not.toBeNull();
   });
 
   it("rejects offers that exceed the requested stop limit", () => {
