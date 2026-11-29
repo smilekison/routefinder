@@ -1,50 +1,9 @@
-import { z } from "zod";
-import type { SearchRequest } from "./types";
-import { searchAmadeus } from "./providers/amadeus";
-import { searchIgnav } from "./providers/ignav";
-import { demoRoutes } from "./providers/demo";
-import { rankRoutes } from "./engine/optimizer";
-
-const schema = z.object({
-  origins: z.array(z.string().regex(/^[A-Z]{3}$/)).min(1).max(5),
-  destination: z.string().regex(/^[A-Z]{3}$/),
-  departureDate: z.string().date(),
-  adults: z.number().int().min(1).max(9),
-  checkedBags: z.number().int().min(0).max(5),
-  allowSelfTransfer: z.boolean(),
-  allowGround: z.boolean(),
-  currency: z.string().length(3),
-});
-
-export async function runSearch(input: unknown) {
-  const req = schema.parse(input) as SearchRequest;
-
-  // Prefer the self-serve Ignav fare API. Amadeus remains an optional legacy adapter.
-  if (process.env.IGNAV_API_KEY) {
-    const routes = await searchIgnav(req);
-    return {
-      provider: "ignav",
-      routes: rankRoutes(routes),
-      notice: "Live fare search via Ignav. Prices and availability can change; verify the final fare, baggage and ticket conditions with the booking provider.",
-    };
-  }
-
-  if (process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET) {
-    const routes = await searchAmadeus(req);
-    return {
-      provider: "amadeus",
-      routes: rankRoutes(routes),
-      notice: "Offers returned by the configured Amadeus endpoint. Verify final fare, baggage and ticket conditions before booking.",
-    };
-  }
-
-  if (process.env.ENABLE_DEMO_RESULTS === "true") {
-    return {
-      provider: "demo",
-      routes: rankRoutes(demoRoutes(req)),
-      notice: "Demo scenarios only — no live availability or bookable prices. Add IGNAV_API_KEY to enable live fare search.",
-    };
-  }
-
-  throw new Error("No flight provider configured. Add IGNAV_API_KEY or explicitly enable demo mode.");
-}
+import {searchSchema} from "./validation/search";
+import type {SearchRequest,RouteOption} from "./types";
+import {searchAmadeus} from "./providers/amadeus";
+import {searchIgnav,searchIgnavLeg} from "./providers/ignav";
+import {demoRoutes} from "./providers/demo";
+import {rankRoutes} from "./engine/optimizer";
+import {composeSelfTransfers} from "./engine/route-composer";
+const HUBS=(process.env.ROUTEFINDER_HUBS||"IST,DOH,DXB,FRA,WAW").split(",").map(x=>x.trim().toUpperCase()).filter(x=>/^[A-Z]{3}$/.test(x)).slice(0,6);
+export async function runSearch(input:unknown){const req=searchSchema.parse(input) as SearchRequest;if(process.env.IGNAV_API_KEY){const direct=await searchIgnav(req);let combinations:RouteOption[]=[];if(req.allowSelfTransfer&&req.tripType!=="round_trip"){const perOrigin=await Promise.all(req.origins.map(async origin=>{const pairs=await Promise.all(HUBS.filter(h=>h!==origin&&h!==req.destination).map(async hub=>{try{const[a,b]=await Promise.all([searchIgnavLeg(origin,hub,req.departureDate,req),searchIgnavLeg(hub,req.destination,req.departureDate,req)]);return composeSelfTransfers(a,b,8);}catch{return[];}}));return pairs.flat();}));combinations=perOrigin.flat();}const unique=new Map<string,RouteOption>();for(const r of [...direct,...combinations])unique.set(r.id,r);return{provider:"ignav",routes:rankRoutes([...unique.values()]).slice(0,100),notice:"Live provider results. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.",meta:{directResults:direct.length,selfTransferResults:combinations.length,hubsSearched:req.allowSelfTransfer&&req.tripType!=="round_trip"?HUBS:[]}};}if(process.env.AMADEUS_CLIENT_ID&&process.env.AMADEUS_CLIENT_SECRET){const routes=await searchAmadeus(req);return{provider:"amadeus",routes:rankRoutes(routes),notice:"Offers from configured Amadeus endpoint. Verify baggage and fare rules."};}if(process.env.ENABLE_DEMO_RESULTS==="true")return{provider:"demo",routes:rankRoutes(demoRoutes(req)),notice:"Illustrative demo routes only — not current fares, availability or bookable itineraries."};throw new Error("No flight provider configured. Add IGNAV_API_KEY or enable demo mode.");}
