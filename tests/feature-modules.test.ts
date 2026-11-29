@@ -165,3 +165,17 @@ describe("first-run explicit demo mode", () => {
   expect(response.routes.every(route => route.dataQuality === "DEMO")).toBe(true);
  });
 });
+
+import { budgetToCsv } from "../features/budget/lib/export-budget";
+
+describe("trip budget CSV export", () => {
+ it("exports shared and per-person expenses with a safe header", () => {
+  const csv = budgetToCsv([
+   { id: "hotel", label: "Hotel", category: "accommodation", amount: 300, currency: "EUR", perPerson: false },
+   { id: "food", label: "=SUM(A1:A2)", category: "food", amount: 25, currency: "EUR", perPerson: true }
+  ], 2, 400, "EUR");
+  expect(csv).toContain('"Flights","Flight tickets","Group total","400"');
+  expect(csv).toContain('"accommodation","Hotel","Group total","300"');
+  expect(csv).toContain('"'=SUM(A1:A2)"');
+ });
+});
