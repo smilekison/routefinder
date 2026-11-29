@@ -58,7 +58,7 @@ export function BudgetPlanner() {
     <section className="budget-controls card">
       <div className="budget-control-heading"><span className="capability-icon"><Wallet size={18}/></span><div><strong>Trip assumptions</strong><p className="muted small">All amounts use one currency. No automatic exchange-rate conversion is applied.</p></div></div>
       <div className="form-grid">
-        <div className="field"><label htmlFor="budget-currency">CURRENCY</label><select id="budget-currency" value={currency} onChange={event => setCurrency(event.target.value)}><option>EUR</option><option>GBP</option><option>USD</option></select></div>
+        <div className="field"><label htmlFor="budget-currency">CURRENCY</label><select id="budget-currency" value={currency} disabled={lines.length > 0} onChange={event => setCurrency(event.target.value)}><option>EUR</option><option>GBP</option><option>USD</option></select></div>
         <div className="field"><label htmlFor="budget-travellers">TRAVELLERS</label><select id="budget-travellers" value={travellers} onChange={event => setTravellers(Number(event.target.value))}>{Array.from({length:9},(_,i)=>i+1).map(n=><option key={n} value={n}>{n}</option>)}</select></div>
         <div className="field"><label htmlFor="budget-flights">FLIGHT COST · TOTAL</label><input id="budget-flights" type="number" min="0" step="0.01" value={flightCost} onChange={event => setFlightCost(event.target.value)}/></div>
         <div className="field"><label htmlFor="budget-limit">TOTAL BUDGET LIMIT</label><input id="budget-limit" type="number" min="0" step="0.01" value={limit} onChange={event => setLimit(event.target.value)} placeholder="0 = no limit"/></div>
