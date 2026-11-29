@@ -1,7 +1,7 @@
 "use client";
 import { AirportAutocomplete } from "./airport-autocomplete";
 import { useFlightSearchForm } from "@/features/search/hooks/use-flight-search-form";
-import { AIRPORT_COUNTRIES } from "@/features/search/lib/airport-directory";
+import { AIRPORT_COUNTRIES, formatAirport } from "@/features/search/lib/airport-directory";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 import { TooltipNote } from "@/features/shared/components/tooltip-note";
 
@@ -27,9 +27,9 @@ export function SearchForm() {
   </section> : <div className="form-grid">
    <div className="field country-picker"><label htmlFor="origin-country">ORIGIN COUNTRY · OPTIONAL</label><select id="origin-country" value={s.originCountry} onChange={event => a.chooseOriginCountry(event.target.value)}><option value="">Choose airports manually</option>{AIRPORT_COUNTRIES.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.originCountry ? "Using up to five listed airports in "+s.originCountry : "Select a country to search from several airports."}</small></div>
    <div className="field country-picker"><label htmlFor="destination-country">DESTINATION COUNTRY · OPTIONAL</label><select id="destination-country" value={s.destinationCountry} onChange={event => a.chooseDestinationCountry(event.target.value)}><option value="">Choose one destination airport</option>{AIRPORT_COUNTRIES.map(country => <option key={country}>{country}</option>)}</select><small className="field-hint">{s.destinationCountry ? "Searching up to eight listed airports in "+s.destinationCountry : "Search multiple airports across a destination country."}</small></div>
-   <div><AirportAutocomplete label="FROM · DEPARTURE AIRPORT" value={s.origins[0] ?? ""} onChange={value => {a.setOrigins([value]);a.setOriginCountry("");}}/><small className="muted">Additional departure airports: {s.origins.slice(1).join(", ") || "none"}</small></div>
+   <div><AirportAutocomplete label="FROM · DEPARTURE AIRPORT" value={s.origins[0] ?? ""} onChange={value => {a.setOrigins([value]);a.setOriginCountry("");}}/><small className="muted">Additional departure airports: {s.origins.slice(1).map(formatAirport).join(" · ") || "none"}</small></div>
    <AirportAutocomplete label="TO · DESTINATION AIRPORT" value={s.destination} onChange={value => {a.setDestination(value);a.setDestinationAirports([]);a.chooseDestinationCountry("");}}/>
-   {s.destinationAirports.length>0 && <div className="country-airport-summary"><strong>Country search airports</strong><span>{s.destinationAirports.join(" · ")}</span></div>}
+   {s.destinationAirports.length>0 && <div className="country-airport-summary"><strong>Country search airports</strong><span>{s.destinationAirports.map(formatAirport).join(" · ")}</span></div>}
    <div className="field"><label htmlFor="flight-departure">DEPARTURE</label><input id="flight-departure" type="date" min={s.today} value={s.departureDate} onChange={event => a.setDepartureDate(event.target.value)}/></div>
    {s.tripType === "round_trip" && <div className="field"><label htmlFor="flight-return">RETURN</label><input id="flight-return" type="date" min={s.departureDate} value={s.returnDate} onChange={event => a.setReturnDate(event.target.value)}/></div>}
   </div>}
