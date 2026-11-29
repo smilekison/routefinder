@@ -41,7 +41,7 @@ export function useFlightSearchForm() {
  }
  function chooseDestinationCountry(country: string) {
   setDestinationCountry(country);
-  const airports = country ? findAirportsByCountry(country,8).map(airport => airport.code) : [];
+  const airports = country ? findAirportsByCountry(country,5).map(airport => airport.code) : [];
   setDestinationAirports(airports);
   if (airports.length) setDestination(airports[0]);
  }
