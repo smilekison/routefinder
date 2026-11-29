@@ -233,3 +233,12 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
  .simple-route-grid>.field:nth-of-type(2){grid-row:3}
  .simple-route-grid>.field:nth-of-type(3){grid-row:4}
 }
+
+/* Grid placement for the compact route form */
+.simple-route-grid>.field:nth-last-child(-n+3){grid-row:auto}
+.route-swap-wrap{grid-column:2;grid-row:1}
+@media(max-width:800px){
+ .simple-route-grid{grid-template-columns:1fr}
+ .simple-route-grid>.field{grid-column:1}
+ .route-swap-wrap{grid-column:1;grid-row:auto}
+}
