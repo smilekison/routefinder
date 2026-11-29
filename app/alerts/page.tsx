@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Shell } from "@/components/Shell";
+import { Shell } from "@/features/shared/components/app-shell";
 import type { FareAlertRule } from "@/features/alerts/types";
 import { getAlertRules, saveAlertRule, deleteAlertRule } from "@/features/alerts/lib/alert-rules";
 import { AlertsEmptyState } from "@/features/alerts/components/alerts-empty-state";
