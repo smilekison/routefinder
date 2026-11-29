@@ -1,3 +1,8 @@
-import {Shell} from "@/components/Shell";
-import {SearchForm} from "@/components/SearchForm";
-export default function SearchPage(){return <Shell><div className="muted">SEARCH BUILDER</div><h1 className="title">Plan a smarter journey</h1><p className="muted">Search several departure airports, compare fare types and discover separate-ticket combinations.</p><SearchForm/></Shell>;}
+import { Shell } from "@/components/Shell";
+import { PageHeading } from "@/features/shared/components/page-heading";
+import { SectionCard } from "@/features/shared/components/section-card";
+import { SearchForm } from "@/components/SearchForm";
+import { InlineAlert } from "@/features/shared/components/inline-alert";
+export default function SearchPage() {
+ return <Shell><PageHeading eyebrow="FLIGHT DISCOVERY" title="Plan a smarter journey" description="Start with your airports and dates. Then compare direct fares with carefully labelled independent-ticket connections."/><InlineAlert tone="info">You can try RouteFinder immediately in demo mode. Demo itineraries are illustrative and are not live fares or bookable offers.</InlineAlert><SectionCard title="Your trip details" description="Add more than one departure airport to widen your search."><SearchForm/></SectionCard></Shell>;
+}
