@@ -1,4 +1,4 @@
-import type { RouteOption } from "@/lib/types";
+import type { RouteOption, SearchRequest } from "@/lib/types";
 
 type SearchLeg = { origin: string; destination: string; date: string };
 
@@ -79,6 +79,39 @@ export function buildGoogleFlightsUrl(
   url.searchParams.set("q", query);
   url.searchParams.set("hl", "en");
   url.searchParams.set("curr", /^[A-Z]{3}$/.test(currency) ? currency : "EUR");
+  url.searchParams.set("adults", String(passengerCount));
+  return url.toString();
+}
+
+/** Build a free Google Flights hand-off directly from the customer's search form. */
+export function buildGoogleFlightsSearchUrl(request: SearchRequest): string | null {
+  const origin = request.origins[0]?.trim().toUpperCase();
+  if (!origin || !/^[A-Z]{3}$/.test(origin)) return null;
+
+  const passengerCount = Math.max(1, Math.min(9, Math.floor(request.adults) || 1));
+  let query: string;
+  if (request.tripType === "multi_city") {
+    const legs = request.multiCityLegs ?? [];
+    if (legs.length < 2 || legs.some(leg =>
+      !/^[A-Z]{3}$/.test(leg.origin) ||
+      !/^[A-Z]{3}$/.test(leg.destination) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/.test(leg.departureDate)
+    )) return null;
+    query = `Multi-city flights: ${legs.map(leg =>
+      `${leg.origin} to ${leg.destination} on ${leg.departureDate}`
+    ).join("; ")} · ${passengerCount} adults`;
+  } else {
+    const destination = request.destination?.trim().toUpperCase();
+    if (!destination || !/^[A-Z]{3}$/.test(destination) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(request.departureDate)) return null;
+    query = request.tripType === "round_trip" && request.returnDate
+      ? `Flights from ${origin} to ${destination} on ${request.departureDate} returning ${request.returnDate} ${passengerCount} adults`
+      : `Flights from ${origin} to ${destination} on ${request.departureDate} ${passengerCount} adults`;
+  }
+
+  const url = new URL("https://www.google.com/travel/flights");
+  url.searchParams.set("q", query);
+  url.searchParams.set("hl", "en");
+  url.searchParams.set("curr", /^[A-Z]{3}$/.test(request.currency) ? request.currency : "EUR");
   url.searchParams.set("adults", String(passengerCount));
   return url.toString();
 }
