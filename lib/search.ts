@@ -179,7 +179,7 @@ export async function runSearch(input: unknown) {
  const request = searchSchema.parse(input) as SearchRequest;
  const hasIgnav = Boolean(process.env.IGNAV_API_KEY);
  const hasAmadeus = Boolean(process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET);
- const provider = hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : "demo";
+ const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : "demo";
  if (request.tripType === "multi_city") return searchMultiCity(request, provider);
  if (request.demoMode || provider === "demo") {
   const destinations = request.destinationAirports?.length ? request.destinationAirports : [request.destination];
@@ -189,7 +189,7 @@ export async function runSearch(input: unknown) {
  if (provider === "ignav") {
   const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, 8);
   const hubLimit = destinations.length > 1 ? Math.min(12, configuredHubLimit()) : configuredHubLimit();
-  const destinationResults = await mapWithConcurrency(destinations, 2, (destination, index) => searchOneDestination(request, destination, index === 0, hubLimit));
+  const destinationResults = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, item => searchOneDestination(request, item.destination, item.index === 0, hubLimit));
   const direct = destinationResults.flatMap(result => result.direct);
   const oneHub = destinationResults.flatMap(result => result.oneHub);
   const multiHop = destinationResults.flatMap(result => result.multiHop);
