@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { RouteCard } from "@/features/results/components/route-card";
 import type { RouteOption, SearchRequest } from "@/lib/types";
 import { rankRoutes, type SortMode } from "@/lib/engine/optimizer";
@@ -13,15 +14,14 @@ import { ResultsToolbar } from "@/features/results/components/results-toolbar";
 import { downloadRoutesCsv } from "@/features/results/lib/export-csv";
 import { saveRoute } from "@/features/saved/lib/saved-routes";
 import { getRouteInsights } from "@/features/results/lib/route-insights";
-import { RouteInsightStrip } from "@/features/results/components/route-insight-strip";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 import { useAirportLabels } from "@/features/search/hooks/use-airport-labels";
-import { SearchSummary } from "@/features/search/components/search-summary";
-import { buildGoogleFlightsSearchUrl } from "@/features/results/lib/google-flights-link";
+import { formatMoney, formatDuration } from "@/lib/engine/format";
 
 export function ResultsWorkspace() {
+ const router = useRouter();
  const [routes,setRoutes] = useState<RouteOption[]>([]);
- const [notice,setNotice] = useState("Preparing your route search…");
+ const [notice,setNotice] = useState("");
  const [provider,setProvider] = useState("");
  const [meta,setMeta] = useState<Record<string, unknown>>({});
  const [searchRequest,setSearchRequest] = useState<SearchRequest | null>(null);
@@ -35,6 +35,7 @@ export function ResultsWorkspace() {
  const [carrier,setCarrier] = useState("all");
  const [hasSearch,setHasSearch] = useState(false);
  const [savedMessage,setSavedMessage] = useState("");
+
  async function load() {
   setLoading(true); setError("");
   try {
@@ -44,45 +45,85 @@ export function ResultsWorkspace() {
    const request = JSON.parse(raw) as SearchRequest;
    setSearchRequest(request);
    const response = await requestFlightSearch(request);
-   setRoutes(response.routes ?? []); setProvider(response.provider ?? ""); setNotice(response.notice ?? "Search complete."); setMeta(response.meta ?? {});
+   setRoutes(response.routes ?? []);
+   setProvider(response.provider ?? "");
+   setNotice(response.notice ?? "");
+   setMeta(response.meta ?? {});
   } catch (cause) {
    setError(cause instanceof Error ? cause.message : "Search failed. Please try again.");
    setNotice("");
   } finally { setLoading(false); }
  }
  useEffect(() => { void load(); }, []);
- const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
+
+ const visible = useMemo(() => rankRoutes(filterRoutes(routes, {
+  maxPrice: maxPrice ? Number(maxPrice) : undefined,
+  maxDurationHours: maxHours ? Number(maxHours) : undefined,
+  risks: risk === "all" ? [] : [risk],
+  airlines: carrier === "all" ? [] : [carrier],
+  includeSelfTransfers: includeSelf
+ }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
  const discoveryAirportCodes = Array.isArray(meta.hubDiscovery)
-  ? (meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched?:string[];connectedHubs?:string[]} >}>).flatMap(group => [group.destination, ...(group.origins ?? []).flatMap(item => [item.origin, ...(item.searched ?? []), ...(item.connectedHubs ?? [])])])
+  ? (meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched?:string[];connectedHubs?:string[]}>}>).flatMap(group => [group.destination,...(group.origins ?? []).flatMap(item => [item.origin,...(item.searched ?? []),...(item.connectedHubs ?? [])])])
   : [];
  const airportLabel = useAirportLabels([
-  ...visible.flatMap(route => route.segments.flatMap(segment => [segment.from, segment.to])),
-  ...(Array.isArray(meta.destinationAirports) ? meta.destinationAirports as string[] : []),
+  ...(searchRequest?.origins ?? []),
+  ...(searchRequest?.destinationAirports ?? []),
+  ...(searchRequest?.destination ? [searchRequest.destination] : []),
+  ...visible.flatMap(route => route.segments.flatMap(segment => [segment.from,segment.to])),
   ...discoveryAirportCodes
  ]);
- const googleFlightsSearchUrl = searchRequest ? buildGoogleFlightsSearchUrl(searchRequest) : null;
- function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
- return <>
-  <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
-  {searchRequest && <SearchSummary request={searchRequest}/>}
-  {googleFlightsSearchUrl && searchRequest && <div className="notice"><strong>Want to compare directly with Google Flights?</strong><div className="small muted">{searchRequest.tripType === "multi_city" ? "Open the first leg in Google Flights, then add the remaining legs there. " : "Open Google Flights with your main route and travel date prefilled. "}Live prices and availability are shown by Google, not fetched into RouteFinder.</div><a className="text-link" href={googleFlightsSearchUrl} target="_blank" rel="noopener noreferrer">{searchRequest.tripType === "multi_city" ? "Open first leg on Google Flights ↗" : "Compare this search on Google Flights ↗"}</a></div>}
+ function handleSave(route: RouteOption) {
+  saveRoute(route);
+  setSavedMessage(route.label + " saved to your journeys on this device.");
+ }
+ const journeyTitle = searchRequest
+  ? (searchRequest.tripType === "multi_city"
+    ? (searchRequest.multiCityLegs ?? []).map(leg => leg.origin + " → " + leg.destination).join(" · ")
+    : (searchRequest.origins ?? []).map(airportLabel).join(", ") + " → " + airportLabel(searchRequest.destination))
+  : "Your flight options";
+
+ return <div className="results-workspace">
+  <header className="results-page-header">
+   <div className="results-page-heading">
+    <span className="eyebrow">ROUTEFINDER · FLIGHT DISCOVERY</span>
+    <h1>Search results</h1>
+    <p>{journeyTitle}{searchRequest ? " · " + searchRequest.adults + (searchRequest.adults === 1 ? " adult" : " adults") + " · " + searchRequest.departureDate : ""}</p>
+   </div>
+   <div className="results-page-actions">
+    <button className="btn secondary" type="button" onClick={() => router.push("/search?edit=1")}>✎ Edit journey</button>
+    <button className="btn secondary" type="button" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button>
+   </div>
+  </header>
+
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
-  {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
-  {provider === "ignav" && Array.isArray(meta.hubDiscovery) && (meta.hubDiscovery as unknown[]).length > 0 && <div className="notice"><strong>Global connection discovery</strong><div className="small muted">The planner checks geographically relevant hubs; the primary destination and first departure airport also get bounded two-intermediate-airport route exploration. {(meta.hubDiscovery as Array<{destination:string;strategy?:string;maxHubsPerOrigin?:number;origins?:Array<{origin:string;searched:string[];firstLegMatches:string[];connectedHubs:string[];failedHubs:string[];multiHopCombinations?:number}>}>).map(group => group.origins?.map(item => airportLabel(group.destination) + " · " + airportLabel(item.origin) + ": " + item.searched.length + " hubs checked, " + item.firstLegMatches.length + " first-leg matches, " + item.connectedHubs.length + " one-hub connections, " + (item.multiHopCombinations ?? 0) + " multi-hop options").join(" | ")).filter(Boolean).join(" · ")}</div><details><summary className="text-link">Show searched hub airports</summary><div className="small muted">{(meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched:string[];connectedHubs:string[]}>}>).map(group => group.origins?.map(item => airportLabel(item.origin) + " → " + airportLabel(group.destination) + ": " + item.searched.map(airportLabel).join(" · ") + (item.connectedHubs.length ? " · viable one-hub: " + item.connectedHubs.map(airportLabel).join(", ") : "")).join(" | ")).filter(Boolean).join(" | ")}</div></details></div>}
-  {typeof meta.multiCityLegCount === "number" && Array.isArray(meta.legResults) && <div className="notice"><strong>Multi-city flight-leg coverage</strong><div className="small muted">{(meta.legResults as Array<{leg:{origin:string;destination:string;departureDate:string};resultCount:number}>).map((item,index) => "Flight " + (index+1) + " · " + airportLabel(item.leg.origin) + " → " + airportLabel(item.leg.destination) + " · " + item.leg.departureDate + " · " + item.resultCount + " fare options").join(" | ")}</div></div>}
-  {Array.isArray(meta.destinationAirports) && (meta.destinationAirports as string[]).length > 1 && <div className="notice"><strong>Country-wide destination search</strong><div className="small muted">Checking these destination airports: {(meta.destinationAirports as string[]).map(airportLabel).join(" · ")}</div></div>}
-  {typeof meta.multiHopResults === "number" && meta.multiHopResults > 0 && <div className="notice"><strong>Multi-hop routes found</strong><div className="small muted">{meta.multiHopResults} candidate itineraries include up to two intermediate airports. Check each self-transfer and visa requirement carefully.</div></div>}
-  {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
-  <RouteInsightStrip insights={insights}/>
-  <section className="filter-panel">
+  {notice && <div className="notice results-notice">{notice}</div>}
+  {error && <div className="error-panel" role="alert">{error}</div>}
+  {provider === "demo" && <ProviderDisclaimer demo/>}
+  {provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
+
+  {insights.length > 0 && <section className="results-highlights" aria-label="Route highlights">
+   {insights.map(insight => <article className={"results-highlight highlight-" + insight.kind} key={insight.kind}>
+    <span>{insight.label}</span>
+    <strong>{formatMoney(insight.route.totalCost,insight.route.currency)}</strong>
+    <small>{insight.route.segments.length ? insight.route.segments[0].from + " → " + insight.route.segments.at(-1)!.to : insight.route.label}</small>
+    <small>{formatDuration(insight.route.durationMinutes)} · {insight.route.ticketGroups?.length ?? (insight.route.selfTransfer ? "Multiple" : "1")} {insight.route.selfTransfer ? "separate tickets" : "ticket"}</small>
+   </article>)}
+  </section>}
+
+  <section className="filter-panel results-filter-panel" aria-label="Filter flight results">
    <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="max-hours">MAX DURATION · HOURS</label><input id="max-hours" type="number" min="1" value={maxHours} onChange={event => setMaxHours(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="risk-filter">CONNECTION RISK</label><select id="risk-filter" value={risk} onChange={event => setRisk(event.target.value)}><option value="all">All risk levels</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div>
    <div className="field"><label htmlFor="airline-filter">AIRLINE</label><select id="airline-filter" value={carrier} onChange={event => setCarrier(event.target.value)}><option value="all">All airlines</option>{carriers.map(code => <option key={code} value={code}>{code}</option>)}</select></div>
    <label className="check-filter"><input type="checkbox" checked={includeSelf} onChange={event => setIncludeSelf(event.target.checked)}/> Include separate tickets</label>
   </section>
-  {loading ? <div className="card">Searching configured providers and route options…</div> : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave} airportLabel={airportLabel}/>) : <ResultsEmptyState filtered={hasSearch && routes.length > 0}/>}
- </>;
+
+  <ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/>
+  {loading ? <div className="card results-loading">Searching configured providers and building your routes…</div>
+   : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave} airportLabel={airportLabel}/>)
+   : <ResultsEmptyState filtered={hasSearch && routes.length > 0}/>}
+ </div>;
 }
