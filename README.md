@@ -16,10 +16,9 @@ The codebase is organised by product capability rather than concentrating behavi
 - `features/alerts/` — local fare-target rules and their UI.
 - `features/settings/` — provider readiness and configuration guidance.
 - `features/shared/` — navigation, constants, accessible UI primitives, hooks and utilities.
-- `components/` — app shell and existing cross-feature flight components.
 - `lib/engine/` and `lib/providers/` — domain algorithms and provider adapters.
 
-Feature modules own their domain logic. Pages compose these modules and should remain orchestration layers, not large collections of business logic.
+Feature modules own their domain logic and UI. Pages compose these modules and should remain orchestration layers, not large collections of business logic. The former root-level shell, search form, airport autocomplete and route card have been moved into their owning feature folders.
 
 ## Setup
 Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
