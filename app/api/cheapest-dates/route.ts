@@ -33,13 +33,15 @@ export async function POST(request: Request) {
    const returnPromise = input.stayDays
     ? ignavPost<ProviderDateResponse>("/fares/cheapest-dates",{...basePayload,stay_days:input.stayDays})
     : Promise.resolve(null);
-   const [oneWayResponse,returnResponse] = await Promise.all([oneWayPromise,returnPromise]);
+   const oneWayResponse = await oneWayPromise;
+   let returnResponse: ProviderDateResponse | null = null;
+   let returnNotice: string | undefined;
+   if (input.stayDays) {
+    try { returnResponse = await returnPromise; }
+    catch { returnNotice = "One-way prices loaded, but return prices could not be retrieved. Try again later."; }
+   }
    const dates = mergeFareDateResponses(oneWayResponse,returnResponse ?? undefined);
-   return {
-    ...oneWayResponse,
-    dates,
-    ...(input.stayDays && !returnResponse ? {returnNotice:"Return fares could not be retrieved."} : {})
-   };
+   return { ...oneWayResponse, dates, ...(returnNotice ? {returnNotice} : {}) };
   });
   return NextResponse.json(data,{headers:{"Cache-Control":"private, max-age=60, stale-while-revalidate=300"}});
  } catch (error) {
