@@ -62,3 +62,24 @@ describe("CSV export", () => {
   expect(csv).toContain('""via hub""');
  });
 });
+
+import { getChecklistProgress, getChecklistSummary, checklistItems } from "../features/checklist/lib/checklist";
+
+describe("travel readiness checklist", () => {
+ it("defines stable unique checklist identifiers", () => {
+  const ids = checklistItems.map(item => item.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids.length).toBeGreaterThanOrEqual(10);
+ });
+ it("summarises completed preparation items", () => {
+  const summary = getChecklistSummary({ passport: true, baggage: true });
+  expect(summary.completed).toBe(2);
+  expect(summary.total).toBe(checklistItems.length);
+  expect(summary.percentage).toBe(Math.round(200 / checklistItems.length));
+ });
+ it("ignores unknown and malformed stored values", () => {
+  expect(getChecklistProgress(JSON.stringify({ passport: true, unknown: true, baggage: "yes" }))).toEqual({ passport: true });
+  expect(getChecklistProgress("not-json")).toEqual({});
+  expect(getChecklistProgress(null)).toEqual({});
+ });
+});
