@@ -68,3 +68,38 @@ export function getSearchCacheStats(): { entries: number; maxEntries: number; tt
     ttlMs: configuredTtlMs(),
   };
 }
+
+
+const flexibleDateCache = new Map<string, CacheEntry<unknown>>();
+
+export function getOrCreateFlexibleDateResult<T>(
+  key: string,
+  load: () => Promise<T>,
+  ttlMs = Math.max(60_000, configuredTtlMs())
+): Promise<T> {
+  const now = Date.now();
+  const cached = flexibleDateCache.get(key) as CacheEntry<T> | undefined;
+  if (cached && cached.expiresAt > now) {
+    flexibleDateCache.delete(key);
+    flexibleDateCache.set(key, cached);
+    return cached.promise;
+  }
+  if (cached) flexibleDateCache.delete(key);
+
+  const promise = Promise.resolve().then(load);
+  const entry: CacheEntry<T> = { expiresAt: now + Math.max(60_000, ttlMs), promise };
+  flexibleDateCache.set(key, entry);
+  while (flexibleDateCache.size > 50) {
+    const oldestKey = flexibleDateCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    flexibleDateCache.delete(oldestKey);
+  }
+  void promise.catch(() => {
+    if (flexibleDateCache.get(key) === entry) flexibleDateCache.delete(key);
+  });
+  return promise;
+}
+
+export function clearFlexibleDateCache(): void {
+  flexibleDateCache.clear();
+}
