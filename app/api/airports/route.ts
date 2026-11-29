@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findAirports, mergeAirportResults } from "@/features/search/lib/airport-directory";
+import { findAirports, mergeAirportResults, searchAirportDirectory } from "@/features/search/lib/airport-directory";
 import { ignavGet } from "@/lib/providers/ignav-client";
 
 export const runtime = "nodejs";
@@ -8,6 +8,18 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() ?? "";
   if (query.length < 2 || query.length > 80) return NextResponse.json({ airports: [], count: 0 });
+
+  const mode = url.searchParams.get("mode");
+  if (mode === "directory") {
+    const country = url.searchParams.get("country")?.trim() ?? "";
+    const offset = Number(url.searchParams.get("offset") ?? 0);
+    const pageLimit = Number(url.searchParams.get("limit") ?? 50);
+    if (country.length > 80 || query.length > 80 || !Number.isFinite(offset) || !Number.isFinite(pageLimit)) {
+      return NextResponse.json({ error: "Invalid airport directory filters." }, { status: 400 });
+    }
+    const result = searchAirportDirectory({ query, country, offset, limit: pageLimit });
+    return NextResponse.json(result, { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=900" } });
+  }
 
   const requestedLimit = Number(url.searchParams.get("limit") ?? 8);
   const limit = Number.isFinite(requestedLimit) ? Math.min(20, Math.max(1, Math.floor(requestedLimit))) : 8;
