@@ -8,6 +8,13 @@ import type { RouteOption, SearchRequest } from "../lib/types";
 import { validateDateWindow } from "../features/calendar/lib/date-window";
 import { findCommonAirports } from "../features/search/lib/common-airports";
 import { getRouteInsights } from "../features/results/lib/route-insights";
+import { demoRoutes } from "../lib/providers/demo";
+describe("first-run demo itineraries", () => {
+ const base:SearchRequest = {origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"one_way",adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
+ it("creates sample one-way journeys", () => { const routes = demoRoutes(base); expect(routes.length).toBeGreaterThan(0); expect(routes.every(route=>route.dataQuality==="DEMO")).toBe(true); expect(routes[0].segments[0].from).toBe("KTM"); });
+ it("creates outbound and return flight segments for return searches", () => { const routes = demoRoutes({...base,tripType:"round_trip",returnDate:"2027-02-08"}); expect(routes[0].segments.length).toBeGreaterThan(2); expect(routes[0].segments.at(-1)?.to).toBe("KTM"); expect(routes[0].ticketPrice).toBeGreaterThan(demoRoutes(base)[0].ticketPrice); });
+});
+
 describe("flexible date-window validation", () => {
  it("accepts a valid 31-day window", () => expect(validateDateWindow("2027-01-01","2027-01-31","2026-12-01")).toEqual({valid:true,days:31}));
  it("rejects windows longer than 31 days", () => expect(validateDateWindow("2027-01-01","2027-02-01","2026-12-01").valid).toBe(false));
