@@ -1,6 +1,15 @@
 "use client";
-import {useEffect,useState} from "react";
-import {Shell} from "@/components/Shell";
-import type {RouteOption} from "@/lib/types";
-import {formatMoney,formatDuration} from "@/lib/engine/format";
-export default function Saved(){const[items,setItems]=useState<RouteOption[]>([]);useEffect(()=>setItems(JSON.parse(localStorage.getItem("routefinder-saved")||"[]")),[]);function remove(id:string){const a=items.filter(x=>x.id!==id);setItems(a);localStorage.setItem("routefinder-saved",JSON.stringify(a));}return <Shell><div className="muted">PERSONAL COLLECTION</div><h1 className="title">Saved journeys</h1><p className="muted">Saved locally in this browser only.</p>{items.length?items.map(x=><article className="card saved-card" key={x.id}><div><b>{x.label}</b><p className="muted">{formatDuration(x.durationMinutes)} · {x.risk} risk · {x.dataQuality}</p></div><strong>{formatMoney(x.totalCost,x.currency)}</strong><button className="btn secondary" onClick={()=>remove(x.id)}>Remove</button></article>):<div className="card empty-state">No saved routes yet. Save one from results.</div>}</Shell>;}
+import { useEffect, useState } from "react";
+import { Shell } from "@/components/Shell";
+import type { RouteOption } from "@/lib/types";
+import { formatMoney, formatDuration } from "@/lib/engine/format";
+import { getSavedRoutes, removeSavedRoute } from "@/features/saved/lib/saved-routes";
+import { SavedEmptyState } from "@/features/saved/components/saved-empty-state";
+import { PageHeading } from "@/features/shared/components/page-heading";
+import { StatusPill } from "@/features/shared/components/status-pill";
+export default function SavedPage() {
+ const [items,setItems] = useState<RouteOption[]>([]);
+ useEffect(() => setItems(getSavedRoutes()), []);
+ function remove(id: string) { setItems(removeSavedRoute(id)); }
+ return <Shell><PageHeading eyebrow="YOUR COLLECTION" title="Saved journeys" description="Keep a shortlist of routes worth comparing. Saved items stay in this browser."/><div className="saved-list-heading"><strong>{items.length} saved {items.length === 1 ? "journey" : "journeys"}</strong><StatusPill>Stored on this device</StatusPill></div>{items.length ? items.map(route => <article className="card saved-card" key={route.id}><div className="saved-route-copy"><b>{route.label}</b><p className="muted">{formatDuration(route.durationMinutes)} · {route.risk.toLowerCase()} risk · {route.dataQuality.toLowerCase()} data</p><StatusPill tone={route.selfTransfer ? "warning" : "success"}>{route.selfTransfer ? "Separate tickets" : "Single itinerary"}</StatusPill></div><strong className="saved-price">{formatMoney(route.totalCost,route.currency)}</strong><button className="btn secondary" onClick={() => remove(route.id)}>Remove</button></article>) : <SavedEmptyState/>}</Shell>;
+}
