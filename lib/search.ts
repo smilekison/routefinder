@@ -240,8 +240,19 @@ export async function runSearch(input: unknown) {
     return { destination: item.destination, error: error instanceof Error ? error.message : "Provider search failed" };
    }
   });
-  const destinationResults = destinationSettled.flatMap(item => "result" in item ? [item.result] : []);
-  const failedDestinations = destinationSettled.filter(item => !("result" in item)).map(item => item.destination);
+  type DestinationOutcome = {
+   destination: string;
+   result?: Awaited<ReturnType<typeof searchOneDestination>>;
+   error?: string;
+  };
+  const successfulDestinationResults = (destinationSettled as DestinationOutcome[]).filter(
+   (item): item is DestinationOutcome & { result: Awaited<ReturnType<typeof searchOneDestination>> } =>
+    item.result !== undefined
+  );
+  const destinationResults = successfulDestinationResults.map(item => item.result);
+  const failedDestinations = (destinationSettled as DestinationOutcome[])
+   .filter(item => item.result === undefined)
+   .map(item => item.destination);
   if (!destinationResults.length && failedDestinations.length) throw new Error("All destination searches failed. Check provider status and try again.");
   const direct = destinationResults.flatMap(result => result.direct);
   const oneHub = destinationResults.flatMap(result => result.oneHub);
@@ -252,7 +263,9 @@ export async function runSearch(input: unknown) {
    const existing = unique.get(signature);
    if (!existing || route.totalCost < existing.totalCost) unique.set(signature, route);
   }
-  const hubDiscovery = destinationSettled.flatMap(item => "result" in item && item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []);
+  const hubDiscovery = successfulDestinationResults.flatMap(item =>
+   item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []
+  );
   const skippedOrigins = [...new Set(destinationResults.flatMap(result => result.skippedOrigins))];
   return {
    provider: "ignav",
