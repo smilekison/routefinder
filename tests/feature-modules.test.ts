@@ -131,3 +131,26 @@ describe("trip budget calculations", () => {
   expect(summary.total).toBe(0);
   expect(summary.overBudget).toBe(false);
  });
+
+import { normaliseAlertRules } from "../features/alerts/lib/alert-rules";
+
+describe("fare target rule normalisation", () => {
+ it("migrates valid legacy targets and normalises their values", () => {
+  const rules = normaliseAlertRules([{ origin: "ktm", destination: "plq", target: 250, currency: "EUR" }]);
+  expect(rules).toHaveLength(1);
+  expect(rules[0].origin).toBe("KTM");
+  expect(rules[0].destination).toBe("PLQ");
+  expect(rules[0].targetPrice).toBe(250);
+  expect(rules[0].enabled).toBe(true);
+ });
+ it("rejects invalid routes, malformed dates and unsafe price targets", () => {
+  const rules = normaliseAlertRules([
+   { origin: "KTM", destination: "KTM", targetPrice: 100 },
+   { origin: "KTM", destination: "PLQ", targetPrice: -10 },
+   { origin: "KTM", destination: "PLQ", targetPrice: 1000001 },
+   { origin: "KTM", destination: "PLQ", targetPrice: 100, id: 12, createdAt: "bad-date" }
+  ]);
+  expect(rules).toHaveLength(1);
+  expect(rules[0].createdAt).toBe(new Date(0).toISOString());
+ });
+});
