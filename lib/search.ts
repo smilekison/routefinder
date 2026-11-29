@@ -184,8 +184,13 @@ export async function runSearch(input: unknown) {
  const request = searchSchema.parse(input) as SearchRequest;
  const hasIgnav = Boolean(process.env.IGNAV_API_KEY);
  const hasAmadeus = Boolean(process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET);
- const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : process.env.ENABLE_DEMO_RESULTS !== "false" ? "demo" : "none";
- if (provider === "none") throw new Error("No flight provider configured. Add IGNAV_API_KEY or set ENABLE_DEMO_RESULTS=true.");
+ const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : process.env.ENABLE_DEMO_RESULTS !== "false" ? "demo" : "external";
+ if (provider === "external") return {
+  provider: "external",
+  routes: [],
+  notice: "Free external-search mode: no live fare provider is configured and no sample prices are shown. Use the Google Flights comparison link to check current fares directly. RouteFinder does not receive or verify those external prices.",
+  meta: { externalSearchOnly: true, destinationAirports: request.destinationAirports ?? [request.destination] }
+ };
  if (request.tripType === "multi_city") return searchMultiCity(request, provider);
  if (provider === "demo") {
   const destinations = request.destinationAirports?.length ? request.destinationAirports : [request.destination];
