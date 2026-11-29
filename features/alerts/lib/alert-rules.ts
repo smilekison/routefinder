@@ -18,9 +18,12 @@ function normaliseRule(rule: LegacyRule, index: number): FareAlertRule | null {
  const currency = typeof rule.currency === "string" && ["EUR","GBP","USD"].includes(rule.currency) ? rule.currency : "EUR";
  return { id, origin: rule.origin!.toUpperCase(), destination: rule.destination!.toUpperCase(), targetPrice, currency, createdAt, enabled: typeof rule.enabled === "boolean" ? rule.enabled : true };
 }
+export function normaliseAlertRules(value: unknown): FareAlertRule[] {
+ if (!Array.isArray(value)) return [];
+ return value.filter(isLegacyRule).map(normaliseRule).filter((rule): rule is FareAlertRule => rule !== null).slice(0,50);
+}
 export function getAlertRules(): FareAlertRule[] {
- const stored = readStorage<unknown[]>(FARE_ALERTS_STORAGE_KEY,[]);
- return stored.filter(isLegacyRule).map(normaliseRule).filter((rule): rule is FareAlertRule => rule !== null).slice(0,50);
+ return normaliseAlertRules(readStorage<unknown[]>(FARE_ALERTS_STORAGE_KEY,[]));
 }
 export function saveAlertRule(rule: FareAlertRule): FareAlertRule[] {
  const next = [rule,...getAlertRules().filter(item => item.id !== rule.id)].slice(0,50);
