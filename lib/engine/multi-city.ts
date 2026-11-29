@@ -1,5 +1,22 @@
-import type { RouteOption, SearchRequest } from "@/lib/types";
+import type { RouteOption, SearchRequest, TicketGroup } from "@/lib/types";
 
+function ticketGroupsFor(items: RouteOption[]): TicketGroup[] {
+ let offset = 0;
+ const groups: TicketGroup[] = [];
+ items.forEach((item, itemIndex) => {
+  const ownGroups = item.ticketGroups?.length
+   ? item.ticketGroups
+   : [{ id: "leg-" + (itemIndex + 1), segmentIndexes: item.segments.map((_, index) => index), bookingId: item.bookingIds?.[0] ?? item.bookingId }];
+  ownGroups.forEach((group, groupIndex) => groups.push({
+   ...group,
+   id: "leg-" + (itemIndex + 1) + "-" + (group.id || groupIndex),
+   label: "Multi-city flight " + (itemIndex + 1),
+   segmentIndexes: group.segmentIndexes.map(index => index + offset)
+  }));
+  offset += item.segments.length;
+ });
+ return groups;
+}
 export function composeMultiCityItineraries(legs: RouteOption[][], request: SearchRequest, maximum = 40): RouteOption[] {
  if (legs.length < 2 || legs.some(options => options.length === 0)) return [];
  const limit = Math.max(1, Math.min(100, maximum));
@@ -43,7 +60,7 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
   return {
    id: "multi-" + index + "-" + items.map(item => item.id).join("-"),
    label: label || (first?.from ?? request.origins[0]) + " → " + (last?.to ?? request.destination),
-   segments, groundLegs: items.flatMap(item => item.groundLegs),
+   segments, groundLegs: items.flatMap(item => item.groundLegs), ticketGroups: ticketGroupsFor(items),
    ticketPrice, baggageCost, transferCost, overnightCost,
    totalCost: ticketPrice + baggageCost + transferCost + overnightCost,
    currency: items[0].currency,
