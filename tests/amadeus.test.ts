@@ -58,6 +58,7 @@ describe("Amadeus provider mapping", () => {
     expect(routes[0].segments.map(segment => segment.baggageIncluded)).toEqual([true, true, false]);
     expect(routes[0].warnings).toContain("At least one flight does not include the requested checked-bag quantity. Add baggage during booking and confirm its price.");
     expect(routes[0].tripType).toBe("round_trip");
+    expect(routes[0].label).toBe("KTM → DOH → PLQ");
     expect(routes[0].stops).toBe(1);
     const searchUrl = new URL(String(fetchMock.mock.calls[1][0]));
     expect(searchUrl.searchParams.get("returnDate")).toBe("2027-02-08");
