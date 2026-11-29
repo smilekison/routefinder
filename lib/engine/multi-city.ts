@@ -11,7 +11,10 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
     if (current.some(existing => existing.currency !== option.currency)) continue;
     const previousArrival = current.at(-1)?.segments.at(-1)?.arrival;
     const nextDeparture = option.segments[0]?.departure;
-    if (previousArrival && nextDeparture && Date.parse(nextDeparture) < Date.parse(previousArrival)) continue;
+    if (previousArrival && nextDeparture) {
+     const previousTime = Date.parse(previousArrival), nextTime = Date.parse(nextDeparture);
+     if (!Number.isFinite(previousTime) || !Number.isFinite(nextTime) || nextTime < previousTime) continue;
+    }
     next.push([...current, option]);
     if (next.length >= limit) break;
    }
