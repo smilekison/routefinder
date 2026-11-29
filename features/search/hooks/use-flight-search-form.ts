@@ -31,6 +31,7 @@ export function useFlightSearchForm() {
  const [airlinesInclude,setAirlinesInclude] = useState("");
  const [airlinesExclude,setAirlinesExclude] = useState("");
  const [error,setError] = useState("");
+ const [countryLookupLoading,setCountryLookupLoading] = useState(false);
 
  function changeTripType(next: SearchRequest["tripType"]) {
   if (next === "multi_city" && multiCityLegs.length === 0) {
@@ -44,15 +45,36 @@ export function useFlightSearchForm() {
   }
   setTripType(next);
  }
- function chooseOriginCountry(country: string) {
-  setOriginCountry(country);
-  if (country) setOrigins(findSeedAirportsByCountry(country,5).map(airport => airport.code));
+ async function getCountryAirportCodes(country: string): Promise<string[]> {
+  const response = await fetch("/api/airports?"+new URLSearchParams({mode:"directory",country,limit:"5"}).toString());
+  if (!response.ok) throw new Error("Could not load airports for "+country+". Please choose airports manually.");
+  const data = await response.json();
+  return Array.isArray(data.airports) ? data.airports.map((airport:{code:string})=>airport.code).filter((code:string)=>isAirportCode(code)) : [];
  }
- function chooseDestinationCountry(country: string) {
+ async function chooseOriginCountry(country: string) {
+  setOriginCountry(country);
+  if (!country) return;
+  setCountryLookupLoading(true); setError("");
+  try {
+   const codes = await getCountryAirportCodes(country);
+   if (codes.length) setOrigins(codes);
+   else setError("No scheduled-service airports were found for "+country+". Choose airports manually.");
+  } catch (cause) {
+   setError(cause instanceof Error ? cause.message : "Country airport lookup failed.");
+  } finally { setCountryLookupLoading(false); }
+ }
+ async function chooseDestinationCountry(country: string) {
   setDestinationCountry(country);
-  const airports = country ? findSeedAirportsByCountry(country,5).map(airport => airport.code) : [];
-  setDestinationAirports(airports);
-  if (airports.length) setDestination(airports[0]);
+  if (!country) { setDestinationAirports([]); return; }
+  setCountryLookupLoading(true); setError("");
+  try {
+   const codes = await getCountryAirportCodes(country);
+   setDestinationAirports(codes);
+   if (codes.length) setDestination(codes[0]);
+   else setError("No scheduled-service airports were found for "+country+". Choose a destination airport manually.");
+  } catch (cause) {
+   setError(cause instanceof Error ? cause.message : "Country airport lookup failed.");
+  } finally { setCountryLookupLoading(false); }
  }
  function updateLeg(index: number, patch: Partial<MultiCityLeg>) {
   setMultiCityLegs(current => current.map((leg,i) => i===index ? {...leg,...patch} : leg));
@@ -110,5 +132,5 @@ export function useFlightSearchForm() {
   sessionStorage.setItem(ROUTE_SEARCH_STORAGE_KEY,JSON.stringify(request));
   router.push("/results");
  }
- return { state: { origins,destination,departureDate,returnDate,tripType,multiCityLegs,originCountry,destinationCountry,destinationAirports,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType:changeTripType,setMultiCityLegs,updateLeg,addLeg,removeLeg,setOriginCountry,chooseOriginCountry,chooseDestinationCountry,setDestinationAirports,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
+ return { state: { origins,destination,departureDate,returnDate,tripType,multiCityLegs,originCountry,destinationCountry,destinationAirports,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today,countryLookupLoading }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType:changeTripType,setMultiCityLegs,updateLeg,addLeg,removeLeg,setOriginCountry,chooseOriginCountry,chooseDestinationCountry,setDestinationAirports,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
 }
