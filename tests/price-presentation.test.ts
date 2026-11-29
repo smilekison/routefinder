@@ -3,12 +3,12 @@ import { getPricePresentation } from "../features/results/lib/price-presentation
 
 describe("customer-facing fare quality labels", () => {
   it("labels provider fares separately from estimated journey add-ons", () => {
-    expect(getPricePresentation({ dataQuality: "LIVE", baggageCost: 0, transferCost: 0, overnightCost: 0, selfTransfer: false }).label).toBe("Provider fare");
+    expect(getPricePresentation({ dataQuality: "LIVE", baggageCost: 0, transferCost: 0, overnightCost: 0, selfTransfer: false, warnings: [] }).label).toBe("Provider fare");
     expect(getPricePresentation({ dataQuality: "LIVE", baggageCost: 35, transferCost: 0, overnightCost: 0, selfTransfer: false }).label).toBe("Provider fare + estimated costs");
   });
 
   it("never presents unverified estimates as confirmed live prices", () => {
-    const result = getPricePresentation({ dataQuality: "ESTIMATE", baggageCost: 0, transferCost: 0, overnightCost: 0, selfTransfer: false });
+    const result = getPricePresentation({ dataQuality: "ESTIMATE", baggageCost: 0, transferCost: 0, overnightCost: 0, selfTransfer: false, warnings: [] });
     expect(result.label).toBe("Estimated journey total");
     expect(result.detail).toContain("unverified");
   });
