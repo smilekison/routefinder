@@ -44,7 +44,7 @@ export const AIRPORT_SEED: Airport[] = [
  {code:"FCO",name:"Leonardo da Vinci–Fiumicino Airport",city:"Rome",country:"Italy"},
  {code:"ATH",name:"Athens International Airport",city:"Athens",country:"Greece"},
  {code:"VNO",name:"Vilnius International Airport",city:"Vilnius",country:"Lithuania"},
- {code:"PLQ",name:"Palanga International Airport",city:"Palanga",country:"Lithuania",servedCity:"Klaipėda"},
+ {code:"PLQ",name:"Palanga International Airport",city:"Klaipėda",country:"Lithuania",servedCity:"Klaipėda"},
  {code:"RIX",name:"Riga International Airport",city:"Riga",country:"Latvia"},
  {code:"TLL",name:"Lennart Meri Tallinn Airport",city:"Tallinn",country:"Estonia"},
  {code:"JFK",name:"John F. Kennedy International Airport",city:"New York",country:"United States"},
@@ -94,7 +94,7 @@ export function getAirportSearchTerms(airport: Airport): string[] {
   return [airport.code, airport.name, airport.city, airport.country, servedCity].filter(Boolean);
 }
 
-const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export const AIRPORT_SEED_COUNTRIES = [...new Set(AIRPORT_SEED.map(airport => airport.country))].sort((a, b) => a.localeCompare(b));
 
 export function findSeedAirportsByCountry(country: string, limit = 5): Airport[] {
