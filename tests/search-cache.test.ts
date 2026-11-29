@@ -1,0 +1,42 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearSearchResultCache, getOrCreateSearchResult } from "../lib/search-cache";
+
+afterEach(() => {
+  clearSearchResultCache();
+  vi.restoreAllMocks();
+});
+
+describe("short-lived search result cache", () => {
+  it("coalesces concurrent requests with the same key", async () => {
+    const load = vi.fn(async () => ({ routes: ["KTM-LHR"] }));
+    const [first, second] = await Promise.all([
+      getOrCreateSearchResult("same-search", load),
+      getOrCreateSearchResult("same-search", load)
+    ]);
+    expect(first).toEqual(second);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a completed result for an identical search", async () => {
+    const load = vi.fn(async () => "cached");
+    await getOrCreateSearchResult("same-search", load);
+    await getOrCreateSearchResult("same-search", load);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not cache rejected searches", async () => {
+    const load = vi.fn()
+      .mockRejectedValueOnce(new Error("provider unavailable"))
+      .mockResolvedValueOnce("recovered");
+    await expect(getOrCreateSearchResult("retry-search", load)).rejects.toThrow("provider unavailable");
+    await expect(getOrCreateSearchResult("retry-search", load)).resolves.toBe("recovered");
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps different search keys isolated", async () => {
+    const load = vi.fn(async (value: string) => value);
+    await expect(getOrCreateSearchResult("KTM-LHR", () => load("KTM-LHR"))).resolves.toBe("KTM-LHR");
+    await expect(getOrCreateSearchResult("KTM-DOH", () => load("KTM-DOH"))).resolves.toBe("KTM-DOH");
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+});
