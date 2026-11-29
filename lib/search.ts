@@ -183,7 +183,8 @@ export async function runSearch(input: unknown) {
  const request = searchSchema.parse(input) as SearchRequest;
  const hasIgnav = Boolean(process.env.IGNAV_API_KEY);
  const hasAmadeus = Boolean(process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET);
- const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : "demo";
+ const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : process.env.ENABLE_DEMO_RESULTS !== "false" ? "demo" : "none";
+ if (provider === "none") throw new Error("No flight provider configured. Add IGNAV_API_KEY or set ENABLE_DEMO_RESULTS=true.");
  if (request.tripType === "multi_city") return searchMultiCity(request, provider);
  if (provider === "demo") {
   const destinations = request.destinationAirports?.length ? request.destinationAirports : [request.destination];
