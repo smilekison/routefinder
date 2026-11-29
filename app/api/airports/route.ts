@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findAirports, findAirportsByCodes, mergeAirportResults, searchAirportDirectory } from "@/features/search/lib/airport-directory";
+import { findAirports, findAirportsByCodes, findNearbyAirports, mergeAirportResults, searchAirportDirectory } from "@/features/search/lib/airport-directory";
 import { ignavGet } from "@/lib/providers/ignav-client";
 
 export const runtime = "nodejs";
@@ -8,6 +8,19 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() ?? "";
   const mode = url.searchParams.get("mode");
+  if (mode === "nearby") {
+    const code = (url.searchParams.get("code") ?? "").trim().toUpperCase();
+    const radius = Number(url.searchParams.get("radiusKm") ?? 250);
+    const limit = Number(url.searchParams.get("limit") ?? 5);
+    if (!/^[A-Z]{3}$/.test(code) || !Number.isFinite(radius) || !Number.isFinite(limit)) {
+      return NextResponse.json({ error: "Provide a valid IATA code and numeric radius and limit." }, { status: 400 });
+    }
+    const airports = findNearbyAirports(code, radius, limit);
+    return NextResponse.json({ origin: code, radiusKm: Math.max(25, Math.min(1000, radius)), airports }, {
+      headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" }
+    });
+  }
+
   if (mode === "lookup") {
     const codes = (url.searchParams.get("codes") ?? "").split(",").map(code => code.trim().toUpperCase()).filter(Boolean);
     if (codes.length > 50 || codes.some(code => !/^[A-Z]{3}$/.test(code))) {
