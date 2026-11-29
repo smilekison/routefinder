@@ -1,0 +1,5 @@
+import {NextResponse} from "next/server";
+import {z} from "zod";
+import {ignavPost} from "@/lib/providers/ignav-client";
+const schema=z.object({origin:z.string().regex(/^[A-Z]{3}$/),destination:z.string().regex(/^[A-Z]{3}$/),start:z.string().date(),end:z.string().date(),adults:z.number().int().min(1).max(9).default(1),checkedBags:z.number().int().min(0).max(1).default(0),stayDays:z.number().int().min(0).max(365).optional()});
+export async function POST(request:Request){try{const x=schema.parse(await request.json()),span=(Date.parse(x.end)-Date.parse(x.start))/86400000;if(span<0||span>30)return NextResponse.json({error:"Date range must span 1–31 days."},{status:400});const data=await ignavPost("/fares/cheapest-dates",{origin:x.origin,destination:x.destination,departure_date_range:{start:x.start,end:x.end},adults:x.adults,checked_bags:x.checkedBags*x.adults,stay_days:x.stayDays,market:process.env.IGNAV_MARKET||"LT"});return NextResponse.json(data);}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Cheapest-date search failed"},{status:400});}}
