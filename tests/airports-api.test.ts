@@ -24,3 +24,20 @@ describe("GET /api/airports directory mode", () => {
     expect(response.status).toBe(400);
   });
 });
+
+describe("GET /api/airports identity lookup mode", () => {
+  it("returns full airport identities for route card IATA codes", async () => {
+    const response = await GET(new Request("http://localhost/api/airports?mode=lookup&codes=KTM,PLQ"));
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.airports.map((airport: { code: string }) => airport.code)).toEqual(["KTM", "PLQ"]);
+    expect(body.airports[0].name).toContain("Tribhuvan");
+  });
+
+  it("rejects malformed and oversized lookup requests", async () => {
+    const invalid = await GET(new Request("http://localhost/api/airports?mode=lookup&codes=KATHMANDU"));
+    expect(invalid.status).toBe(400);
+    const oversized = await GET(new Request("http://localhost/api/airports?mode=lookup&codes=" + Array.from({length:51}, () => "KTM").join(",")));
+    expect(oversized.status).toBe(400);
+  });
+});
