@@ -6,6 +6,7 @@ import { normaliseSearchRequest } from "../features/search/lib/normalise-search"
 import { routesToCsv } from "../features/results/lib/export-csv";
 import type { RouteOption, SearchRequest } from "../lib/types";
 import { validateDateWindow } from "../features/calendar/lib/date-window";
+import { mergeFareDateResponses } from "../features/calendar/lib/merge-fare-dates";
 import { findCommonAirports } from "../features/search/lib/common-airports";
 import { getRouteInsights } from "../features/results/lib/route-insights";
 import { demoRoutes } from "../lib/providers/demo";
@@ -15,6 +16,42 @@ describe("first-run demo itineraries", () => {
  const base:SearchRequest = {origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"one_way",adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
  it("creates sample one-way journeys", () => { const routes = demoRoutes(base); expect(routes.length).toBeGreaterThan(0); expect(routes.every(route=>route.dataQuality==="DEMO")).toBe(true); expect(routes[0].segments[0].from).toBe("KTM"); });
  it("creates outbound and return flight segments for return searches", () => { const routes = demoRoutes({...base,tripType:"round_trip",returnDate:"2027-02-08"}); expect(routes[0].segments.length).toBeGreaterThan(2); expect(routes[0].segments.at(-1)?.to).toBe("KTM"); expect(routes[0].ticketPrice).toBeGreaterThan(demoRoutes(base)[0].ticketPrice); });
+});
+
+describe("flexible date fare merging", () => {
+ it("shows a one-way price for every departure date and merges optional return totals", () => {
+  const dates = mergeFareDateResponses(
+   {dates:[
+    {departure_date:"2027-01-02",price:{amount:120,currency:"EUR",status:"verified"}},
+    {departure_date:"2027-01-01",price:{amount:90,currency:"EUR"}}
+   ]},
+   {dates:[
+    {departure_date:"2027-01-01",return_date:"2027-01-08",price:{amount:210,currency:"EUR"}},
+    {departure_date:"2027-01-02",return_date:"2027-01-09",price:{amount:250,currency:"EUR"}}
+   ]}
+  );
+  expect(dates.map(date=>date.departure_date)).toEqual(["2027-01-01","2027-01-02"]);
+  expect(dates[0].one_way_price?.amount).toBe(90);
+  expect(dates[0].return_price?.amount).toBe(210);
+  expect(dates[0].return_date).toBe("2027-01-08");
+  expect(dates[1].one_way_price?.amount).toBe(120);
+  expect(dates[1].return_price?.amount).toBe(250);
+ });
+ it("keeps one-way prices available when no return search was requested", () => {
+  const dates = mergeFareDateResponses({dates:[{departure_date:"2027-01-01",price:{amount:99,currency:"EUR"}}]});
+  expect(dates).toHaveLength(1);
+  expect(dates[0].one_way_price?.amount).toBe(99);
+  expect(dates[0].return_price).toBeUndefined();
+ });
+ it("does not drop one-way dates if the return provider omits a departure date", () => {
+  const dates = mergeFareDateResponses(
+   {dates:[{departure_date:"2027-01-01",price:{amount:99,currency:"EUR"}}]},
+   {dates:[{departure_date:"2027-01-02",return_date:"2027-01-09",price:{amount:199,currency:"EUR"}}]}
+  );
+  expect(dates).toHaveLength(2);
+  expect(dates[0].one_way_price?.amount).toBe(99);
+  expect(dates[1].return_price?.amount).toBe(199);
+ });
 });
 
 describe("flexible date-window validation", () => {
