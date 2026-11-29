@@ -5,7 +5,7 @@ import { formatDuration, formatMoney } from "@/lib/engine/format";
 import { freshnessLabel } from "@/lib/engine/freshness";
 import { RouteStats } from "@/features/results/components/route-stats";
 import { RouteCostBreakdown } from "@/features/results/components/route-cost-breakdown";
-import { formatAirport } from "@/features/search/lib/airport-seed";
+import { formatAirportLabel } from "@/features/search/lib/airport-seed";
 import { buildGoogleFlightsUrl } from "@/features/results/lib/google-flights-link";
 import { getPricePresentation } from "@/features/results/lib/price-presentation";
 import { getOfficialAirlineLinks } from "@/features/results/lib/airline-links";
