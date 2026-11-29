@@ -1,6 +1,15 @@
 "use client";
-import {useEffect,useState} from "react";
-import {Shell} from "@/features/shared/components/app-shell";
-import type {RouteOption} from "@/lib/types";
-import {formatMoney,formatDuration} from "@/lib/engine/format";
-export default function Compare(){const[items,setItems]=useState<RouteOption[]>([]);useEffect(()=>setItems((JSON.parse(localStorage.getItem("routefinder-saved")||"[]") as RouteOption[]).slice(0,4)),[]);return <Shell><div className="muted">SIDE-BY-SIDE</div><h1 className="title">Compare journeys</h1><p className="muted">Compare up to four saved routes.</p>{items.length?<div className="compare-grid">{items.map(r=><article className="card" key={r.id}><h3>{r.label}</h3><div className="kpi">{formatMoney(r.totalCost,r.currency)}</div><p>{formatDuration(r.durationMinutes)}</p><p>{r.segments.length} flight segments</p><p>{r.risk} transfer risk</p><p>{r.selfTransfer?"Separate tickets":"Provider itinerary"}</p><p className="muted small">{r.warnings.join(" ")}</p></article>)}</div>:<div className="card">Save routes from results to compare them here.</div>}</Shell>;}
+import { Shell } from "@/features/shared/components/app-shell";
+import { PageHeading } from "@/features/shared/components/page-heading";
+import { CompareEmptyState } from "@/features/compare/components/compare-empty-state";
+import { ComparisonCard } from "@/features/compare/components/comparison-card";
+import { useRouteComparison } from "@/features/compare/hooks/use-route-comparison";
+import { InlineAlert } from "@/features/shared/components/inline-alert";
+export default function ComparePage() {
+ const routes = useRouteComparison(4);
+ return <Shell>
+  <PageHeading eyebrow="DECISION WORKSPACE" title="Compare journeys" description="Evaluate up to four saved itineraries side by side, including cost, duration and connection risk."/>
+  <InlineAlert tone="info">Comparison uses the saved routes in this browser. It does not refresh fare availability.</InlineAlert>
+  {routes.length ? <div className="compare-grid">{routes.map(route => <ComparisonCard key={route.id} route={route}/>)}</div> : <CompareEmptyState/>}
+ </Shell>;
+}
