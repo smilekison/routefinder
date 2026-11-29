@@ -9,10 +9,10 @@ export function AirportAutocomplete({label,value,onChange}:{label:string;value:s
  const [remoteItems,setRemoteItems] = useState<Airport[]>([]);
  const [open,setOpen] = useState(false);
  const [loading,setLoading] = useState(false);
- const [activeIndex,setActiveIndex] = useState(0);
+ const [activeIndex,setActiveIndex] = useState(-1);
  const debouncedQuery = useDebouncedValue(query,250);
  useEffect(() => { setQuery(value); },[value]);
- useEffect(() => { setActiveIndex(0); },[query]);
+ useEffect(() => { setActiveIndex(-1); },[query]);
  const localItems = useMemo(() => findCommonAirports(query),[query]);
  useEffect(() => {
   const term = debouncedQuery.trim();
