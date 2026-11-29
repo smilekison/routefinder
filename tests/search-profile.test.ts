@@ -37,8 +37,8 @@ describe("quota-aware search profiles", () => {
     expect(getServerSearchProfile().maxHubs).toBe(3);
   });
 
-  it("falls back to quota saver for an unknown profile", () => {
-    expect(resolveSearchProfile("unexpected").id).toBe("economy");
+  it("falls back to balanced discovery for an unknown profile", () => {
+    expect(resolveSearchProfile("unexpected").id).toBe("balanced");
   });
 
   it("uses profile-specific destination fan-out limits", () => {
