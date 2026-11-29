@@ -1,0 +1,7 @@
+import {z} from "zod";
+import type {SearchRequest} from "./types";
+import {searchAmadeus} from "./providers/amadeus";
+import {demoRoutes} from "./providers/demo";
+import {rankRoutes} from "./engine/optimizer";
+const schema=z.object({origins:z.array(z.string().regex(/^[A-Z]{3}$/)).min(1).max(5),destination:z.string().regex(/^[A-Z]{3}$/),departureDate:z.string().date(),adults:z.number().int().min(1).max(9),checkedBags:z.number().int().min(0).max(5),allowSelfTransfer:z.boolean(),allowGround:z.boolean(),currency:z.string().length(3)});
+export async function runSearch(input:unknown){const req=schema.parse(input) as SearchRequest;let routes;let provider="demo";if(process.env.AMADEUS_CLIENT_ID&&process.env.AMADEUS_CLIENT_SECRET){routes=await searchAmadeus(req);provider="amadeus";}else if(process.env.ENABLE_DEMO_RESULTS==="true"){routes=demoRoutes(req);}else throw new Error("No flight provider configured. Add Amadeus credentials or explicitly enable demo mode.");return{provider,routes:rankRoutes(routes),notice:provider==="demo"?"Demo scenarios only — no live availability or bookable prices.":"Live flight offers retrieved. Checked baggage and separate-ticket constraints still require airline-level verification."};}
