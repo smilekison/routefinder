@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
 import { toLocalDateInput, addDays } from "@/features/shared/utils/dates";
 import { isAirportCode, parseAirportCodes } from "@/features/shared/utils/airports";
-import { findAirportsByCountry } from "@/features/search/lib/airport-directory";
+import { findSeedAirportsByCountry } from "@/features/search/lib/airport-seed";
 import type { MultiCityLeg, SearchRequest } from "@/lib/types";
 
 export function useFlightSearchForm() {
@@ -46,11 +46,11 @@ export function useFlightSearchForm() {
  }
  function chooseOriginCountry(country: string) {
   setOriginCountry(country);
-  if (country) setOrigins(findAirportsByCountry(country,5).map(airport => airport.code));
+  if (country) setOrigins(findSeedAirportsByCountry(country,5).map(airport => airport.code));
  }
  function chooseDestinationCountry(country: string) {
   setDestinationCountry(country);
-  const airports = country ? findAirportsByCountry(country,5).map(airport => airport.code) : [];
+  const airports = country ? findSeedAirportsByCountry(country,5).map(airport => airport.code) : [];
   setDestinationAirports(airports);
   if (airports.length) setDestination(airports[0]);
  }
