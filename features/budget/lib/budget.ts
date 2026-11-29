@@ -16,7 +16,9 @@ export function normaliseBudgetLines(value: unknown): BudgetLine[] {
 }
 export function summariseBudget(lines: BudgetLine[], travellers: number, flightCost: number, budgetLimit: number): BudgetSummary {
   const count = Math.max(1, Math.min(9, Math.floor(Number.isFinite(travellers) ? travellers : 1)));
-  const extras = lines.reduce((sum, line) => sum + line.amount * (line.perPerson ? count : 1), 0);
-  const total = Math.max(0, flightCost) + extras;
-  return { total, perPerson: total / count, flightCost: Math.max(0, flightCost), groundCost: extras, remaining: budgetLimit > 0 ? budgetLimit - total : 0, overBudget: budgetLimit > 0 && total > budgetLimit };
+  const safeFlightCost = Number.isFinite(flightCost) ? Math.max(0, Math.min(flightCost, 1_000_000)) : 0;
+  const safeLimit = Number.isFinite(budgetLimit) ? Math.max(0, budgetLimit) : 0;
+  const extras = lines.reduce((sum, line) => sum + Math.max(0, Math.min(line.amount, 1_000_000)) * (line.perPerson ? count : 1), 0);
+  const total = safeFlightCost + extras;
+  return { total, perPerson: total / count, flightCost: safeFlightCost, groundCost: extras, remaining: safeLimit > 0 ? safeLimit - total : 0, overBudget: safeLimit > 0 && total > safeLimit };
 }
