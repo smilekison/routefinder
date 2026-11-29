@@ -23,7 +23,7 @@ describe("route insights", () => {
  });
 });
 describe("offline airport catalogue", () => {
- it("finds common airports by city and code", () => { expect(findCommonAirports("Kathmandu")[0]?.code).toBe("KTM"); expect(findCommonAirports("PLQ")[0]?.city).toBe("Klaipėda"); });
+ it("finds common airports by city and code", () => { expect(findCommonAirports("Kathmandu")[0]?.code).toBe("KTM"); expect(findCommonAirports("PLQ")[0]?.city).toBe("Klaipėda"); expect(findCommonAirports("Klaipeda")[0]?.code).toBe("PLQ"); });
  it("returns no suggestions for an empty query", () => expect(findCommonAirports("")).toEqual([]));
 });
 describe("shared airport utilities", () => {
