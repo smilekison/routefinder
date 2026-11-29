@@ -1,4 +1,4 @@
-import { Shell } from "@/components/Shell";
+import { Shell } from "@/features/shared/components/app-shell";
 import { PageHeading } from "@/features/shared/components/page-heading";
 import { SectionCard } from "@/features/shared/components/section-card";
 import { ProviderStatusPanel } from "@/features/settings/components/provider-status-panel";
