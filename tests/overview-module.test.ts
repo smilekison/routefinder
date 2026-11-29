@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { navigation } from "../features/shared/navigation";
-import { overviewCapabilities, overviewTools } from "../features/overview/data/overview-content";
+import { navigation } from "@/features/shared/navigation";
+import { overviewCapabilities, overviewTools } from "@/features/overview/data/overview-content";
 
 describe("overview feature module", () => {
   it("exposes four distinct product capabilities", () => {
