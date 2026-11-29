@@ -1,4 +1,15 @@
-import {NextResponse} from "next/server";
-import {ignavGet} from "@/lib/providers/ignav-client";
-export const runtime="nodejs";
-export async function GET(request:Request){try{const u=new URL(request.url),q=u.searchParams.get("q")?.trim()??"";if(q.length<2||q.length>80)return NextResponse.json({airports:[]});const limit=Math.min(20,Math.max(1,Number(u.searchParams.get("limit")||8)));const airports=await ignavGet<Array<{code:string;name:string;city:string;country:string}>>("/airports?"+new URLSearchParams({q,limit:String(limit)}));return NextResponse.json({airports},{headers:{"Cache-Control":"private, max-age=300"}});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Airport lookup failed"},{status:502});}}
+import { NextResponse } from "next/server";
+import { ignavGet } from "@/lib/providers/ignav-client";
+export const runtime = "nodejs";
+export async function GET(request: Request) {
+ const url = new URL(request.url), query = url.searchParams.get("q")?.trim() ?? "";
+ if (query.length < 2 || query.length > 80) return NextResponse.json({airports:[]});
+ const requestedLimit = Number(url.searchParams.get("limit") ?? 8);
+ const limit = Number.isFinite(requestedLimit) ? Math.min(20,Math.max(1,Math.floor(requestedLimit))) : 8;
+ try {
+  const airports = await ignavGet<Array<{code:string;name:string;city:string;country:string}>>("/airports?"+new URLSearchParams({q:query,limit:String(limit)}));
+  return NextResponse.json({airports},{headers:{"Cache-Control":"private, max-age=300, stale-while-revalidate=600"}});
+ } catch {
+  return NextResponse.json({error:"Live airport search is unavailable. Try a common airport code or use the local suggestions."},{status:502});
+ }
+}
