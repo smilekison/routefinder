@@ -67,6 +67,7 @@ export function ResultsWorkspace() {
  }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,ticketType]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
+ const filtersActive = Boolean(maxPrice || maxHours || risk !== "all" || carrier !== "all" || ticketType !== "all");
  const discoveryAirportCodes = Array.isArray(meta.hubDiscovery)
   ? (meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched?:string[];connectedHubs?:string[]}>}>).flatMap(group => [group.destination,...(group.origins ?? []).flatMap(item => [item.origin,...(item.searched ?? []),...(item.connectedHubs ?? [])])])
   : [];
@@ -134,6 +135,7 @@ export function ResultsWorkspace() {
    <div className="field"><label htmlFor="ticket-type-filter">TICKET TYPE</label><select id="ticket-type-filter" value={ticketType} onChange={event => setTicketType(event.target.value as TicketTypeFilter)}><option value="all">All ticket types</option><option value="single">One booking</option><option value="separate">Separate bookings</option><option value="two">Exactly 2 tickets</option><option value="three_plus">3 or more tickets</option></select></div>
   </section>
 
+  {filtersActive && <div className="results-filter-footer"><span>Filters are narrowing your results.</span><button type="button" className="text-link" onClick={() => { setMaxPrice(""); setMaxHours(""); setRisk("all"); setCarrier("all"); setTicketType("all"); }}>Clear all filters</button></div>}
   <ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/>
   {loading ? <div className="card results-loading">Searching configured providers and building your routes…</div>
    : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave} airportLabel={airportLabel}/>)
