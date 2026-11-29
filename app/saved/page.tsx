@@ -1,2 +1,6 @@
+"use client";
+import {useEffect,useState} from "react";
 import {Shell} from "@/components/Shell";
-export default function Saved(){return <Shell><div className="muted">YOUR SHORTLIST</div><h1 className="title">Saved routes</h1><div className="card"><h2>No saved routes yet</h2><p className="muted">Persistent route saving will be added with user accounts and database storage.</p></div></Shell>}
+import type {RouteOption} from "@/lib/types";
+import {formatMoney,formatDuration} from "@/lib/engine/format";
+export default function Saved(){const[items,setItems]=useState<RouteOption[]>([]);useEffect(()=>setItems(JSON.parse(localStorage.getItem("routefinder-saved")||"[]")),[]);function remove(id:string){const a=items.filter(x=>x.id!==id);setItems(a);localStorage.setItem("routefinder-saved",JSON.stringify(a));}return <Shell><div className="muted">PERSONAL COLLECTION</div><h1 className="title">Saved journeys</h1><p className="muted">Saved locally in this browser only.</p>{items.length?items.map(x=><article className="card saved-card" key={x.id}><div><b>{x.label}</b><p className="muted">{formatDuration(x.durationMinutes)} · {x.risk} risk · {x.dataQuality}</p></div><strong>{formatMoney(x.totalCost,x.currency)}</strong><button className="btn secondary" onClick={()=>remove(x.id)}>Remove</button></article>):<div className="card empty-state">No saved routes yet. Save one from results.</div>}</Shell>;}
