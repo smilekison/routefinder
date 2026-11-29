@@ -83,6 +83,6 @@ export function DirectoryWorkspace() {
       <a href={airline.website} target="_blank" rel="noopener noreferrer">Official website <ExternalLink size={13}/></a>
     </article>)}
     {airlines.length === 0 && <div className="directory-empty">No airlines match your filters. Try another name, code or country.</div>}</div>}
-    <p className="directory-disclaimer">Directory coverage is curated and may not include every airport or airline. Codes, names, alliance membership and official websites can change. Always confirm details with the airline or airport before travel.</p>
+    <p className="directory-disclaimer">Airport records are sourced from a public scheduled-service reference dataset and may be incomplete or out of date. Airline records are a curated selection, not a complete operational registry. Codes, names, alliance membership and official websites can change. Always confirm details with the airline or airport before travel.</p>
   </div>;
 }
