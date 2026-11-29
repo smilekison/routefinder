@@ -134,7 +134,9 @@ export function mapAmadeusOffer(offer: AmadeusOffer, origin: string, request: Se
   const id = offer.id || String(index);
   return {
     id: "ama-" + origin + "-" + id,
-    label: segments[0].from + " → " + segments[segments.length - 1].to,
+    label: request.tripType === "round_trip" && itineraries.length > 1
+      ? segments[0].from + " → " + (itineraries[0].segments?.at(-1)?.arrival?.iataCode ?? segments[segments.length - 1].to) + " → " + segments[segments.length - 1].to
+      : segments[0].from + " → " + segments[segments.length - 1].to,
     segments,
     groundLegs: [],
     ticketPrice: price,
