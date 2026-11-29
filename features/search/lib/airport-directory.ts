@@ -6,7 +6,7 @@ import { AIRPORT_SEED } from "@/features/search/lib/airport-seed";
 
 const GENERATED_AIRPORTS = Array.isArray(airportData.airports) ? airportData.airports as Airport[] : [];
 const airportIndex = new Map<string, Airport>();
-for (const airport of [...GENERATED_AIRPORTS, ...AIRPORT_SEED]) airportIndex.set(airport.code, airport);
+for (const airport of [...GENERATED_AIRPORTS, ...AIRPORT_SEED]) airportIndex.set(airport.code, { ...airportIndex.get(airport.code), ...airport });
 export const AIRPORT_DIRECTORY: Airport[] = [...airportIndex.values()];
 
 const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
