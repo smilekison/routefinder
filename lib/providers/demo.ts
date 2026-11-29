@@ -1,2 +1,41 @@
-import type {RouteOption,SearchRequest} from "../types";
-export function demoRoutes(req:SearchRequest):RouteOption[]{const paths=[{label:"Via Zurich + Vilnius",via:["DXB","ZRH","VNO"],price:510,duration:1450,risk:"MEDIUM" as const},{label:"Via Vienna + Vilnius",via:["IST","VIE","VNO"],price:565,duration:1320,risk:"MEDIUM" as const},{label:"Via Copenhagen",via:["DOH","CPH"],price:620,duration:1190,risk:"LOW" as const},{label:"Via Riga + ground transfer",via:["DXB","RIX"],price:545,duration:1500,risk:"MEDIUM" as const}];return paths.flatMap((p,i)=>req.origins.map(origin=>{const points=[origin,...p.via,req.destination];const segments=points.slice(0,-1).map((from,j)=>({from,to:points[j+1],departure:req.departureDate+"T08:00:00Z",arrival:req.departureDate+"T13:00:00Z",carrier:"Illustrative",durationMinutes:300,baggageIncluded:null,source:"Demo scenario — not a live fare"}));const bag=req.checkedBags*45;return{id:"demo-"+origin+"-"+i,label:origin+" → "+p.label,segments,groundLegs:[],ticketPrice:p.price,baggageCost:bag,transferCost:0,overnightCost:0,totalCost:p.price+bag,currency:req.currency,durationMinutes:p.duration,selfTransfer:true,risk:p.risk,warnings:["Illustrative route only. Not bookable and not a current fare.","Baggage, connection times, airport changes and transit permissions require verification."],sources:["Demo data"],dataQuality:"DEMO" as const};}));}
+import type { RouteOption, SearchRequest } from "../types";
+const paths = [
+ { label: "Single-ticket connection via Vilnius", via: ["VNO"], price: 510, risk: "LOW" as const, selfTransfer: false },
+ { label: "Independent tickets via Zurich", via: ["DXB", "ZRH", "VNO"], price: 485, risk: "MEDIUM" as const, selfTransfer: true },
+ { label: "Independent tickets via Vienna", via: ["IST", "VIE", "VNO"], price: 535, risk: "MEDIUM" as const, selfTransfer: true },
+ { label: "Independent tickets via Copenhagen", via: ["DOH", "CPH"], price: 590, risk: "LOW" as const, selfTransfer: true },
+ { label: "Independent tickets via Riga", via: ["DXB", "RIX"], price: 520, risk: "MEDIUM" as const, selfTransfer: true }
+];
+export function demoRoutes(request: SearchRequest): RouteOption[] {
+ return paths.flatMap((path,pathIndex) => request.origins.map(origin => {
+  const points = [origin, ...path.via, request.destination];
+  let cursor = new Date(request.departureDate + "T06:00:00Z").getTime();
+  const segments = points.slice(0,-1).map((from,index) => {
+   const durationMinutes = 150 + ((pathIndex + index) % 3) * 55;
+   const departure = new Date(cursor).toISOString();
+   const arrival = new Date(cursor + durationMinutes * 60_000).toISOString();
+   cursor += (durationMinutes + (index < points.length - 2 ? 105 : 0)) * 60_000;
+   return { from, to: points[index + 1], departure, arrival, carrier: "Demo Airways", flightNumber: "DEMO-" + (100 + pathIndex * 10 + index), durationMinutes, baggageIncluded: null, source: "Illustrative demo scenario — not a live fare" };
+  });
+  const durationMinutes = Math.round((cursor - new Date(request.departureDate + "T06:00:00Z").getTime()) / 60_000);
+  const baggageCost = request.checkedBags * request.adults * 45;
+  return {
+   id: "demo-" + origin + "-" + pathIndex,
+   label: origin + " → " + path.label,
+   segments,
+   groundLegs: [],
+   ticketPrice: path.price,
+   baggageCost,
+   transferCost: 0,
+   overnightCost: 0,
+   totalCost: path.price + baggageCost,
+   currency: request.currency,
+   durationMinutes,
+   selfTransfer: path.selfTransfer,
+   risk: path.risk,
+   warnings: ["Illustrative route only. Not bookable and not a current fare.", ...(path.selfTransfer ? ["Separate tickets are not protected connections; verify baggage, immigration and transit-entry requirements."] : [])],
+   sources: ["RouteFinder demo data"],
+   dataQuality: "DEMO"
+  };
+ }));
+}
