@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildGoogleFlightsSearchUrl, buildGoogleFlightsUrl } from "../features/results/lib/google-flights-link";
-import type { RouteOption } from "../lib/types";
+import type { RouteOption, SearchRequest } from "../lib/types";
+import { demoRoutes } from "../lib/providers/demo";
 
 function route(overrides: Partial<RouteOption> = {}): RouteOption {
   return {
@@ -76,5 +77,19 @@ describe("Google Flights hand-off from search criteria", () => {
 
   it("rejects incomplete multi-city requests", () => {
     expect(buildGoogleFlightsSearchUrl({ ...request, tripType: "multi_city", multiCityLegs: [] })).toBeNull();
+  });
+});
+
+describe("demo itinerary Google Flights hand-off", () => {
+  it("preserves return-trip metadata so the external search uses both dates", () => {
+    const request: SearchRequest = {
+      origins: ["KTM"], destination: "LHR", departureDate: "2027-02-15", returnDate: "2027-03-01",
+      tripType: "round_trip", adults: 1, checkedBags: 0, allowSelfTransfer: false,
+      allowGround: false, currency: "EUR"
+    };
+    const demo = demoRoutes(request)[0];
+    expect(demo.tripType).toBe("round_trip");
+    const parsed = new URL(buildGoogleFlightsUrl(demo)!);
+    expect(parsed.searchParams.get("q")).toContain("returning 2027-03-01");
   });
 });
