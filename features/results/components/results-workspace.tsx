@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { RouteCard } from "@/features/results/components/route-card";
 import type { RouteOption, SearchRequest } from "@/lib/types";
 import { rankRoutes, type SortMode } from "@/lib/engine/optimizer";
+import type { TicketTypeFilter } from "@/lib/engine/filters";
 import { filterRoutes } from "@/lib/engine/filters";
 import { requestFlightSearch } from "@/features/search/lib/search-client";
 import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
@@ -31,7 +32,7 @@ export function ResultsWorkspace() {
  const [maxPrice,setMaxPrice] = useState("");
  const [maxHours,setMaxHours] = useState("");
  const [risk,setRisk] = useState("all");
- const [includeSelf,setIncludeSelf] = useState(true);
+ const [ticketType,setTicketType] = useState<TicketTypeFilter>("all");
  const [carrier,setCarrier] = useState("all");
  const [hasSearch,setHasSearch] = useState(false);
  const [savedMessage,setSavedMessage] = useState("");
@@ -61,8 +62,9 @@ export function ResultsWorkspace() {
   maxDurationHours: maxHours ? Number(maxHours) : undefined,
   risks: risk === "all" ? [] : [risk],
   airlines: carrier === "all" ? [] : [carrier],
-  includeSelfTransfers: includeSelf
- }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
+  includeSelfTransfers: true,
+  ticketType
+ }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,ticketType]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
  const insights = useMemo(() => getRouteInsights(visible),[visible]);
  const discoveryAirportCodes = Array.isArray(meta.hubDiscovery)
@@ -121,12 +123,14 @@ export function ResultsWorkspace() {
    </article>)}
   </section>}
 
+  <section className="results-route-summary" aria-label="Route result summary"><strong>{visible.length} routes</strong><span>{visible.filter(route => !route.selfTransfer).length} single booking</span><span>{visible.filter(route => route.selfTransfer).length} separate-ticket journeys</span></section>
+
   <section className="filter-panel results-filter-panel" aria-label="Filter flight results">
    <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="max-hours">MAX DURATION · HOURS</label><input id="max-hours" type="number" min="1" value={maxHours} onChange={event => setMaxHours(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="risk-filter">CONNECTION RISK</label><select id="risk-filter" value={risk} onChange={event => setRisk(event.target.value)}><option value="all">All risk levels</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div>
    <div className="field"><label htmlFor="airline-filter">AIRLINE</label><select id="airline-filter" value={carrier} onChange={event => setCarrier(event.target.value)}><option value="all">All airlines</option>{carriers.map(code => <option key={code} value={code}>{code}</option>)}</select></div>
-   <label className="check-filter"><input type="checkbox" checked={includeSelf} onChange={event => setIncludeSelf(event.target.checked)}/> Include separate tickets</label>
+   <div className="field"><label htmlFor="ticket-type-filter">TICKET TYPE</label><select id="ticket-type-filter" value={ticketType} onChange={event => setTicketType(event.target.value as TicketTypeFilter)}><option value="all">All ticket types</option><option value="single">One booking</option><option value="separate">Separate bookings</option><option value="two">Exactly 2 tickets</option><option value="three_plus">3 or more tickets</option></select></div>
   </section>
 
   <ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/>

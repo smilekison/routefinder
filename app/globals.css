@@ -391,3 +391,31 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 @media(max-width:1100px){.fare-calendar-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:800px){.fare-calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:12px}.fare-calendar-day{min-height:105px}}
 @media(max-width:540px){.fare-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fare-calendar-day{min-height:100px}.fare-calendar-card .section-card-header{align-items:flex-start;flex-direction:column;gap:8px}}
+
+/* Results UX refinement */
+.results-route-summary{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 16px;margin:14px 0 8px;background:#fff;border:1px solid var(--line,#e6ebf2);border-radius:12px;color:#65738a;font-size:12px}
+.results-route-summary strong{color:#17243b;font-size:14px}
+.results-route-summary span{padding-left:16px;border-left:1px solid #e6ebf2}
+.results-filter-panel{grid-template-columns:repeat(5,minmax(120px,1fr));align-items:end}
+.results-filter-panel .field input,.results-filter-panel .field select{min-height:44px}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0}
+.results-toolbar>div:first-child{font-size:13px;color:#6c7890}
+.results-toolbar>div:first-child strong{color:#17243b;font-size:17px}
+.results-toolbar-actions{display:flex;align-items:center;gap:9px}
+.results-toolbar-actions select{min-height:40px;border:1px solid #dce3ed;border-radius:9px;background:#fff;padding:8px 12px;color:#25334b}
+.route-card{transition:box-shadow .18s ease,border-color .18s ease}
+.route-card:hover{border-color:#d5deed;box-shadow:0 10px 28px rgba(23,36,59,.075)}
+.ticket-breakdown{margin-top:16px}
+.ticket-breakdown-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#25334b;font-size:12px}
+.ticket-breakdown-heading span{color:#718096}
+.ticket-group{border:1px solid #dce5f3;border-radius:12px;padding:13px;margin-top:10px;background:#fbfcff}
+.ticket-group-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.ticket-number{background:#e8f0ff;color:#2458c8;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800}
+.ticket-independent-label{color:#3158a0;background:#eef3ff;border-radius:20px;padding:4px 8px;font-size:10px}
+.ticket-group-segment-count{margin-left:auto;color:#718096;font-size:11px}
+.ticket-transfer{display:flex;align-items:center;gap:12px;margin:8px 16px;padding:12px 14px;background:#fff5f0;border:1px solid #f5ddd2;border-radius:10px;color:#8d3728}
+.ticket-transfer p{margin:5px 0 0;color:#795b54;font-size:12px;line-height:1.5}
+.ticket-not-protected{margin-left:auto;white-space:nowrap;background:#ffe5dc;color:#a33d2d;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}
+.ticket-breakdown-note{padding:10px 12px;background:#fff8e9;border-radius:8px;color:#795d27;font-size:11px;line-height:1.55}
+@media(max-width:1050px){.results-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.results-route-summary{gap:8px}.results-route-summary span{padding-left:0;border-left:0}.results-filter-panel{grid-template-columns:1fr}.results-toolbar-actions{width:100%;flex-wrap:wrap}.results-toolbar-actions select{flex:1;min-width:0}.ticket-transfer{margin:8px 0;align-items:flex-start;flex-wrap:wrap}.ticket-not-protected{margin-left:0}.ticket-group-segment-count{margin-left:0}.ticket-group-heading>strong{width:100%}}

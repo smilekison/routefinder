@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { runSearch } from "@/lib/search";
 import { getOrCreateSearchResult, getSearchCacheStats, getSearchCacheTtlMs } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
+import { searchSchema } from "@/lib/validation/search";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const input = await readJsonBody(request, 20_000);
-    const cacheKey = JSON.stringify(input) ?? String(input);
+    const rawInput = await readJsonBody(request, 20_000);
+    const input = searchSchema.parse(rawInput);
+    const cacheKey = JSON.stringify(input);
     const startedAt = Date.now();
     const result = await getOrCreateSearchResult(cacheKey, () => runSearch(input));
     const cache = getSearchCacheStats();
