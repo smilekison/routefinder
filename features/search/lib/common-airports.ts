@@ -1,4 +1,5 @@
 import type { Airport } from "@/lib/types";
+import { findAirports } from "@/features/search/lib/airport-directory";
 export const COMMON_AIRPORTS: Airport[] = [
  {code:"KTM",name:"Tribhuvan International Airport",city:"Kathmandu",country:"Nepal"},
  {code:"PKR",name:"Pokhara International Airport",city:"Pokhara",country:"Nepal"},
@@ -9,7 +10,7 @@ export const COMMON_AIRPORTS: Airport[] = [
  {code:"DXB",name:"Dubai International Airport",city:"Dubai",country:"United Arab Emirates"},
  {code:"AUH",name:"Zayed International Airport",city:"Abu Dhabi",country:"United Arab Emirates"},
  {code:"IST",name:"Istanbul Airport",city:"Istanbul",country:"Türkiye"},
- {code:"SAW",name:"Sabiha Gökçen International Airport",city:"Istanbul",country:"Türkiye"},
+ {code:"SAW",name:"Istanbul Sabiha Gökçen International Airport",city:"Istanbul",country:"Türkiye"},
  {code:"VNO",name:"Vilnius International Airport",city:"Vilnius",country:"Lithuania"},
  {code:"PLQ",name:"Palanga International Airport",city:"Klaipėda",country:"Lithuania"},
  {code:"RIX",name:"Riga International Airport",city:"Riga",country:"Latvia"},
@@ -31,8 +32,5 @@ export const COMMON_AIRPORTS: Airport[] = [
  {code:"KUL",name:"Kuala Lumpur International Airport",city:"Kuala Lumpur",country:"Malaysia"}
 ];
 export function findCommonAirports(query: string, limit = 8): Airport[] {
- const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const term = normalise(query);
- if (!term) return [];
- return COMMON_AIRPORTS.filter(airport => [airport.code,airport.name,airport.city,airport.country].some(value => normalise(value).includes(term))).slice(0,limit);
+ return findAirports(query, limit);
 }
