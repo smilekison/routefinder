@@ -25,8 +25,8 @@ async function main() {
       city: String(source.served_city ?? source.municipality ?? "").trim(),
       country,
       ...(source.icao && /^[A-Z0-9]{4}$/.test(String(source.icao).toUpperCase()) ? { icao: String(source.icao).toUpperCase() } : {}),
-      ...(Number.isFinite(Number(source.latitude)) ? { latitude: Number(source.latitude) } : {}),
-      ...(Number.isFinite(Number(source.longitude)) ? { longitude: Number(source.longitude) } : {}),
+      ...(source.latitude !== null && source.latitude !== undefined && Number.isFinite(Number(source.latitude)) ? { latitude: Number(source.latitude) } : {}),
+      ...(source.longitude !== null && source.longitude !== undefined && Number.isFinite(Number(source.longitude)) ? { longitude: Number(source.longitude) } : {}),
       ...(source.size === "large" || source.size === "medium" || source.size === "small" ? { size: source.size } : {}),
       scheduledFlights: true
     };
