@@ -5,7 +5,7 @@ import { AIRPORT_SEED, getAirportSearchTerms } from "@/features/search/lib/airpo
 
 
 const GENERATED_AIRPORTS = Array.isArray(airportData.airports) ? airportData.airports as Airport[] : [];
-const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const airportIndex = new Map<string, Airport>();
 
 /**
@@ -91,7 +91,7 @@ export function searchAirportDirectory(options: { query?: string; country?: stri
  const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 50)));
  const filtered = AIRPORT_DIRECTORY.filter(airport => {
   const matchesCountry = !country || normalise(airport.country) === country;
-  const matchesQuery = !term || [airport.code, airport.icao ?? "", airport.name, airport.city, airport.country].some(value => normalise(value).includes(term));
+  const matchesQuery = !term || getAirportSearchTerms(airport).concat(airport.icao ?? "").some(value => normalise(value).includes(term));
   return matchesCountry && matchesQuery;
  }).sort((a, b) => a.city.localeCompare(b.city) || a.code.localeCompare(b.code));
  return { airports: filtered.slice(offset, offset + limit), total: filtered.length, offset, limit, countries: AIRPORT_COUNTRIES };
