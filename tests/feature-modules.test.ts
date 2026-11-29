@@ -179,3 +179,38 @@ describe("trip budget CSV export", () => {
   expect(csv).toContain("\"'=SUM(A1:A2)\"");
  });
 });
+
+import { GLOBAL_HUB_AIRPORTS, selectHubCandidates } from "../lib/engine/hub-discovery";
+
+describe("automatic geographic hub discovery", () => {
+ it("considers a broad global airport pool rather than only IST, DOH and DXB", () => {
+  expect(GLOBAL_HUB_AIRPORTS.length).toBeGreaterThanOrEqual(45);
+  const hubs = selectHubCandidates("KTM", "PLQ");
+  expect(hubs).toHaveLength(18);
+  expect(hubs).toContain("IST");
+  expect(hubs).toContain("DOH");
+  expect(hubs).toContain("DXB");
+  expect(hubs).toContain("DEL");
+  expect(hubs).toContain("WAW");
+  expect(hubs).not.toContain("KTM");
+  expect(hubs).not.toContain("PLQ");
+ });
+ it("adds preferred hubs without turning the preference list into an allowlist", () => {
+  const hubs = selectHubCandidates("KTM", "PLQ", ["MCT"], 18);
+  expect(hubs[0]).toBe("MCT");
+  expect(hubs).toContain("IST");
+  expect(hubs).toContain("DOH");
+  expect(hubs.length).toBe(18);
+ });
+ it("supports unknown airport coordinates with a broad deterministic fallback", () => {
+  const hubs = selectHubCandidates("XYZ", "ABC", ["IST"], 10);
+  expect(hubs).toHaveLength(10);
+  expect(hubs[0]).toBe("IST");
+ });
+ it("respects safe hub limits and removes duplicate or invalid preferences", () => {
+  const hubs = selectHubCandidates("KTM", "PLQ", ["IST", "IST", "bad", "KTM"], 100);
+  expect(hubs).toHaveLength(30);
+  expect(hubs[0]).toBe("IST");
+  expect(hubs).not.toContain("KTM");
+ });
+});
