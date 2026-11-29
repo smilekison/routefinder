@@ -198,7 +198,7 @@ export async function runSearch(input: unknown) {
    routes: rankRoutes([...unique.values()]).slice(0, 100),
    notice: destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
-    : "Live provider results with automatic one-hub and bounded two-hub route discovery. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.",
+    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.",
    meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, hubDiscovery }
   };
  }
