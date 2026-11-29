@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 import { HttpRequestError, readJsonBody, safeApiError } from "../lib/http/request";
 
 function jsonRequest(body: string, contentType = "application/json") {
@@ -70,11 +71,21 @@ describe("safe API error mapping", () => {
     expect(mapped).toEqual({ error: "Too large", status: 413 });
   });
 
+  it("maps schema validation failures to 400", () => {
+    const mapped = safeApiError(new ZodError([]), "Invalid request.");
+    expect(mapped).toEqual({ error: "Invalid request.", status: 400 });
+  });
+
   it("does not expose provider error details", () => {
     const mapped = safeApiError(
       Object.assign(new Error("secret provider payload"), { status: 401 }),
       "Provider unavailable",
     );
     expect(mapped).toEqual({ error: "Provider unavailable", status: 502 });
+  });
+
+  it("reports unexpected internal failures as 500 without leaking details", () => {
+    const mapped = safeApiError(new Error("database password leaked here"), "Request failed.");
+    expect(mapped).toEqual({ error: "Request failed.", status: 500 });
   });
 });
