@@ -176,6 +176,6 @@ describe("trip budget CSV export", () => {
   ], 2, 400, "EUR");
   expect(csv).toContain('"Flights","Flight tickets","Group total","400"');
   expect(csv).toContain('"accommodation","Hotel","Group total","300"');
-  expect(csv).toContain('"'=SUM(A1:A2)"');
+  expect(csv).toContain("\"'=SUM(A1:A2)\"");
  });
 });
