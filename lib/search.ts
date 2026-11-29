@@ -7,7 +7,7 @@ import { rankRoutes } from "./engine/optimizer";
 import { composeSelfTransfers } from "./engine/route-composer";
 import { selectHubCandidates } from "./engine/hub-discovery";
 
-const DEFAULT_MAX_HUBS = 18;
+const DEFAULT_MAX_HUBS = 30;
 function dateOffset(date: string, days: number) {
  const value = new Date(date + "T12:00:00Z");
  value.setUTCDate(value.getUTCDate() + days);
@@ -18,7 +18,7 @@ function configuredHubPreferences() {
 }
 function configuredHubLimit() {
  const parsed = Number(process.env.ROUTEFINDER_MAX_HUBS);
- return Number.isInteger(parsed) ? Math.max(1, Math.min(30, parsed)) : DEFAULT_MAX_HUBS;
+ return Number.isInteger(parsed) ? Math.max(1, Math.min(49, parsed)) : DEFAULT_MAX_HUBS;
 }
 async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>): Promise<R[]> {
  const results = new Array<R>(items.length);
