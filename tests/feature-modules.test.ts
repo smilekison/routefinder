@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isAirportCode, normaliseAirportCode, parseAirportCodes } from "@/features/shared/utils/airports";
-import { addDays, isValidDateInput } from "@/features/shared/utils/dates";
-import { formatMoney } from "@/features/shared/utils/currency";
-import { normaliseSearchRequest } from "@/features/search/lib/normalise-search";
-import { routesToCsv } from "@/features/results/lib/export-csv";
-import type { RouteOption, SearchRequest } from "@/lib/types";
+import { isAirportCode, normaliseAirportCode, parseAirportCodes } from "../features/shared/utils/airports";
+import { addDays, isValidDateInput } from "../features/shared/utils/dates";
+import { formatMoney } from "../features/shared/utils/currency";
+import { normaliseSearchRequest } from "../features/search/lib/normalise-search";
+import { routesToCsv } from "../features/results/lib/export-csv";
+import type { RouteOption, SearchRequest } from "../lib/types";
 describe("shared airport utilities", () => {
  it("normalises IATA codes", () => expect(normaliseAirportCode(" ktm ")).toBe("KTM"));
  it("validates three-letter codes", () => { expect(isAirportCode("KTM")).toBe(true); expect(isAirportCode("KATMANDU")).toBe(false); });
