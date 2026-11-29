@@ -79,10 +79,15 @@ export function ResultsWorkspace() {
   saveRoute(route);
   setSavedMessage(route.label + " saved to your journeys on this device.");
  }
+ const shortAirportLabel = (code: string) => {
+  const full = airportLabel(code);
+  const city = full.split(" — ")[0];
+  return city === full ? code : city + " (" + code + ")";
+ };
  const journeyTitle = searchRequest
   ? (searchRequest.tripType === "multi_city"
-    ? (searchRequest.multiCityLegs ?? []).map(leg => leg.origin + " → " + leg.destination).join(" · ")
-    : (searchRequest.origins ?? []).map(airportLabel).join(", ") + " → " + airportLabel(searchRequest.destination))
+    ? (searchRequest.multiCityLegs ?? []).map(leg => shortAirportLabel(leg.origin) + " → " + shortAirportLabel(leg.destination)).join(" · ")
+    : (searchRequest.origins ?? []).map(shortAirportLabel).join(", ") + " → " + shortAirportLabel(searchRequest.destination))
   : "Your flight options";
 
  return <div className="results-workspace">
@@ -109,7 +114,7 @@ export function ResultsWorkspace() {
     <span>{insight.label}</span>
     <strong>{formatMoney(insight.route.totalCost,insight.route.currency)}</strong>
     <small>{insight.route.segments.length ? insight.route.segments[0].from + " → " + insight.route.segments.at(-1)!.to : insight.route.label}</small>
-    <small>{formatDuration(insight.route.durationMinutes)} · {insight.route.ticketGroups?.length ?? (insight.route.selfTransfer ? "Multiple" : "1")} {insight.route.selfTransfer ? "separate tickets" : "ticket"}</small>
+    <small>{formatDuration(insight.route.durationMinutes)} · {insight.route.selfTransfer ? (insight.route.ticketGroups?.length ? insight.route.ticketGroups.length + " separate tickets" : "Ticket count unavailable") : "1 ticket"}</small>
    </article>)}
   </section>}
 
