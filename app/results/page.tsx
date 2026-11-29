@@ -43,7 +43,7 @@ export default function ResultsPage() {
  function handleSave(route: RouteOption) { saveRoute(route); window.alert("Journey saved on this device."); }
  return <Shell>
   <PageHeading eyebrow="ROUTE EXPLORER" title="Your route options" description="Compare total journey cost, travel time, data quality and separate-ticket connection risk."/>
-  <div className="results-toolbar"><div><strong>{visible.length}</strong><span> of {routes.length} journeys shown {provider && <>· <b>{provider}</b></>}</span></div><div className="results-toolbar-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><button className="btn secondary" onClick={() => downloadRoutesCsv(visible)} disabled={!visible.length}>Export CSV ↓</button></div></div>
+  <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
   <section className="filter-panel">
