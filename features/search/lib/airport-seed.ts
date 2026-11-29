@@ -44,7 +44,7 @@ export const AIRPORT_SEED: Airport[] = [
  {code:"FCO",name:"Leonardo da Vinci–Fiumicino Airport",city:"Rome",country:"Italy"},
  {code:"ATH",name:"Athens International Airport",city:"Athens",country:"Greece"},
  {code:"VNO",name:"Vilnius International Airport",city:"Vilnius",country:"Lithuania"},
- {code:"PLQ",name:"Palanga International Airport",city:"Klaipėda",country:"Lithuania"},
+ {code:"PLQ",name:"Palanga International Airport",city:"Palanga",country:"Lithuania",servedCity:"Klaipėda"},
  {code:"RIX",name:"Riga International Airport",city:"Riga",country:"Latvia"},
  {code:"TLL",name:"Lennart Meri Tallinn Airport",city:"Tallinn",country:"Estonia"},
  {code:"JFK",name:"John F. Kennedy International Airport",city:"New York",country:"United States"},
@@ -89,6 +89,11 @@ export const AIRPORT_SEED: Airport[] = [
  {code:"AKL",name:"Auckland Airport",city:"Auckland",country:"New Zealand"},
 ];
 
+export function getAirportSearchTerms(airport: Airport): string[] {
+  const servedCity = "servedCity" in airport && typeof airport.servedCity === "string" ? airport.servedCity : "";
+  return [airport.code, airport.name, airport.city, airport.country, servedCity].filter(Boolean);
+}
+
 const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
 export const AIRPORT_SEED_COUNTRIES = [...new Set(AIRPORT_SEED.map(airport => airport.country))].sort((a, b) => a.localeCompare(b));
 
@@ -101,7 +106,7 @@ export function findSeedAirportsByCountry(country: string, limit = 5): Airport[]
 export function findSeedAirports(query: string, limit = 8): Airport[] {
   const term = normalise(query);
   if (!term) return [];
-  return AIRPORT_SEED.filter(airport => [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))).slice(0, Math.max(1, Math.min(20, limit)));
+  return AIRPORT_SEED.filter(airport => getAirportSearchTerms(airport).some(value => normalise(value).includes(term))).slice(0, Math.max(1, Math.min(20, limit)));
 }
 
 export function formatAirportLabel(code: string): string {
