@@ -13,6 +13,8 @@ The codebase is organised by product capability rather than concentrating behavi
 - `features/search/` — search contracts, input normalisation, request client, form state, keyboard-accessible autocomplete and offline airport suggestions.
 - `features/calendar/` — flexible-date request client, strict date-window validation, search form and fare-date results.
 - `features/compare/` — saved-route comparison state, comparison cards and empty state.
+- `features/checklist/` — a locally persisted journey-readiness checklist with typed categories and progress tracking.
+- `features/connections/` — a connection-window assessment tool for independent-ticket transfers and airport changes.
 - `features/results/` — route filters, metrics, CSV export and results UI.
 - `features/saved/` — browser-persisted itinerary shortlist.
 - `features/alerts/` — local fare-target rules and their UI.
