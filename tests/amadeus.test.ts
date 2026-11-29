@@ -63,6 +63,24 @@ describe("Amadeus provider mapping", () => {
     expect(searchUrl.searchParams.get("travelClass")).toBe("BUSINESS");
   });
 
+  it("requires every segment carrier to satisfy the included-airline filter", () => {
+    const offer = {
+      id: "mixed-airlines",
+      price: { total: "300", currency: "EUR" },
+      itineraries: [{ duration: "PT5H", segments: [
+        { id: "1", departure: { iataCode: "KTM", at: "2027-02-01T07:00:00Z" }, arrival: { iataCode: "DEL", at: "2027-02-01T09:00:00Z" }, carrierCode: "AI" },
+        { id: "2", departure: { iataCode: "DEL", at: "2027-02-01T11:00:00Z" }, arrival: { iataCode: "PLQ", at: "2027-02-01T14:00:00Z" }, carrierCode: "QR" }
+      ] }]
+    };
+    const request = {
+      origins: ["KTM"], destination: "PLQ", departureDate: "2027-02-01",
+      adults: 1, checkedBags: 0, cabinClass: "economy", allowSelfTransfer: false,
+      allowGround: false, currency: "EUR", airlinesInclude: ["AI"]
+    } as const;
+    expect(mapAmadeusOffer(offer, "KTM", request as never)).toBeNull();
+    expect(mapAmadeusOffer(offer, "KTM", { ...request, airlinesInclude: ["AI", "QR"] } as never)).not.toBeNull();
+  });
+
   it("rejects offers that exceed the requested stop limit", () => {
     const route = mapAmadeusOffer({
       id: "too-many-stops",
