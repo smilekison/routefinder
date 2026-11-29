@@ -16,12 +16,14 @@ import { getRouteInsights } from "@/features/results/lib/route-insights";
 import { RouteInsightStrip } from "@/features/results/components/route-insight-strip";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 import { formatAirport } from "@/features/search/lib/airport-directory";
+import { SearchSummary } from "@/features/search/components/search-summary";
 
 export function ResultsWorkspace() {
  const [routes,setRoutes] = useState<RouteOption[]>([]);
  const [notice,setNotice] = useState("Preparing your route search…");
  const [provider,setProvider] = useState("");
  const [meta,setMeta] = useState<Record<string, unknown>>({});
+ const [searchRequest,setSearchRequest] = useState<SearchRequest | null>(null);
  const [sort,setSort] = useState<SortMode>("CHEAPEST");
  const [loading,setLoading] = useState(true);
  const [error,setError] = useState("");
@@ -39,6 +41,7 @@ export function ResultsWorkspace() {
    if (!raw) { setRoutes([]); setHasSearch(false); setNotice("No saved search was found. Start by creating a new search."); return; }
    setHasSearch(true);
    const request = JSON.parse(raw) as SearchRequest;
+   setSearchRequest(request);
    const response = await requestFlightSearch(request);
    setRoutes(response.routes ?? []); setProvider(response.provider ?? ""); setNotice(response.notice ?? "Search complete."); setMeta(response.meta ?? {});
   } catch (cause) {
@@ -53,6 +56,7 @@ export function ResultsWorkspace() {
  function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <>
   <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
+  {searchRequest && <SearchSummary request={searchRequest}/>}
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "ignav" && Array.isArray(meta.hubDiscovery) && <div className="notice"><strong>Global connection discovery</strong><div className="small muted">The planner checked automatic hub candidates and explored routes with up to two intermediate airports. {(meta.hubDiscovery as Array<{destination:string;strategy?:string;maxHubsPerOrigin?:number;origins?:Array<{origin:string;searched:string[];firstLegMatches:string[];connectedHubs:string[];failedHubs:string[];multiHopCombinations?:number}>}>).map(group => group.origins?.map(item => formatAirport(group.destination) + " · " + formatAirport(item.origin) + ": " + item.searched.length + " hubs checked, " + item.firstLegMatches.length + " first-leg matches, " + item.connectedHubs.length + " one-hub connections, " + (item.multiHopCombinations ?? 0) + " multi-hop options").join(" | ")).filter(Boolean).join(" · ")}</div><details><summary className="text-link">Show searched hub airports</summary><div className="small muted">{(meta.hubDiscovery as Array<{destination:string;origins?:Array<{origin:string;searched:string[];connectedHubs:string[]}>}>).map(group => group.origins?.map(item => formatAirport(item.origin) + " → " + formatAirport(group.destination) + ": " + item.searched.map(formatAirport).join(" · ") + (item.connectedHubs.length ? " · viable one-hub: " + item.connectedHubs.map(formatAirport).join(", ") : "")).join(" | ")).filter(Boolean).join(" | ")}</div></details></div>}
