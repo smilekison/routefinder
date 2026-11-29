@@ -199,3 +199,37 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
  .mobile-topbar{display:none}
  .sidebar-mobile-close{display:none}
 }
+
+
+/* Simplified flight search: keep the primary journey fields prominent */
+.simplified-search{display:grid;gap:18px}
+.simplified-search>.mode-tabs{width:max-content;max-width:100%}
+.simple-route-grid{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:14px 12px;align-items:end}
+.simple-route-grid>.field:nth-last-child(-n+3){grid-row:2}
+.route-swap-wrap{display:flex;align-items:center;justify-content:center;padding-bottom:5px}
+.route-swap-button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--blue);font-size:20px;cursor:pointer;transition:background .15s,border-color .15s}
+.route-swap-button:hover{background:#edf3ff;border-color:#b9cbf3}
+.advanced-search{border:1px solid #e7ebf2;border-radius:12px;background:#fbfcfe;overflow:hidden}
+.advanced-search>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none}
+.advanced-search>summary::-webkit-details-marker{display:none}
+.advanced-search>summary>span:first-child{display:grid;gap:4px}
+.advanced-search>summary strong{font-size:13px;color:#315fce}
+.advanced-search>summary small{font-size:11px;color:var(--muted)}
+.advanced-chevron{font-size:19px;color:#718096;transition:transform .15s}
+.advanced-search[open] .advanced-chevron{transform:rotate(180deg)}
+.advanced-search-section{padding:17px;border-top:1px solid #e9edf3}
+.advanced-search-section h3{font-size:12px;margin:0 0 14px;color:#43536d}
+.advanced-search-section .form-grid{margin-bottom:0}
+.advanced-search-section+.advanced-search-section{border-top:1px solid #e9edf3}
+.advanced-search .field-hint{font-size:10px;color:#8793a6;line-height:1.45}
+.search-submit-row{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.search-submit-row>span{font-size:11px;color:var(--muted)}
+.simplified-search>.tooltip-note{margin-top:-7px}
+@media(max-width:800px){
+ .simple-route-grid{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:12px 7px}
+ .simple-route-grid>.field:nth-last-child(-n+3){grid-row:auto}
+ .simple-route-grid>.field{grid-column:1/-1}
+ .route-swap-wrap{grid-column:1/-1;grid-row:2;justify-content:center;padding:0;margin:-3px 0}
+ .simple-route-grid>.field:nth-of-type(2){grid-row:3}
+ .simple-route-grid>.field:nth-of-type(3){grid-row:4}
+}
