@@ -34,6 +34,19 @@ describe("short-lived search result cache", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it("reuses completed results from the optional shared Redis cache", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-token");
+    const cached = { routes: ["KTM-PLQ"] };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ result: JSON.stringify(cached) }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const load = vi.fn(async () => ({ routes: ["fresh-result"] }));
+
+    await expect(getOrCreateSearchResult("shared-search", load)).resolves.toEqual(cached);
+    expect(load).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps different search keys isolated", async () => {
     const load = vi.fn(async (value: string) => value);
     await expect(getOrCreateSearchResult("KTM-LHR", () => load("KTM-LHR"))).resolves.toBe("KTM-LHR");
