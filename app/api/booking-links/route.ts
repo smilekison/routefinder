@@ -1,16 +1,32 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getIgnavBookingLinks } from "@/lib/providers/ignav";
+import { getOrCreateSearchResult } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
-const schema = z.object({ignavId:z.string().trim().min(8).max(128).regex(/^[a-zA-Z0-9_-]+$/)});
+
+const schema = z.object({
+  ignavId: z.string().trim().min(8).max(128).regex(/^[a-zA-Z0-9_-]+$/),
+});
+
 export const runtime = "nodejs";
+
 export async function POST(request: Request) {
- try {
-  const input = schema.parse(await readJsonBody(request,5_000));
-  const bookingLinks = await getIgnavBookingLinks(input.ignavId);
-  return NextResponse.json({bookingLinks},{headers:{"Cache-Control":"private, no-store"}});
- } catch (error) {
-  const mapped = safeApiError(error,"Booking options could not be retrieved. Try again or visit the airline directly.");
-  return NextResponse.json({error:mapped.error},{status:mapped.status});
- }
+  try {
+    const input = schema.parse(await readJsonBody(request, 5_000));
+    const bookingLinks = await getOrCreateSearchResult(
+      "booking-links:" + input.ignavId,
+      () => getIgnavBookingLinks(input.ignavId),
+      5 * 60 * 1000,
+    );
+    return NextResponse.json(
+      { bookingLinks },
+      { headers: { "Cache-Control": "private, max-age=120, stale-while-revalidate=300" } },
+    );
+  } catch (error) {
+    const mapped = safeApiError(
+      error,
+      "Booking options could not be retrieved. Try again or visit the airline directly.",
+    );
+    return NextResponse.json({ error: mapped.error }, { status: mapped.status });
+  }
 }
