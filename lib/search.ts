@@ -205,7 +205,16 @@ export async function runSearch(input: unknown) {
  const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, profile.destinationFanout);
  if (provider === "ignav") {
   const hubLimit = destinations.length > 1 ? Math.min(profile.maxHubs, configuredHubLimit()) : configuredHubLimit();
-  const destinationResults = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, item => searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit));
+  const destinationSettled = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, async item => {
+   try {
+    return { destination: item.destination, result: await searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit) };
+   } catch (error) {
+    return { destination: item.destination, error: error instanceof Error ? error.message : "Provider search failed" };
+   }
+  });
+  const destinationResults = destinationSettled.flatMap(item => "result" in item ? [item.result] : []);
+  const failedDestinations = destinationSettled.filter(item => !("result" in item)).map(item => item.destination);
+  if (!destinationResults.length && failedDestinations.length) throw new Error("All destination searches failed. Check provider status and try again.");
   const direct = destinationResults.flatMap(result => result.direct);
   const oneHub = destinationResults.flatMap(result => result.oneHub);
   const multiHop = destinationResults.flatMap(result => result.multiHop);
@@ -219,12 +228,23 @@ export async function runSearch(input: unknown) {
   return {
    provider: "ignav",
    routes: rankRoutes([...unique.values()]).slice(0, 100),
-   notice: destinations.length > 1
+   notice: (destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
-    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.",
-   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit }
+    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
+   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit }
   };
  }
- const routes = (await mapWithConcurrency(destinations, 3, destination => searchAmadeus({ ...request, destination, destinationAirports: undefined }))).flat();
- return { provider: "amadeus", routes: rankRoutes(routes), notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules.", meta: { destinationAirports: destinations } };
+ const destinationResults = await mapWithConcurrency(destinations, 3, async destination => {
+  try { return { destination, routes: await searchAmadeus({ ...request, destination, destinationAirports: undefined }) }; }
+  catch { return { destination, routes: [] as RouteOption[], failed: true }; }
+ });
+ const routes = destinationResults.flatMap(result => result.routes);
+ const failedDestinations = destinationResults.filter(result => "failed" in result).map(result => result.destination);
+ if (!routes.length && failedDestinations.length === destinations.length) throw new Error("All Amadeus destination searches failed. Check provider status and try again.");
+ return {
+  provider: "amadeus",
+  routes: rankRoutes(routes),
+  notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
+  meta: { destinationAirports: destinations, failedDestinations }
+ };
 }

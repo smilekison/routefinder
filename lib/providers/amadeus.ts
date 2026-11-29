@@ -111,12 +111,13 @@ export function mapAmadeusOffer(offer: AmadeusOffer, origin: string, request: Se
   });
   if (!segments.length) return null;
 
-  const stops = itineraries.reduce((sum, itinerary) => sum + Math.max(0, (itinerary.segments?.length ?? 0) - 1), 0);
+  const stopsPerItinerary = itineraries.map(itinerary => Math.max(0, (itinerary.segments?.length ?? 0) - 1));
+  const stops = Math.max(0, ...stopsPerItinerary);
   const durationMinutes = itineraries.reduce((sum, itinerary) => {
     const duration = parseIsoDurationMinutes(itinerary.duration);
     return sum + (duration || (itinerary.segments ?? []).reduce((part, segment) => part + segmentMinutes(segment), 0));
   }, 0);
-  if (request.maxStops !== undefined && stops > request.maxStops) return null;
+  if (request.maxStops !== undefined && stopsPerItinerary.some(count => count > request.maxStops!)) return null;
   if (request.maxPrice !== undefined && price > request.maxPrice) return null;
 
   const airlineCodes = [...new Set(segments.map(segment => segment.carrier))];

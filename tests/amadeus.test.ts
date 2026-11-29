@@ -45,7 +45,7 @@ describe("Amadeus provider mapping", () => {
 
     const routes = await searchAmadeus({
       origins: ["KTM"], destination: "PLQ", departureDate: "2027-02-01", returnDate: "2027-02-08",
-      tripType: "round_trip", adults: 1, checkedBags: 1, carryOnBags: 1, cabinClass: "business",
+      tripType: "round_trip", adults: 1, checkedBags: 1, carryOnBags: 1, cabinClass: "business", maxStops: 1,
       allowSelfTransfer: false, allowGround: false, currency: "EUR", airlinesInclude: ["AI", "QR"], airlinesExclude: []
     });
 
@@ -57,6 +57,7 @@ describe("Amadeus provider mapping", () => {
     expect(routes[0].segments.map(segment => segment.baggageIncluded)).toEqual([true, true, false]);
     expect(routes[0].warnings).toContain("At least one flight does not include the requested checked-bag quantity. Add baggage during booking and confirm its price.");
     expect(routes[0].tripType).toBe("round_trip");
+    expect(routes[0].stops).toBe(1);
     const searchUrl = new URL(String(fetchMock.mock.calls[1][0]));
     expect(searchUrl.searchParams.get("returnDate")).toBe("2027-02-08");
     expect(searchUrl.searchParams.get("travelClass")).toBe("BUSINESS");
