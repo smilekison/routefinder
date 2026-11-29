@@ -9,7 +9,7 @@ import { validateDateWindow } from "../features/calendar/lib/date-window";
 import { findCommonAirports } from "../features/search/lib/common-airports";
 import { getRouteInsights } from "../features/results/lib/route-insights";
 import { demoRoutes } from "../lib/providers/demo";
-import { AIRPORT_COUNTRIES, formatAirport, findAirports, findAirportsByCountry } from "../features/search/lib/airport-directory";
+import { AIRPORT_COUNTRIES, AIRPORT_DIRECTORY, formatAirport, findAirports, findAirportsByCountry } from "../features/search/lib/airport-directory";
 import { composeMultiCityItineraries } from "../lib/engine/multi-city";
 describe("first-run demo itineraries", () => {
  const base:SearchRequest = {origins:["KTM"],destination:"PLQ",departureDate:"2027-02-01",tripType:"one_way",adults:1,checkedBags:1,allowSelfTransfer:true,allowGround:false,currency:"EUR"};
@@ -218,6 +218,11 @@ describe("automatic geographic hub discovery", () => {
 });
 
 describe("customer-friendly airport directory",()=>{
+ it("maintains a broad global airport catalogue for country search",()=>{
+  expect(AIRPORT_DIRECTORY.length).toBeGreaterThanOrEqual(80);
+  expect(AIRPORT_COUNTRIES).toContain("Australia");
+  expect(AIRPORT_COUNTRIES).toContain("New Zealand");
+ });
  it("resolves IATA codes into complete airport identities",()=>{
   expect(formatAirport("KTM")).toContain("Tribhuvan International Airport");
   expect(formatAirport("KTM")).toContain("Nepal");
