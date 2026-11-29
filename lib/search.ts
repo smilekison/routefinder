@@ -204,7 +204,8 @@ async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amad
    failedLegs,
    providerRequestsUsed: budget.used,
    providerRequestsRemaining: budget.remaining,
-   providerRequestLimit: budget.limit
+   providerRequestLimit: budget.limit,
+   requestBudgetReached: budget.remaining === 0
   }
  };
 }
