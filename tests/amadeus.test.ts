@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseIsoDurationMinutes, searchAmadeus } from "../lib/providers/amadeus";
+import { mapAmadeusOffer, parseIsoDurationMinutes, searchAmadeus } from "../lib/providers/amadeus";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -62,26 +62,21 @@ describe("Amadeus provider mapping", () => {
     expect(searchUrl.searchParams.get("travelClass")).toBe("BUSINESS");
   });
 
-  it("filters offers by the requested maximum number of stops", async () => {
-    vi.stubEnv("AMADEUS_CLIENT_ID", "test-client-2");
-    vi.stubEnv("AMADEUS_CLIENT_SECRET", "test-secret-2");
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "test-token-2", expires_in: 3600 }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{
-        id: "two-stops",
-        price: { total: "100", currency: "EUR" },
-        itineraries: [{ duration: "PT8H", segments: [
-          { id: "a", departure: { iataCode: "KTM", at: "2027-02-01T01:00:00Z" }, arrival: { iataCode: "DEL", at: "2027-02-01T03:00:00Z" }, carrierCode: "AI" },
-          { id: "b", departure: { iataCode: "DEL", at: "2027-02-01T04:00:00Z" }, arrival: { iataCode: "DOH", at: "2027-02-01T06:00:00Z" }, carrierCode: "QR" },
-          { id: "c", departure: { iataCode: "DOH", at: "2027-02-01T07:00:00Z" }, arrival: { iataCode: "PLQ", at: "2027-02-01T09:00:00Z" }, carrierCode: "QR" }
-        ] }]
-      }] }), { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
-    const routes = await searchAmadeus({
+  it("rejects offers that exceed the requested stop limit", () => {
+    const route = mapAmadeusOffer({
+      id: "too-many-stops",
+      price: { total: "100", currency: "EUR" },
+      itineraries: [{ duration: "PT8H", segments: [
+        { id: "a", departure: { iataCode: "KTM", at: "2027-02-01T01:00:00Z" }, arrival: { iataCode: "DEL", at: "2027-02-01T03:00:00Z" }, carrierCode: "AI" },
+        { id: "b", departure: { iataCode: "DEL", at: "2027-02-01T04:00:00Z" }, arrival: { iataCode: "DOH", at: "2027-02-01T06:00:00Z" }, carrierCode: "QR" },
+        { id: "c", departure: { iataCode: "DOH", at: "2027-02-01T07:00:00Z" }, arrival: { iataCode: "PLQ", at: "2027-02-01T09:00:00Z" }, carrierCode: "QR" }
+      ] }]
+    }, "KTM", {
       origins: ["KTM"], destination: "PLQ", departureDate: "2027-02-01",
       adults: 1, checkedBags: 0, cabinClass: "economy", maxStops: 1,
       allowSelfTransfer: false, allowGround: false, currency: "EUR"
     });
-    expect(routes).toEqual([]);
+    expect(route).toBeNull();
   });
+
 });

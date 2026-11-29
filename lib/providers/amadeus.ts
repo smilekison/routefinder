@@ -76,7 +76,7 @@ function segmentMinutes(segment: AmadeusSegment): number {
     : 0;
 }
 
-function mapOffer(offer: AmadeusOffer, origin: string, request: SearchRequest, index: number): RouteOption | null {
+export function mapAmadeusOffer(offer: AmadeusOffer, origin: string, request: SearchRequest, index = 0): RouteOption | null {
   const itineraries = offer.itineraries ?? [];
   const rawSegments = itineraries.flatMap(itinerary => itinerary.segments ?? []);
   const price = Number(offer.price?.grandTotal ?? offer.price?.total ?? 0);
@@ -185,7 +185,7 @@ export async function searchAmadeus(request: SearchRequest): Promise<RouteOption
       throw error;
     }
     const body = await response.json() as AmadeusResponse;
-    return (body.data ?? []).map((offer, index) => mapOffer(offer, origin, request, index))
+    return (body.data ?? []).map((offer, index) => mapAmadeusOffer(offer, origin, request, index))
       .filter((route): route is RouteOption => Boolean(route));
   }));
   return results.flat();

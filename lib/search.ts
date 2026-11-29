@@ -58,17 +58,19 @@ async function searchThroughHub(origin: string, hub: string, request: SearchRequ
   arrivalDates.add(day);
   arrivalDates.add(dateOffset(day, 1));
  }
- const combinations: RouteOption[] = [];
- const finalLegRoutes: RouteOption[] = [];
- for (const date of [...arrivalDates].slice(0, 2)) {
+ const datesToCheck = [...arrivalDates].slice(0, 2);
+ const onwardResults = await mapWithConcurrency(datesToCheck, 2, async date => {
   try {
-   const onward = await searchIgnavLeg(hub, request.destination, date, request);
-   finalLegRoutes.push(...onward);
-   combinations.push(...composeSelfTransfers(firstLeg, onward, 12, (request.minConnectionHours ?? 4) * 60));
-   if (combinations.length) break;
+   return { routes: await searchIgnavLeg(hub, request.destination, date, request), failed: false };
   } catch {
    failed = true;
+   return { routes: [] as RouteOption[], failed: true };
   }
+ });
+ const combinations: RouteOption[] = [];
+ const finalLegRoutes = onwardResults.flatMap(result => result.routes);
+ for (const result of onwardResults) {
+  combinations.push(...composeSelfTransfers(firstLeg, result.routes, 12, (request.minConnectionHours ?? 4) * 60));
  }
  return { routes: combinations, firstLegRoutes: firstLeg, finalLegRoutes, outcome: { hub, firstLegCount: firstLeg.length, combinations: combinations.length, failed } };
 }
@@ -89,7 +91,7 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
   }
   return [...dateCandidates].slice(0, 2).map(date => ({ firstHub: first.outcome.hub, finalHub: final, date }));
  }));
- const middleResults = await mapWithConcurrency(tasks, 4, async task => {
+ const boundedTasks = tasks.slice(0, 8);\n const middleResults = await mapWithConcurrency(boundedTasks, 4, async task => {
   try { return { ...task, routes: await searchIgnavLeg(task.firstHub, task.finalHub, task.date, request) }; }
   catch { return { ...task, routes: [] as RouteOption[] }; }
  });
@@ -102,7 +104,7 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
   const day = arrival.slice(0, 10);
   for (const date of [day, dateOffset(day, 1)]) finalTaskMap.set(result.finalHub + "|" + date, { hub: result.finalHub, date });
  }
- const finalResults = await mapWithConcurrency([...finalTaskMap.values()], 4, async task => {
+ const finalTasks = [...finalTaskMap.values()].slice(0, 12);\n const finalResults = await mapWithConcurrency(finalTasks, 4, async task => {
   try { return { ...task, routes: await searchIgnavLeg(task.hub, destination, task.date, request) }; }
   catch { return { ...task, routes: [] as RouteOption[] }; }
  });
@@ -208,7 +210,11 @@ export async function runSearch(input: unknown) {
   const oneHub = destinationResults.flatMap(result => result.oneHub);
   const multiHop = destinationResults.flatMap(result => result.multiHop);
   const unique = new Map<string, RouteOption>();
-  for (const route of [...direct, ...oneHub, ...multiHop]) unique.set(route.id, route);
+  for (const route of [...direct, ...oneHub, ...multiHop]) {
+   const signature = route.segments.map(segment => [segment.from, segment.to, segment.departure, segment.arrival, segment.carrier, segment.flightNumber ?? ""].join(":")).join("|") + "|" + route.currency + "|" + route.selfTransfer + "|" + (route.ticketGroups ?? []).map(group => group.segmentIndexes.join(",")).join(";");
+   const existing = unique.get(signature);
+   if (!existing || route.totalCost < existing.totalCost) unique.set(signature, route);
+  }
   const hubDiscovery = destinationResults.flatMap((result, index) => result.hubDiscovery ? [{ destination: destinations[index], ...result.hubDiscovery }] : []);
   return {
    provider: "ignav",
