@@ -10,15 +10,15 @@ A modular flight-discovery and route-comparison workspace built with Next.js 15,
 The codebase is organised by product capability rather than concentrating behaviour in page components:
 
 - `app/` — Next.js routes, layouts and server API endpoints.
-- `features/search/` — search contracts, input normalisation, request client, form state, keyboard-accessible autocomplete and offline airport suggestions.
+- `features/search/` — search contracts, input normalisation, request client, form state, keyboard-accessible autocomplete, offline airport suggestions and a one-click explicit demo-search launcher.
 - `features/calendar/` — flexible-date request client, strict date-window validation, search form and fare-date results.
 - `features/compare/` — saved-route comparison state, comparison cards and empty state.
 - `features/checklist/` — a locally persisted journey-readiness checklist with typed categories and progress tracking.
 - `features/budget/` — trip expense planning, group and per-person calculations, budget limits and safe local persistence.
 - `features/connections/` — a connection-window assessment tool for independent-ticket transfers and airport changes.
-- `features/results/` — route filters, metrics, CSV export and results UI.
+- `features/results/` — route filters, metrics, CSV export and a dedicated results workspace; the Next.js page remains a composition layer.
 - `features/saved/` — browser-persisted itinerary shortlist with search, filtering and cost/risk/duration sorting.
-- `features/alerts/` — local fare-target rules and their UI.
+- `features/alerts/` — validated local fare-target rules and a dedicated alerts workspace.
 - `features/settings/` — provider readiness and configuration guidance.
 - `features/shared/` — navigation, constants, accessible UI primitives, hooks and utilities.
 - `lib/engine/` and `lib/providers/` — domain algorithms and provider adapters.
@@ -101,7 +101,7 @@ tests/
 
 
 ## Setup
-Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run `npm install`, then `npm run dev` to start the app. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
+Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. The overview also includes a one-click sample round-trip search that explicitly selects demo data even when live provider credentials are configured. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run `npm install`, then `npm run dev` to start the app. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
 
 Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage free-tier usage.
 
