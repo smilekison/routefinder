@@ -124,3 +124,11 @@ describe("trip budget calculations", () => {
   ])).toHaveLength(1);
  });
 });
+
+ it("bounds unusually large expense values and non-finite flight costs", () => {
+  const lines = normaliseBudgetLines([{ id: "huge", label: "Huge", category: "other", amount: 1000001, currency: "EUR", perPerson: false }]);
+  expect(lines).toHaveLength(0);
+  const summary = summariseBudget([], 1, Number.POSITIVE_INFINITY, 500);
+  expect(summary.total).toBe(0);
+  expect(summary.overBudget).toBe(false);
+ });
