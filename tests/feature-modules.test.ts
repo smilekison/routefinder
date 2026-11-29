@@ -83,3 +83,14 @@ describe("travel readiness checklist", () => {
   expect(getChecklistProgress(null)).toEqual({});
  });
 });
+
+import { assessConnection } from "../features/connections/lib/assess-connection";
+
+describe("connection planner assessment", () => {
+ const base = { arrivalAirport: "IST", departureAirport: "IST", arrivalTime: "2027-02-01T10:00:00Z", departureTime: "2027-02-01T16:00:00Z", minimumBufferHours: 4 };
+ it("accepts a same-airport connection meeting the selected buffer", () => expect(assessConnection(base).status).toBe("comfortable"));
+ it("flags a connection below the selected buffer", () => expect(assessConnection({ ...base, departureTime: "2027-02-01T12:00:00Z" }).status).toBe("too_short"));
+ it("flags an airport change even when the time window is long", () => expect(assessConnection({ ...base, departureAirport: "SAW" }).status).toBe("airport_change"));
+ it("flags a layover longer than 36 hours", () => expect(assessConnection({ ...base, departureTime: "2027-02-03T00:01:00Z" }).status).toBe("long_layover"));
+ it("rejects departure before arrival", () => expect(assessConnection({ ...base, departureTime: "2027-02-01T09:00:00Z" }).status).toBe("invalid"));
+});
