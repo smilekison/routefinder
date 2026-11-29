@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
 import { toLocalDateInput, addDays } from "@/features/shared/utils/dates";
 import { isAirportCode, parseAirportCodes } from "@/features/shared/utils/airports";
-import type { SearchRequest } from "@/lib/types";
+import { findAirportsByCountry } from "@/features/search/lib/airport-directory";
+import type { MultiCityLeg, SearchRequest } from "@/lib/types";
+
 export function useFlightSearchForm() {
  const router = useRouter();
  const today = toLocalDateInput();
@@ -12,7 +14,14 @@ export function useFlightSearchForm() {
  const [destination,setDestination] = useState("PLQ");
  const [departureDate,setDepartureDate] = useState(addDays(today,45));
  const [returnDate,setReturnDate] = useState(addDays(today,52));
- const [tripType,setTripType] = useState<"one_way"|"round_trip">("one_way");
+ const [tripType,setTripType] = useState<SearchRequest["tripType"]>("one_way");
+ const [multiCityLegs,setMultiCityLegs] = useState<MultiCityLeg[]>([
+  {origin:"KTM",destination:"PLQ",departureDate:addDays(today,45)},
+  {origin:"PLQ",destination:"KTM",departureDate:addDays(today,52)}
+ ]);
+ const [originCountry,setOriginCountry] = useState("");
+ const [destinationCountry,setDestinationCountry] = useState("");
+ const [destinationAirports,setDestinationAirports] = useState<string[]>([]);
  const [adults,setAdults] = useState(1);
  const [checkedBags,setCheckedBags] = useState(1);
  const [carryOnBags,setCarryOnBags] = useState(1);
@@ -25,19 +34,61 @@ export function useFlightSearchForm() {
  const [airlinesInclude,setAirlinesInclude] = useState("");
  const [airlinesExclude,setAirlinesExclude] = useState("");
  const [error,setError] = useState("");
+
+ function chooseOriginCountry(country: string) {
+  setOriginCountry(country);
+  if (country) setOrigins(findAirportsByCountry(country,5).map(airport => airport.code));
+ }
+ function chooseDestinationCountry(country: string) {
+  setDestinationCountry(country);
+  const airports = country ? findAirportsByCountry(country,8).map(airport => airport.code) : [];
+  setDestinationAirports(airports);
+  if (airports.length) setDestination(airports[0]);
+ }
+ function updateLeg(index: number, patch: Partial<MultiCityLeg>) {
+  setMultiCityLegs(current => current.map((leg,i) => i===index ? {...leg,...patch} : leg));
+ }
+ function addLeg() {
+  setMultiCityLegs(current => {
+   if (current.length >= 6) return current;
+   const previous = current[current.length-1];
+   return [...current,{origin:previous.destination,destination:"VNO",departureDate:addDays(previous.departureDate,3)}];
+  });
+ }
+ function removeLeg(index: number) {
+  setMultiCityLegs(current => current.length <= 2 ? current : current.filter((_,i) => i!==index));
+ }
+
  function submit() {
   const cleanOrigins = [...new Set(origins.flatMap(parseAirportCodes))];
   const cleanDestination = destination.trim().toUpperCase();
-  if (!cleanOrigins.length || !isAirportCode(cleanDestination)) { setError("Enter valid IATA airport codes or select an airport."); return; }
-  if (!departureDate || departureDate < today) { setError("Choose a valid future departure date."); return; }
-  if (tripType === "round_trip" && (!returnDate || returnDate < departureDate)) { setError("Return date must not precede departure."); return; }
+  if (tripType === "multi_city") {
+   if (multiCityLegs.length < 2 || multiCityLegs.length > 6) { setError("A multi-city trip needs between two and six flight legs."); return; }
+   for (let i=0;i<multiCityLegs.length;i++) {
+    const leg = multiCityLegs[i];
+    if (!isAirportCode(leg.origin) || !isAirportCode(leg.destination) || leg.origin===leg.destination) { setError("Choose a valid departure and arrival airport for every leg."); return; }
+    if (!leg.departureDate || leg.departureDate<today) { setError("Every multi-city flight needs a future departure date."); return; }
+    if (i>0 && leg.departureDate<multiCityLegs[i-1].departureDate) { setError("Multi-city flight dates must follow the itinerary order."); return; }
+   }
+  } else {
+   if (!cleanOrigins.length || !isAirportCode(cleanDestination)) { setError("Enter valid IATA airport codes or select an airport."); return; }
+   if (!departureDate || departureDate < today) { setError("Choose a valid future departure date."); return; }
+   if (tripType === "round_trip" && (!returnDate || returnDate < departureDate)) { setError("Return date must not precede departure."); return; }
+  }
   const included = airlinesInclude.split(",").map(x => x.trim().toUpperCase()).filter(Boolean);
   const excluded = airlinesExclude.split(",").map(x => x.trim().toUpperCase()).filter(Boolean);
   if ([...included,...excluded].some(code => !/^[A-Z0-9]{2}$/.test(code))) { setError("Airline filters must use two-character airline codes, separated by commas."); return; }
   if (included.some(code => excluded.includes(code))) { setError("An airline cannot be both included and excluded."); return; }
+  const firstLeg = multiCityLegs[0];
+  const lastLeg = multiCityLegs[multiCityLegs.length-1];
   const request: SearchRequest = {
-   origins: cleanOrigins, destination: cleanDestination, departureDate,
-   returnDate: tripType === "round_trip" ? returnDate : undefined, tripType,
+   origins: tripType === "multi_city" ? [firstLeg.origin] : cleanOrigins,
+   destination: tripType === "multi_city" ? lastLeg.destination : cleanDestination,
+   destinationAirports: tripType === "multi_city" || !destinationAirports.length ? undefined : destinationAirports,
+   departureDate: tripType === "multi_city" ? firstLeg.departureDate : departureDate,
+   returnDate: tripType === "round_trip" ? returnDate : undefined,
+   tripType,
+   multiCityLegs: tripType === "multi_city" ? multiCityLegs : undefined,
    adults, checkedBags, carryOnBags, cabinClass: cabinClass as SearchRequest["cabinClass"],
    maxStops: maxStops === "any" ? undefined : Number(maxStops) as 0|1|2,
    maxPrice: maxPrice ? Number(maxPrice) : undefined,
@@ -48,5 +99,5 @@ export function useFlightSearchForm() {
   sessionStorage.setItem(ROUTE_SEARCH_STORAGE_KEY,JSON.stringify(request));
   router.push("/results");
  }
- return { state: { origins,destination,departureDate,returnDate,tripType,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
+ return { state: { origins,destination,departureDate,returnDate,tripType,multiCityLegs,originCountry,destinationCountry,destinationAirports,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType,setMultiCityLegs,updateLeg,addLeg,removeLeg,setOriginCountry,chooseOriginCountry,chooseDestinationCountry,setDestinationAirports,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
 }
