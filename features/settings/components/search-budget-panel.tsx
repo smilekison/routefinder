@@ -10,7 +10,7 @@ import {
 const STORAGE_KEY = "routefinder.search-profile.v1";
 
 export function SearchBudgetPanel() {
-  const [profile, setProfile] = useState<SearchProfile>("economy");
+  const [profile, setProfile] = useState<SearchProfile>("balanced");
   const [cacheMinutes, setCacheMinutes] = useState("15");
   const [saved, setSaved] = useState(false);
 
@@ -83,7 +83,7 @@ export function SearchBudgetPanel() {
         <code>ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS={Number(cacheMinutes) * 60}</code>
         <button type="button" className="text-link" onClick={() => navigator.clipboard?.writeText(`ROUTEFINDER_SEARCH_PROFILE=${profile}\nROUTEFINDER_MAX_HUBS=${selected.maxHubs}\nROUTEFINDER_SEARCH_CACHE_TTL_SECONDS=${Number(cacheMinutes) * 60}\nENABLE_LIVE_AIRPORT_AUTOCOMPLETE=false\nNEXT_PUBLIC_LIVE_AIRPORT_AUTOCOMPLETE=false`)}>Copy server environment settings</button>
       </div>
-      <p className="search-budget-disclaimer">To activate a profile, set ROUTEFINDER_SEARCH_PROFILE on the server. For reliable quota saving during development use economy, ROUTEFINDER_MAX_HUBS=0 and ROUTEFINDER_SEARCH_CACHE_TTL_SECONDS=900. Search estimates are approximate, not a provider billing quote. Local airport/directory lookups do not consume live fare quota.</p>
+      <p className="search-budget-disclaimer">To activate a profile, set ROUTEFINDER_SEARCH_PROFILE on the server. For two-ticket self-transfer discovery use balanced with ROUTEFINDER_MAX_HUBS=3. Economy mode disables connection discovery. Search estimates are approximate, not a provider billing quote. Local airport/directory lookups do not consume live fare quota.</p>
     </div>
   );
 }
