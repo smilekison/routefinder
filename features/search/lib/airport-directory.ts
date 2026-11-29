@@ -56,7 +56,7 @@ export const AIRPORT_DIRECTORY: Airport[] = [
  {code:"GRU",name:"São Paulo/Guarulhos International Airport",city:"São Paulo",country:"Brazil"},
  {code:"MEX",name:"Mexico City International Airport",city:"Mexico City",country:"Mexico"},
  {code:"LAX",name:"Los Angeles International Airport",city:"Los Angeles",country:"United States"},
- {code:"SFO",name:"San Francisco International Airport",city:"San Francisco",country:"United States"}
+ {code:"SFO",name:"San Francisco International Airport",city:"San Francisco",country:"United States"},
 
  {code:"BIR",name:"Biratnagar Airport",city:"Biratnagar",country:"Nepal"},
  {code:"MAA",name:"Chennai International Airport",city:"Chennai",country:"India"},
