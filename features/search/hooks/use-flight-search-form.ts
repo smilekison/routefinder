@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
 import { toLocalDateInput, addDays } from "@/features/shared/utils/dates";
@@ -31,6 +31,37 @@ export function useFlightSearchForm() {
  const [airlinesExclude,setAirlinesExclude] = useState("");
  const [error,setError] = useState("");
  const [countryLookupLoading,setCountryLookupLoading] = useState(false);
+
+ // The results page explicitly opens /search?edit=1 to restore the last search.
+ useEffect(() => {
+  if (new URLSearchParams(window.location.search).get("edit") !== "1") return;
+  try {
+   const raw = window.sessionStorage.getItem(ROUTE_SEARCH_STORAGE_KEY);
+   if (!raw) return;
+   const saved = JSON.parse(raw) as SearchRequest;
+   setOrigins(Array.isArray(saved.origins) ? saved.origins : []);
+   setDestination(saved.destination ?? "");
+   setDepartureDate(saved.departureDate ?? addDays(today,45));
+   setReturnDate(saved.returnDate ?? addDays(saved.departureDate ?? today,7));
+   setTripType(saved.tripType ?? "one_way");
+   setMultiCityLegs(Array.isArray(saved.multiCityLegs) ? saved.multiCityLegs : []);
+   setDestinationAirports(Array.isArray(saved.destinationAirports) ? saved.destinationAirports : []);
+   setAdults(saved.adults ?? 1);
+   setCheckedBags(saved.checkedBags ?? 1);
+   setCarryOnBags(saved.carryOnBags ?? 1);
+   setCabinClass(saved.cabinClass ?? "economy");
+   setMaxStops(saved.maxStops === undefined ? "any" : String(saved.maxStops));
+   setCurrency(saved.currency ?? "EUR");
+   setAllowSelfTransfer(saved.allowSelfTransfer ?? true);
+   setMaxPrice(saved.maxPrice === undefined ? "" : String(saved.maxPrice));
+   setMinConnectionHours(saved.minConnectionHours ?? 4);
+   setAirlinesInclude((saved.airlinesInclude ?? []).join(", "));
+   setAirlinesExclude((saved.airlinesExclude ?? []).join(", "));
+   setError("");
+  } catch {
+   setError("Your previous search could not be restored. Please enter your journey again.");
+  }
+ }, [today]);
 
  function changeTripType(next: SearchRequest["tripType"]) {
   if (next === "multi_city" && multiCityLegs.length === 0) {
