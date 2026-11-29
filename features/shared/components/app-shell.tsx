@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowLeftRight,
   Bell,
+  Bookmark,
   BookOpen,
   CalendarDays,
   ChevronLeft,
@@ -34,7 +35,7 @@ const icons = {
   "list-checks": ListChecks,
   "plane-landing": PlaneLanding,
   "wallet-cards": WalletCards,
-  bookmark: BookOpen,
+  bookmark: Bookmark,
   bell: Bell,
   settings: Settings,
 };
