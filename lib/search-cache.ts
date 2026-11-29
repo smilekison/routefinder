@@ -71,6 +71,12 @@ async function writeShared<T>(key: string, value: T, ttlMs: number): Promise<voi
   await redisCommand(["SET", sharedKey(key), serialised, "EX", String(ttlSeconds)]);
 }
 
+/** Include non-secret provider/config fingerprints so changed search settings cannot reuse stale results. */
+export function buildSearchCacheKey(input: unknown, namespace: Record<string, string | undefined>): string {
+  const fingerprint = createHash("sha256").update(JSON.stringify(namespace)).digest("hex").slice(0, 20);
+  return JSON.stringify({ input, namespaceFingerprint: fingerprint });
+}
+
 export function getSearchCacheTtlMs(): number {
   return configuredTtlMs();
 }
