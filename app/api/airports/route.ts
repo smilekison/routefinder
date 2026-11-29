@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findAirports, mergeAirportResults, searchAirportDirectory } from "@/features/search/lib/airport-directory";
+import { findAirports, findAirportsByCodes, mergeAirportResults, searchAirportDirectory } from "@/features/search/lib/airport-directory";
 import { ignavGet } from "@/lib/providers/ignav-client";
 
 export const runtime = "nodejs";
@@ -8,6 +8,15 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q")?.trim() ?? "";
   const mode = url.searchParams.get("mode");
+  if (mode === "lookup") {
+    const codes = (url.searchParams.get("codes") ?? "").split(",").map(code => code.trim().toUpperCase()).filter(Boolean);
+    if (codes.length > 50 || codes.some(code => !/^[A-Z]{3}$/.test(code))) {
+      return NextResponse.json({ error: "Provide up to 50 valid IATA airport codes." }, { status: 400 });
+    }
+    const airports = findAirportsByCodes(codes);
+    return NextResponse.json({ airports }, { headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" } });
+  }
+
   if (mode === "directory") {
     const country = url.searchParams.get("country")?.trim() ?? "";
     const offset = Number(url.searchParams.get("offset") ?? 0);
