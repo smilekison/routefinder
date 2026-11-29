@@ -8,6 +8,7 @@ import { composeSelfTransfers } from "./engine/route-composer";
 import { composeRouteGraph } from "./engine/route-graph";
 import { composeMultiCityItineraries } from "./engine/multi-city";
 import { selectHubCandidates } from "./engine/hub-discovery";
+import { getServerSearchProfile } from "@/features/search/lib/search-profile";
 
 const DEFAULT_MAX_HUBS = 30;
 function dateOffset(date: string, days: number) {
@@ -19,8 +20,9 @@ function configuredHubPreferences() {
  return (process.env.ROUTEFINDER_HUBS ?? "").split(",").map(code => code.trim().toUpperCase()).filter(code => /^[A-Z]{3}$/.test(code));
 }
 function configuredHubLimit() {
- const parsed = Number(process.env.ROUTEFINDER_MAX_HUBS);
- return Number.isInteger(parsed) ? Math.max(1, Math.min(49, parsed)) : DEFAULT_MAX_HUBS;
+ const profile = getServerSearchProfile();
+ if (!profile.discoverConnections) return 0;
+ return Math.max(1, Math.min(49, profile.maxHubs || DEFAULT_MAX_HUBS));
 }
 async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item: T) => Promise<R>): Promise<R[]> {
  const results = new Array<R>(items.length);
@@ -118,7 +120,7 @@ async function searchOneDestination(request: SearchRequest, destination: string,
  let oneHub: RouteOption[] = [];
  let multiHop: RouteOption[] = [];
  let hubDiscovery: HubDiscoverySummary | undefined;
- if (request.allowSelfTransfer && request.tripType !== "round_trip") {
+ if (request.allowSelfTransfer && request.tripType !== "round_trip" && hubLimit > 0) {
   const preferences = configuredHubPreferences();
   const candidatesByOrigin = request.origins.map(origin => ({ origin, candidates: selectHubCandidates(origin, destination, preferences, hubLimit) }));
   const hubTasks = candidatesByOrigin.flatMap((item, originIndex) => item.candidates.map(hub => ({ origin: item.origin, originIndex, hub })));
@@ -199,8 +201,8 @@ export async function runSearch(input: unknown) {
  }
  const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, 8);
  if (provider === "ignav") {
-  const hubLimit = destinations.length > 1 ? Math.min(12, configuredHubLimit()) : configuredHubLimit();
-  const destinationResults = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, item => searchOneDestination(request, item.destination, item.index === 0, hubLimit));
+  const hubLimit = destinations.length > 1 ? Math.min(profile.maxHubs, configuredHubLimit()) : configuredHubLimit();
+  const destinationResults = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, item => searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit));
   const direct = destinationResults.flatMap(result => result.direct);
   const oneHub = destinationResults.flatMap(result => result.oneHub);
   const multiHop = destinationResults.flatMap(result => result.multiHop);
@@ -213,7 +215,7 @@ export async function runSearch(input: unknown) {
    notice: destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
     : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.",
-   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, hubDiscovery }
+   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit }
   };
  }
  const routes = (await mapWithConcurrency(destinations, 3, destination => searchAmadeus({ ...request, destination, destinationAirports: undefined }))).flat();
