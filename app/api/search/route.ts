@@ -1,4 +1,14 @@
-import {NextResponse} from "next/server";
-import {runSearch} from "@/lib/search";
-export const runtime="nodejs";
-export async function POST(request:Request){try{const size=Number(request.headers.get("content-length")||0);if(size>20000)return NextResponse.json({error:"Search request too large."},{status:413});const result=await runSearch(await request.json());return NextResponse.json(result,{headers:{"Cache-Control":"private, no-store"}});}catch(e){const status=typeof e==="object"&&e&&"status"in e?Number((e as {status:number}).status):400;return NextResponse.json({error:e instanceof Error?e.message:"Unexpected search error"},{status:status>=400&&status<600?status:400});}}
+import { NextResponse } from "next/server";
+import { runSearch } from "@/lib/search";
+import { readJsonBody, safeApiError } from "@/lib/http/request";
+export const runtime = "nodejs";
+export async function POST(request: Request) {
+ try {
+  const input = await readJsonBody(request,20_000);
+  const result = await runSearch(input);
+  return NextResponse.json(result,{headers:{"Cache-Control":"private, no-store"}});
+ } catch (error) {
+  const mapped = safeApiError(error,"Flight search failed. Check your search details and provider configuration.");
+  return NextResponse.json({error:mapped.error},{status:mapped.status});
+ }
+}
