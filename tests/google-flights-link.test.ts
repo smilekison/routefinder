@@ -64,7 +64,7 @@ describe("Google Flights hand-off from search criteria", () => {
     expect(parsed.searchParams.get("q")).toContain("returning 2027-03-01");
   });
 
-  it("includes every independently dated leg for multi-city searches", () => {
+  it("opens the first multi-city leg and leaves remaining legs for Google Flights UI", () => {
     const parsed = new URL(buildGoogleFlightsSearchUrl({
       ...request, tripType: "multi_city", multiCityLegs: [
         { origin: "KTM", destination: "DOH", departureDate: "2027-02-15" },
@@ -72,7 +72,7 @@ describe("Google Flights hand-off from search criteria", () => {
       ]
     })!);
     expect(parsed.searchParams.get("q")).toContain("KTM to DOH on 2027-02-15");
-    expect(parsed.searchParams.get("q")).toContain("DOH to LHR on 2027-02-18");
+    expect(parsed.searchParams.get("q")).not.toContain("DOH to LHR on 2027-02-18");
   });
 
   it("rejects incomplete multi-city requests", () => {
