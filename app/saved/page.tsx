@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Shell } from "@/components/Shell";
+import { Shell } from "@/features/shared/components/app-shell";
 import type { RouteOption } from "@/lib/types";
 import { formatMoney, formatDuration } from "@/lib/engine/format";
 import { getSavedRoutes, removeSavedRoute } from "@/features/saved/lib/saved-routes";
