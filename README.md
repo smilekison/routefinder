@@ -74,7 +74,7 @@ The search form supports:
 - Destination-country selection that checks up to five airports in that country, instead of silently choosing only one airport.
 - Airport autocomplete by IATA code, airport name, city or country. Selected airports and route cards show full airport names, city and country as well as the code.
 
-The local directory currently contains more than 50 commonly used airports across Europe, Asia, the Middle East, Africa and the Americas. Live airport autocomplete can add provider-returned airports when available. Country-wide search covers airports in the bundled directory, not every airport in the country.
+The local directory currently contains more than 80 commonly used airports across Europe, Asia, the Middle East, Africa and the Americas. Live airport autocomplete can add provider-returned airports when available. Country-wide search covers airports in the bundled directory, not every airport in the country.
 
 Multi-city legs are queried separately and combined into complete itineraries. Their prices are added together, and results are explicitly marked as separate-ticket journeys. Multi-city stays are not treated as short airport connections; customers should confirm the time between legs and any airport change themselves.
 
