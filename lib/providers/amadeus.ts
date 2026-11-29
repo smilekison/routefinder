@@ -157,7 +157,7 @@ export function mapAmadeusOffer(offer: AmadeusOffer, origin: string, request: Se
 
 export async function searchAmadeus(request: SearchRequest): Promise<RouteOption[]> {
   const accessToken = await token();
-  const results = await Promise.all(request.origins.map(async origin => {
+  const settled = await Promise.allSettled(request.origins.map(async origin => {
     const url = new URL(apiBase() + "/v2/shopping/flight-offers");
     const params = new URLSearchParams({
       originLocationCode: origin,
@@ -188,5 +188,10 @@ export async function searchAmadeus(request: SearchRequest): Promise<RouteOption
     return (body.data ?? []).map((offer, index) => mapAmadeusOffer(offer, origin, request, index))
       .filter((route): route is RouteOption => Boolean(route));
   }));
-  return results.flat();
+  const successful = settled.filter((item): item is PromiseFulfilledResult<RouteOption[]> => item.status === "fulfilled");
+  const failed = settled.length - successful.length;
+  if (!successful.length && failed) throw (settled.find(item => item.status === "rejected") as PromiseRejectedResult).reason;
+  const routes = successful.flatMap(item => item.value);
+  if (failed) for (const route of routes) route.warnings.push("One or more selected departure-airport searches failed. Results may be incomplete.");
+  return routes;
 }

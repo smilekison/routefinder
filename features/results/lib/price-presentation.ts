@@ -6,7 +6,7 @@ export type PricePresentation = {
   tone: "live" | "estimate" | "demo";
 };
 
-export function getPricePresentation(route: Pick<RouteOption, "dataQuality" | "selfTransfer" | "baggageCost" | "transferCost" | "overnightCost">): PricePresentation {
+export function getPricePresentation(route: Pick<RouteOption, "dataQuality" | "selfTransfer" | "baggageCost" | "transferCost" | "overnightCost" | "warnings">): PricePresentation {
   if (route.dataQuality === "DEMO") {
     return {
       label: "Illustrative demo total",
@@ -18,6 +18,14 @@ export function getPricePresentation(route: Pick<RouteOption, "dataQuality" | "s
     return {
       label: "Estimated journey total",
       detail: "Provider price is unverified · confirm the final amount with the seller",
+      tone: "estimate"
+    };
+  }
+  const baggageUnconfirmed = route.warnings.some(warning => /baggage/i.test(warning));
+  if (baggageUnconfirmed) {
+    return {
+      label: "Flight fare · baggage unconfirmed",
+      detail: "Baggage fees may be additional and are not included in this displayed total",
       tone: "estimate"
     };
   }
