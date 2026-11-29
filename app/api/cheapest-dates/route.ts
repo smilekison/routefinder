@@ -4,6 +4,7 @@ import { ignavPost } from "@/lib/providers/ignav-client";
 import { getOrCreateFlexibleDateResult } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
 import { validateDateWindow } from "@/features/calendar/lib/date-window";
+import { mergeFareDateResponses, type ProviderDateResponse } from "@/features/calendar/lib/merge-fare-dates";
 const schema = z.object({
  origin:z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
  destination:z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
@@ -19,12 +20,27 @@ export async function POST(request: Request) {
   const window = validateDateWindow(input.start,input.end,new Date().toISOString().slice(0,10),31);
   if (!window.valid) return NextResponse.json({error:window.message},{status:400});
   const cacheKey = JSON.stringify(input);
-  const data = await getOrCreateFlexibleDateResult(cacheKey, () => ignavPost("/fares/cheapest-dates",{
-   origin:input.origin,destination:input.destination,
-   departure_date_range:{start:input.start,end:input.end},
-   adults:input.adults,checked_bags:input.checkedBags*input.adults,
-   stay_days:input.stayDays,market:process.env.IGNAV_MARKET||"LT"
-  }));
+  const data = await getOrCreateFlexibleDateResult(cacheKey, async () => {
+   const basePayload = {
+    origin:input.origin,destination:input.destination,
+    departure_date_range:{start:input.start,end:input.end},
+    adults:input.adults,checked_bags:input.checkedBags*input.adults,
+    market:process.env.IGNAV_MARKET||"LT"
+   };
+   // Always fetch a true one-way fare. When a return stay is selected, fetch
+   // that fare independently so the calendar can display both price types.
+   const oneWayPromise = ignavPost<ProviderDateResponse>("/fares/cheapest-dates",basePayload);
+   const returnPromise = input.stayDays
+    ? ignavPost<ProviderDateResponse>("/fares/cheapest-dates",{...basePayload,stay_days:input.stayDays})
+    : Promise.resolve(null);
+   const [oneWayResponse,returnResponse] = await Promise.all([oneWayPromise,returnPromise]);
+   const dates = mergeFareDateResponses(oneWayResponse,returnResponse ?? undefined);
+   return {
+    ...oneWayResponse,
+    dates,
+    ...(input.stayDays && !returnResponse ? {returnNotice:"Return fares could not be retrieved."} : {})
+   };
+  });
   return NextResponse.json(data,{headers:{"Cache-Control":"private, max-age=60, stale-while-revalidate=300"}});
  } catch (error) {
   const mapped = safeApiError(error,"Cheapest-date search failed. Check the route and provider configuration.");
