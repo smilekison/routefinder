@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+
 import { AirportAutocomplete } from "./airport-autocomplete";
 import { useFlightSearchForm } from "@/features/search/hooks/use-flight-search-form";
 import { AIRPORT_SEED_COUNTRIES } from "@/features/search/lib/airport-seed";
@@ -9,16 +9,9 @@ import { TooltipNote } from "@/features/shared/components/tooltip-note";
 
 export function SearchForm() {
  const { state:s, actions:a } = useFlightSearchForm();
- const [airportCountries,setAirportCountries] = useState<string[]>(AIRPORT_SEED_COUNTRIES);
+
  const airportLabel = useAirportLabels([...s.origins, ...s.destinationAirports]);
- useEffect(() => {
-  const controller = new AbortController();
-  fetch("/api/airports?mode=directory&limit=1",{signal:controller.signal})
-   .then(response => response.ok ? response.json() : Promise.reject(new Error("Country directory unavailable")))
-   .then(data => { if(Array.isArray(data.countries)) setAirportCountries(data.countries); })
-   .catch(() => undefined);
-  return () => controller.abort();
- },[]);
+ const airportCountries = AIRPORT_SEED_COUNTRIES;
  return <div className="search-panel">
   <div className="mode-tabs" role="group" aria-label="Trip type">
    <button type="button" className={s.tripType === "one_way" ? "selected" : ""} aria-pressed={s.tripType === "one_way"} onClick={() => a.setTripType("one_way")}>One way</button>
