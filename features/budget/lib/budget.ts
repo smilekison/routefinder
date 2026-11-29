@@ -20,5 +20,5 @@ export function summariseBudget(lines: BudgetLine[], travellers: number, flightC
   const safeLimit = Number.isFinite(budgetLimit) ? Math.max(0, budgetLimit) : 0;
   const extras = lines.reduce((sum, line) => sum + Math.max(0, Math.min(line.amount, 1_000_000)) * (line.perPerson ? count : 1), 0);
   const total = safeFlightCost + extras;
-  return { total, perPerson: total / count, flightCost: safeFlightCost, groundCost: extras, remaining: safeLimit > 0 ? safeLimit - total : 0, overBudget: safeLimit > 0 && total > safeLimit };
+  return { total, perPerson: total / count, flightCost: safeFlightCost, additionalCost: extras, remaining: safeLimit > 0 ? safeLimit - total : 0, overBudget: safeLimit > 0 && total > safeLimit };
 }
