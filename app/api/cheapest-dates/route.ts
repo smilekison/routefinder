@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { ignavPost } from "@/lib/providers/ignav-client";
-import { getOrCreateFlexibleDateResult } from "@/lib/search-cache";
+import { buildSearchCacheKey, getOrCreateFlexibleDateResult } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
 import { validateDateWindow } from "@/features/calendar/lib/date-window";
 import { mergeFareDateResponses, type ProviderDateResponse } from "@/features/calendar/lib/merge-fare-dates";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const input = schema.parse(await readJsonBody(request,10_000));
   const window = validateDateWindow(input.start,input.end,new Date().toISOString().slice(0,10),31);
   if (!window.valid) return NextResponse.json({error:window.message},{status:400});
-  const cacheKey = JSON.stringify(input);
+  const cacheKey = buildSearchCacheKey(input, { provider: "ignav", ignavCredential: process.env.IGNAV_API_KEY, market: process.env.IGNAV_MARKET });
   const data = await getOrCreateFlexibleDateResult(cacheKey, async () => {
    const basePayload = {
     origin:input.origin,destination:input.destination,
