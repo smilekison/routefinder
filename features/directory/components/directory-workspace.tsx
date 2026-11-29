@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Plane, Building2, ExternalLink, Filter } from "lucide-react";
-import { AIRPORT_DIRECTORY, AIRPORT_COUNTRIES, formatAirport } from "@/features/search/lib/airport-directory";
+import type { Airport } from "@/lib/types";
 import { AIRLINE_DIRECTORY, AIRLINE_COUNTRIES, findAirlines, type Airline } from "@/features/directory/lib/airline-directory";
 
 type DirectoryTab = "airports" | "airlines";
@@ -14,20 +14,40 @@ export function DirectoryWorkspace() {
   const [country, setCountry] = useState("All countries");
   const [alliance, setAlliance] = useState<AllianceFilter>("All");
   const [airportPage, setAirportPage] = useState(1);
+  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airportTotal, setAirportTotal] = useState(0);
+  const [airportCountries, setAirportCountries] = useState<string[]>([]);
+  const [airportLoading, setAirportLoading] = useState(false);
+  const [airportError, setAirportError] = useState("");
   const pageSize = 50;
-  const airports = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase();
-    return AIRPORT_DIRECTORY.filter(airport => {
-      const matchesCountry = country === "All countries" || airport.country === country;
-      const matchesQuery = !term || [airport.code, airport.name, airport.city, airport.country].some(value => value.toLocaleLowerCase().includes(term));
-      return matchesCountry && matchesQuery;
-    }).sort((a, b) => a.city.localeCompare(b.city) || a.code.localeCompare(b.code));
-  }, [query, country]);
+  useEffect(() => {
+    if (tab !== "airports") return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ mode: "directory", q: query, limit: String(pageSize), offset: String((airportPage - 1) * pageSize) });
+    if (country !== "All countries") params.set("country", country);
+    setAirportLoading(true);
+    setAirportError("");
+    fetch("/api/airports?" + params.toString(), { signal: controller.signal })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Airport directory could not be loaded.");
+        return data;
+      })
+      .then(data => {
+        setAirports(Array.isArray(data.airports) ? data.airports : []);
+        setAirportTotal(Number(data.total) || 0);
+        setAirportCountries(Array.isArray(data.countries) ? data.countries : []);
+      })
+      .catch(error => {
+        if (error instanceof Error && error.name !== "AbortError") setAirportError(error.message);
+      })
+      .finally(() => { if (!controller.signal.aborted) setAirportLoading(false); });
+    return () => controller.abort();
+  }, [tab, query, country, airportPage]);
   const airlines = useMemo(() => findAirlines(query, { country: country === "All countries" ? undefined : country, alliance, limit: 200 }), [query, country, alliance]);
-  const airportPageCount = Math.max(1, Math.ceil(airports.length / pageSize));
-  const visibleAirports = airports.slice((airportPage - 1) * pageSize, airportPage * pageSize);
-  const countries = tab === "airports" ? AIRPORT_COUNTRIES : AIRLINE_COUNTRIES;
-  const total = tab === "airports" ? airports.length : airlines.length;
+  const airportPageCount = Math.max(1, Math.ceil(airportTotal / pageSize));
+  const countries = tab === "airports" ? airportCountries : AIRLINE_COUNTRIES;
+  const total = tab === "airports" ? airportTotal : airlines.length;
 
   function switchTab(next: DirectoryTab) {
     setTab(next);
@@ -44,7 +64,7 @@ export function DirectoryWorkspace() {
     </div>
     <div className="directory-toolbar">
       <div className="directory-tabs" role="tablist" aria-label="Directory type">
-        <button type="button" role="tab" aria-selected={tab === "airports"} className={tab === "airports" ? "active" : ""} onClick={() => switchTab("airports")}><Plane size={15}/> Airports <span>{AIRPORT_DIRECTORY.length}</span></button>
+        <button type="button" role="tab" aria-selected={tab === "airports"} className={tab === "airports" ? "active" : ""} onClick={() => switchTab("airports")}><Plane size={15}/> Airports <span>{airportTotal.toLocaleString()}</span></button>
         <button type="button" role="tab" aria-selected={tab === "airlines"} className={tab === "airlines" ? "active" : ""} onClick={() => switchTab("airlines")}><Building2 size={15}/> Airlines <span>{AIRLINE_DIRECTORY.length}</span></button>
       </div>
       <div className="directory-filters">
@@ -55,8 +75,8 @@ export function DirectoryWorkspace() {
       <div className="directory-result-count"><strong>{total.toLocaleString()}</strong> {tab} found <span>·</span> {country === "All countries" ? "Worldwide reference" : country}</div>
     </div>
     {tab === "airports" ? <div className="directory-table-wrap"><table className="directory-table"><thead><tr><th>Airport</th><th>City</th><th>Country</th><th>IATA</th></tr></thead><tbody>
-      {visibleAirports.map(airport => <tr key={airport.code}><td><strong>{airport.name}</strong></td><td>{airport.city}</td><td>{airport.country}</td><td><span className="directory-code">{airport.code}</span></td></tr>)}
-    </tbody></table>{airports.length === 0 && <div className="directory-empty">No airports match your search. Try a city, country or IATA code.</div>}{airports.length > pageSize && <div className="directory-pagination"><span>Showing {(airportPage - 1) * pageSize + 1}–{Math.min(airportPage * pageSize, airports.length)} of {airports.length.toLocaleString()} airports</span><div><button type="button" className="btn secondary" disabled={airportPage === 1} onClick={() => setAirportPage(page => Math.max(1, page - 1))}>Previous</button><strong>Page {airportPage} of {airportPageCount}</strong><button type="button" className="btn secondary" disabled={airportPage === airportPageCount} onClick={() => setAirportPage(page => Math.min(airportPageCount, page + 1))}>Next</button></div></div>}</div>
+      {airports.map(airport => <tr key={airport.code}><td><strong>{airport.name}</strong></td><td>{airport.city}</td><td>{airport.country}</td><td><span className="directory-code">{airport.code}</span></td></tr>)}
+    </tbody></table>{airportLoading && <div className="directory-empty">Loading airport reference data…</div>}{airportError && <div className="directory-empty" role="alert">{airportError}</div>}{!airportLoading && !airportError && airportTotal === 0 && <div className="directory-empty">No airports match your search. Try a city, country or IATA code.</div>}{airportTotal > pageSize && <div className="directory-pagination"><span>Showing {(airportPage - 1) * pageSize + 1}–{Math.min(airportPage * pageSize, airportTotal)} of {airportTotal.toLocaleString()} airports</span><div><button type="button" className="btn secondary" disabled={airportPage === 1} onClick={() => setAirportPage(page => Math.max(1, page - 1))}>Previous</button><strong>Page {airportPage} of {airportPageCount}</strong><button type="button" className="btn secondary" disabled={airportPage === airportPageCount} onClick={() => setAirportPage(page => Math.min(airportPageCount, page + 1))}>Next</button></div></div>}</div>
     : <div className="directory-airline-grid">{airlines.map(airline => <article className="directory-airline-card" key={airline.iata}>
       <div className="directory-airline-top"><span className="directory-code">{airline.iata}</span><span className="directory-alliance">{airline.alliance}</span></div>
       <strong>{airline.name}</strong><span className="muted small">{airline.country} · ICAO {airline.icao}</span>
