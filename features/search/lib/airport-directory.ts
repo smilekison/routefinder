@@ -1,6 +1,6 @@
 import type { Airport } from "@/lib/types";
 import airportData from "@/data/airports.json";
-import { AIRPORT_SEED } from "@/features/search/lib/airport-seed";
+import { AIRPORT_SEED, getAirportSearchTerms } from "@/features/search/lib/airport-seed";
 
 
 
@@ -61,7 +61,7 @@ export function findAirports(query: string, limit = 8): Airport[] {
  const term = normalise(query);
  if (!term) return [];
  const matches = AIRPORT_DIRECTORY.filter(airport =>
-  [airport.code, airport.name, airport.city, airport.country].some(value => normalise(value).includes(term))
+  getAirportSearchTerms(airport).some(value => normalise(value).includes(term))
  );
  // Include curated city/airport aliases for cities whose airport is physically
  // outside the city (for example PLQ serving Klaipėda).
