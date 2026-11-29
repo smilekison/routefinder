@@ -242,3 +242,25 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
  .simple-route-grid>.field{grid-column:1}
  .route-swap-wrap{grid-column:1;grid-row:auto}
 }
+
+
+/* Explicit ticket-by-ticket breakdown for independently booked flight combinations */
+.separate-ticket-pill{background:#fff0e8;color:#a34a20;border:1px solid #f5d2bd}
+.ticket-breakdown{display:grid;gap:11px;margin:16px 0;padding:15px;border:1px solid #f0d3c1;border-radius:12px;background:#fffaf6}
+.ticket-breakdown-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ticket-breakdown-heading strong{font-size:13px;color:#8f3f1b}
+.ticket-breakdown-heading>span{font-size:10px;color:#956b55}
+.ticket-group-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ticket-group{min-width:0;padding:12px;border:1px solid #efd9cb;border-radius:9px;background:#fff}
+.ticket-group-heading{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:center}
+.ticket-number{display:inline-flex;align-items:center;width:max-content;padding:4px 7px;border-radius:5px;background:#fff0e8;color:#a34a20;font-size:9px;font-weight:850;letter-spacing:.6px}
+.ticket-group-heading>strong{min-width:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.ticket-independent-label{grid-column:2;color:#a34a20;font-size:10px;font-weight:700}
+.ticket-segments{display:grid;gap:6px;margin:11px 0 0;padding:9px 0 0 19px;border-top:1px solid #f3e8e0;color:#42516a;font-size:11px}
+.ticket-segments li{padding-left:2px;line-height:1.5}
+.ticket-segments li>span{color:#a34a20;font-weight:800;padding:0 3px}
+.ticket-segments small{display:block;color:#8791a1;font-size:9px}
+.ticket-breakdown-note{margin:0;color:#81563f;font-size:10px;line-height:1.65}
+.ticket-breakdown-unknown{border-color:#ead9b4;background:#fffbf1}
+.ticket-breakdown-unknown .ticket-breakdown-heading strong{color:#805b1d}
+.ticket-breakdown-unknown p{margin:0;color:#796744;font-size:11px;line-height:1.6}
