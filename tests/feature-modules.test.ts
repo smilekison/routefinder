@@ -6,6 +6,7 @@ import { normaliseSearchRequest } from "../features/search/lib/normalise-search"
 import { routesToCsv } from "../features/results/lib/export-csv";
 import type { RouteOption, SearchRequest } from "../lib/types";
 import { validateDateWindow } from "../features/calendar/lib/date-window";
+import { findCommonAirports } from "../features/search/lib/common-airports";
 describe("flexible date-window validation", () => {
  it("accepts a valid 31-day window", () => expect(validateDateWindow("2027-01-01","2027-01-31","2026-12-01")).toEqual({valid:true,days:31}));
  it("rejects windows longer than 31 days", () => expect(validateDateWindow("2027-01-01","2027-02-01","2026-12-01").valid).toBe(false));
@@ -13,6 +14,10 @@ describe("flexible date-window validation", () => {
  it("rejects past dates", () => expect(validateDateWindow("2026-01-01","2026-01-03","2026-11-29").valid).toBe(false));
 });
 
+describe("offline airport catalogue", () => {
+ it("finds common airports by city and code", () => { expect(findCommonAirports("Kathmandu")[0]?.code).toBe("KTM"); expect(findCommonAirports("PLQ")[0]?.city).toBe("Klaipėda"); });
+ it("returns no suggestions for an empty query", () => expect(findCommonAirports("")).toEqual([]));
+});
 describe("shared airport utilities", () => {
  it("normalises IATA codes", () => expect(normaliseAirportCode(" ktm ")).toBe("KTM"));
  it("validates three-letter codes", () => { expect(isAirportCode("KTM")).toBe(true); expect(isAirportCode("KATMANDU")).toBe(false); });
