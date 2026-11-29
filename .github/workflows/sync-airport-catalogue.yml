@@ -1,6 +1,11 @@
 name: Sync airport reference catalogue
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync-airport-catalogue.mjs"
+      - ".github/workflows/sync-airport-catalogue.yml"
   workflow_dispatch:
   schedule:
     - cron: "20 3 * * *"
