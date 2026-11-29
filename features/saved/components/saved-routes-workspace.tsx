@@ -8,7 +8,7 @@ import { formatMoney, formatDuration } from "@/lib/engine/format";
 import { getSavedRoutes, removeSavedRoute } from "../lib/saved-routes";
 import { SavedEmptyState } from "./saved-empty-state";
 import { StatusPill } from "@/features/shared/components/status-pill";
-import { formatAirport } from "@/features/search/lib/airport-seed";
+import { formatAirportLabel } from "@/features/search/lib/airport-seed";
 
 type SortMode = "recent" | "cheapest" | "fastest" | "safest";
 type RouteFilter = "all" | "single" | "separate";
