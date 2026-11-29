@@ -5,7 +5,7 @@ A modular flight-discovery and route-planning workspace built with Next.js 15, R
 ## Core capabilities
 
 - Airport, city and country search; multi-airport one-way, return and 2–6-leg multi-city itineraries with passenger, cabin, baggage, airline, stop and price preferences.
-- Live Ignav or Amadeus provider integration and a deterministic first-run demo mode.
+- Live Ignav or Amadeus provider integration, plus an optional deterministic demo mode.
 - Automatic geographic self-transfer discovery across 49 major connecting airports, plus bounded two-intermediate-hub route-graph exploration.
 - Optional preferred hubs that expand discovery instead of restricting it.
 - Full airport names, cities and countries throughout search and results, with country-wide arrival-airport selection.
@@ -56,7 +56,7 @@ The planner discovers single-hub connections for all selected departure airports
 4. Run `npm run dev`.
 5. Run `npm run check` for type checking, unit tests and a production build.
 
-The overview includes a one-click demo search. Demo results are never represented as live fares.
+The overview includes a one-click demo search. Demo results are never represented as live fares. Set `ENABLE_DEMO_RESULTS=true` to use illustrative sample itineraries; the default without a live provider is free external-search mode with no sample prices.
 
 ## API
 
@@ -89,4 +89,4 @@ RouteFinder also coalesces identical in-flight searches and keeps a short-lived,
 
 **What can be free and effectively unlimited:** local route calculations, airport-directory lookups, route suggestions based on the bundled airport catalogue, and opening Google Flights comparison searches. These do not require a paid flight-data API.
 
-**What cannot be promised as free and unlimited:** live fare inventory, real-time seat availability, verified prices, or booking links from airlines and travel sellers. Those require data access from the relevant providers and may be quota-limited or commercial. When no live provider is configured, demo fares remain illustrative only; the Google Flights hand-off is the route to check current prices. Do not interpret a calculated route or demo itinerary as proof that a flight operates.
+**What cannot be promised as free and unlimited:** live fare inventory, real-time seat availability, verified prices, or booking links from airlines and travel sellers. Those require data access from the relevant providers and may be quota-limited or commercial. When no live provider is configured and `ENABLE_DEMO_RESULTS` is unset or false, RouteFinder returns no invented fares and offers a Google Flights hand-off instead. Set `ENABLE_DEMO_RESULTS=true` only when you explicitly want illustrative demo itineraries. Do not interpret a calculated route or demo itinerary as proof that a flight operates.
