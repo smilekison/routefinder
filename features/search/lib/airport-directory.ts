@@ -129,3 +129,16 @@ export function mergeAirportResults(local: Airport[], remote: Airport[], limit =
  }
  return [...merged.values()].slice(0, Math.max(1, Math.min(20, Math.floor(limit) || 8)));
 }
+
+export function searchAirportDirectory(options: { query?: string; country?: string; offset?: number; limit?: number } = {}) {
+ const term = normalise(options.query ?? "");
+ const country = normalise(options.country ?? "");
+ const offset = Math.max(0, Math.min(50_000, Math.floor(options.offset ?? 0)));
+ const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 50)));
+ const filtered = AIRPORT_DIRECTORY.filter(airport => {
+  const matchesCountry = !country || normalise(airport.country) === country;
+  const matchesQuery = !term || [airport.code, airport.icao ?? "", airport.name, airport.city, airport.country].some(value => normalise(value).includes(term));
+  return matchesCountry && matchesQuery;
+ }).sort((a, b) => a.city.localeCompare(b.city) || a.code.localeCompare(b.code));
+ return { airports: filtered.slice(offset, offset + limit), total: filtered.length, offset, limit, countries: AIRPORT_COUNTRIES };
+}
