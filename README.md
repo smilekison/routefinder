@@ -39,13 +39,13 @@ No provider credentials are needed for demo mode. Keep all keys server-side and 
 
 ### Automatic transfer-hub discovery
 
-When **Discover separate-ticket hub routes** is enabled, RouteFinder no longer treats `IST,DOH,DXB` as the complete hub list. It ranks a curated global pool of 49 major connecting airports using great-circle distance and route detour, then searches up to 30 geographically relevant hubs per departure airport by default (or up to 49 candidates when configured (excluding the requested origin and destination airports)).
+When **Discover separate-ticket hub routes** is enabled, RouteFinder no longer treats `IST,DOH,DXB` as the complete hub list. It ranks a curated global pool of 49 major connecting airports using great-circle distance and route detour, then searches up to 30 geographically relevant hubs per departure airport by default. `ROUTEFINDER_MAX_HUBS` can raise this to 49, excluding the requested origin and destination when they are in the hub catalogue.
 
 The candidate pool includes hubs across the Middle East, South Asia, Southeast Asia, East Asia, Europe, Africa and the Americas. It can consider Istanbul, Doha, Dubai, Abu Dhabi, Muscat, Bahrain, Kuwait City, Riyadh, Jeddah, Cairo, Addis Ababa, Delhi, Mumbai, Colombo, Bangkok, Singapore, Kuala Lumpur, Hong Kong, Seoul, Tokyo, Warsaw, Vienna, Frankfurt, Munich, Amsterdam, Paris, London, Helsinki, Copenhagen, Stockholm and more.
 
 `ROUTEFINDER_HUBS` is now an optional preferred-hub list. It adds those airports to the automatic candidate pool; it does not turn off the other candidates. `ROUTEFINDER_MAX_HUBS` controls the per-origin search breadth (default 30, maximum 49). More hubs mean more provider requests and potentially slower searches. The result metadata records the candidate list, hubs actually queried, hubs with first-leg matches, hubs that produced valid connections and provider failures.
 
-The current planner discovers **one intermediate hub per self-transfer itinerary**. It is not yet an exhaustive all-airport graph or a two-or-more-hub multi-stop optimiser. It only combines provider results that share the same connecting airport and meet the configured time buffer, with a maximum layover of 36 hours. If no same-day onward itinerary composes, it also tries the following arrival date. Separate tickets are not protected connections: baggage collection, immigration, terminal changes, transit visas, overnight costs and seller rules must be checked before booking.
+The planner discovers single-hub connections for all selected departure airports and adds a bounded route-graph search with **up to two intermediate hubs** for the first selected departure airport and primary destination. The graph searches a small geographic shortlist of inter-hub edges rather than every possible airport pair, so it can still miss routes outside that shortlist. Each connection must use the same connecting airport and meet the configured time buffer; airport changes are not treated as protected transfers. The graph is not an exhaustive all-airport optimiser. Separate tickets are not protected connections: baggage collection, immigration, terminal changes, transit visas, overnight costs and seller rules must be checked before booking.
 
 ## Setup and checks
 
@@ -71,7 +71,7 @@ The search form supports:
 - One-way and return trips.
 - Multi-city itineraries with 2–6 independently dated flight legs.
 - Origin-country selection that expands to up to five airports in the local directory.
-- Destination-country selection that checks up to five airports in that country, instead of silently choosing only one airport.
+- Destination-country selection that checks up to five airports in that country, plus manual selection of up to eight destination airport codes.
 - Airport autocomplete by IATA code, airport name, city or country. Selected airports and route cards show full airport names, city and country as well as the code.
 
 The local directory currently contains more than 80 commonly used airports across Europe, Asia, the Middle East, Africa and the Americas. Live airport autocomplete can add provider-returned airports when available. Country-wide search covers airports in the bundled directory, not every airport in the country.
