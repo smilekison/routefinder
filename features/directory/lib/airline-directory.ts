@@ -80,8 +80,7 @@ export const AIRLINE_DIRECTORY: Airline[] = [
   { iata: "AS", icao: "ASA", name: "Alaska Airlines", country: "United States", alliance: "oneworld", website: "https://www.alaskaair.com" },
   { iata: "WS", icao: "WJA", name: "WestJet", country: "Canada", alliance: "Independent", website: "https://www.westjet.com" },
   { iata: "LA", icao: "LAN", name: "LATAM Airlines", country: "Chile", alliance: "Independent", website: "https://www.latamairlines.com" },
-  { iata: "CM", icao: "CMP", name: "Copa Airlines", country: "Panama", alliance: "Star Alliance", website: "https://www.copaair.com" },
-  { iata: "ET", icao: "ETH", name: "Ethiopian Airlines", country: "Ethiopia", alliance: "Star Alliance", website: "https://www.ethiopianairlines.com" }
+  { iata: "CM", icao: "CMP", name: "Copa Airlines", country: "Panama", alliance: "Star Alliance", website: "https://www.copaair.com" }
 ];
 
 export const AIRLINE_COUNTRIES = [...new Set(AIRLINE_DIRECTORY.map(airline => airline.country))].sort((a, b) => a.localeCompare(b));
