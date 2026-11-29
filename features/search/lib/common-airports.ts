@@ -31,7 +31,8 @@ export const COMMON_AIRPORTS: Airport[] = [
  {code:"KUL",name:"Kuala Lumpur International Airport",city:"Kuala Lumpur",country:"Malaysia"}
 ];
 export function findCommonAirports(query: string, limit = 8): Airport[] {
- const term = query.trim().toLowerCase();
+ const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const term = normalise(query);
  if (!term) return [];
- return COMMON_AIRPORTS.filter(airport => [airport.code,airport.name,airport.city,airport.country].some(value => value.toLowerCase().includes(term))).slice(0,limit);
+ return COMMON_AIRPORTS.filter(airport => [airport.code,airport.name,airport.city,airport.country].some(value => normalise(value).includes(term))).slice(0,limit);
 }
