@@ -26,13 +26,13 @@ describe("aviation reference directories", () => {
     expect(AIRLINE_COUNTRIES).toContain("Nepal");
   });
 
-  it("returns only IATA airports in the curated directory and resolves common lookups", () => {
+  it("returns unique IATA airports from the global directory and resolves common lookups", () => {
     const codes = AIRPORT_DIRECTORY.map(airport => airport.code);
     expect(new Set(codes).size).toBe(codes.length);
     expect(codes.every(code => /^[A-Z]{3}$/.test(code))).toBe(true);
     expect(getAirport("KTM")?.name).toContain("Tribhuvan");
     expect(findAirports("Pokhara")[0]?.code).toBe("PKR");
-    expect(findAirportsByCountry("Nepal").map(airport => airport.code)).toEqual(expect.arrayContaining(["KTM", "PKR", "BWA"]));
+    expect(searchAirportDirectory({ country: "Nepal", limit: 100 }).airports.map(airport => airport.code)).toEqual(expect.arrayContaining(["KTM", "PKR", "BWA"]));
   });
 
   it("limits country airport lookups and supports accent-insensitive city search", () => {
