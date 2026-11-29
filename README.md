@@ -10,8 +10,8 @@ A modular flight-discovery and route-comparison workspace built with Next.js 15,
 The codebase is organised by product capability rather than concentrating behaviour in page components:
 
 - `app/` — Next.js routes, layouts and server API endpoints.
-- `features/search/` — search contracts, input normalisation, request client, form state and airport/search UI.
-- `features/calendar/` — flexible-date request client, validation hook, search form and fare-date results.
+- `features/search/` — search contracts, input normalisation, request client, form state, keyboard-accessible autocomplete and offline airport suggestions.
+- `features/calendar/` — flexible-date request client, strict date-window validation, search form and fare-date results.
 - `features/compare/` — saved-route comparison state, comparison cards and empty state.
 - `features/results/` — route filters, metrics, CSV export and results UI.
 - `features/saved/` — browser-persisted itinerary shortlist.
@@ -74,7 +74,7 @@ tests/                 # Engine, validation and feature utility tests
 
 
 ## Setup
-Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run npm install, npm test, npm run lint and npm run dev.
+Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run `npm install`, then `npm run dev` to start the app. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
 
 Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage free-tier usage.
 
