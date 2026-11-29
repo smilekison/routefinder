@@ -1,5 +1,7 @@
 # RouteFinder
 
+> Search-engine reliability, provider request budgeting and route-results UX optimisation pass.
+
 A modular flight-discovery and route-planning workspace built with Next.js 15, React 19 and TypeScript. RouteFinder compares the complete journey, not only the headline airfare.
 
 ## Core capabilities
