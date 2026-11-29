@@ -45,6 +45,6 @@ export const SEARCH_PROFILES: SearchProfileConfig[] = [
 ];
 
 export function resolveSearchProfile(value: unknown): SearchProfileConfig {
-  const requested = typeof value === "string" ? value : "economy";
-  return SEARCH_PROFILES.find((profile) => profile.id === requested) ?? SEARCH_PROFILES[0];
+  const requested = typeof value === "string" ? value : "balanced";
+  return SEARCH_PROFILES.find((profile) => profile.id === requested) ?? SEARCH_PROFILES[1];
 }
