@@ -31,8 +31,9 @@ describe("aviation reference directories", () => {
     expect(new Set(codes).size).toBe(codes.length);
     expect(codes.every(code => /^[A-Z]{3}$/.test(code))).toBe(true);
     expect(getAirport("KTM")?.name).toContain("Tribhuvan");
-    expect(findAirports("Pokhara")[0]?.code).toBe("PKR");
-    expect(searchAirportDirectory({ country: "Nepal", limit: 100 }).airports.map(airport => airport.code)).toEqual(expect.arrayContaining(["KTM", "PKR", "BWA"]));
+    expect(findAirports("Pokhara").map(airport => airport.code)).toEqual(expect.arrayContaining(["PHH", "PKR"]));
+    expect(findAirports("Pokhara")[0]?.code).toBe("PHH");
+    expect(searchAirportDirectory({ country: "Nepal", limit: 100 }).airports.map(airport => airport.code)).toEqual(expect.arrayContaining(["KTM", "PHH", "PKR", "BWA"]));
   });
 
   it("limits country airport lookups and supports accent-insensitive city search", () => {
