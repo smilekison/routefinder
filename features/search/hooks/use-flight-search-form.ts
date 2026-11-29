@@ -15,10 +15,7 @@ export function useFlightSearchForm() {
  const [departureDate,setDepartureDate] = useState(addDays(today,45));
  const [returnDate,setReturnDate] = useState(addDays(today,52));
  const [tripType,setTripType] = useState<SearchRequest["tripType"]>("one_way");
- const [multiCityLegs,setMultiCityLegs] = useState<MultiCityLeg[]>([
-  {origin:"KTM",destination:"PLQ",departureDate:addDays(today,45)},
-  {origin:"PLQ",destination:"KTM",departureDate:addDays(today,52)}
- ]);
+ const [multiCityLegs,setMultiCityLegs] = useState<MultiCityLeg[]>([]);
  const [originCountry,setOriginCountry] = useState("");
  const [destinationCountry,setDestinationCountry] = useState("");
  const [destinationAirports,setDestinationAirports] = useState<string[]>([]);
@@ -35,6 +32,18 @@ export function useFlightSearchForm() {
  const [airlinesExclude,setAirlinesExclude] = useState("");
  const [error,setError] = useState("");
 
+ function changeTripType(next: SearchRequest["tripType"]) {
+  if (next === "multi_city" && multiCityLegs.length === 0) {
+   const origin = origins[0] || "KTM";
+   const arrival = destination || "PLQ";
+   const secondDate = returnDate >= departureDate ? returnDate : addDays(departureDate,7);
+   setMultiCityLegs([
+    { origin, destination: arrival, departureDate },
+    { origin: arrival, destination: origin, departureDate: secondDate }
+   ]);
+  }
+  setTripType(next);
+ }
  function chooseOriginCountry(country: string) {
   setOriginCountry(country);
   if (country) setOrigins(findAirportsByCountry(country,5).map(airport => airport.code));
@@ -101,5 +110,5 @@ export function useFlightSearchForm() {
   sessionStorage.setItem(ROUTE_SEARCH_STORAGE_KEY,JSON.stringify(request));
   router.push("/results");
  }
- return { state: { origins,destination,departureDate,returnDate,tripType,multiCityLegs,originCountry,destinationCountry,destinationAirports,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType,setMultiCityLegs,updateLeg,addLeg,removeLeg,setOriginCountry,chooseOriginCountry,chooseDestinationCountry,setDestinationAirports,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
+ return { state: { origins,destination,departureDate,returnDate,tripType,multiCityLegs,originCountry,destinationCountry,destinationAirports,adults,checkedBags,carryOnBags,cabinClass,maxStops,currency,allowSelfTransfer,maxPrice,minConnectionHours,airlinesInclude,airlinesExclude,error,today }, actions: { setOrigins,setDestination,setDepartureDate,setReturnDate,setTripType:changeTripType,setMultiCityLegs,updateLeg,addLeg,removeLeg,setOriginCountry,chooseOriginCountry,chooseDestinationCountry,setDestinationAirports,setAdults,setCheckedBags,setCarryOnBags,setCabinClass,setMaxStops,setCurrency,setAllowSelfTransfer,setMaxPrice,setMinConnectionHours,setAirlinesInclude,setAirlinesExclude,submit } };
 }
