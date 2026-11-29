@@ -1,3 +1,5 @@
+import { ZodError } from "zod";
+
 export class HttpRequestError extends Error {
   constructor(message: string, readonly status = 400) {
     super(message);
@@ -70,13 +72,18 @@ export async function readJsonBody<T = unknown>(request: Request, maxBytes = 20_
   }
 }
 
+/**
+ * Keep client validation errors distinct from provider failures and unexpected
+ * server faults. Never return provider/internal exception messages to clients.
+ */
 export function safeApiError(error: unknown, fallback: string): { error: string; status: number } {
   if (error instanceof HttpRequestError) return { error: error.message, status: error.status };
+  if (error instanceof ZodError) return { error: fallback, status: 400 };
   if (error && typeof error === "object" && "status" in error) {
     const status = Number((error as { status: unknown }).status);
     if (Number.isInteger(status) && status >= 400 && status < 600) {
       return { error: fallback, status: status === 429 ? 429 : 502 };
     }
   }
-  return { error: fallback, status: 400 };
+  return { error: fallback, status: 500 };
 }
