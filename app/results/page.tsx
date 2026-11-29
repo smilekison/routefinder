@@ -47,7 +47,6 @@ export default function ResultsPage() {
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
   <section className="filter-panel">
-   <div className="field"><label htmlFor="sort-routes">SORT BY</label><select id="sort-routes" value={sort} onChange={event => setSort(event.target.value as SortMode)}><option value="CHEAPEST">Lowest price</option><option value="FASTEST">Shortest journey</option><option value="BALANCED">Best balance</option></select></div>
    <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="max-hours">MAX DURATION · HOURS</label><input id="max-hours" type="number" min="1" value={maxHours} onChange={event => setMaxHours(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="risk-filter">CONNECTION RISK</label><select id="risk-filter" value={risk} onChange={event => setRisk(event.target.value)}><option value="all">All risk levels</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div>
