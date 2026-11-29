@@ -20,6 +20,7 @@ export function ResultsWorkspace() {
  const [routes,setRoutes] = useState<RouteOption[]>([]);
  const [notice,setNotice] = useState("Preparing your route search…");
  const [provider,setProvider] = useState("");
+ const [meta,setMeta] = useState<Record<string, unknown>>({});
  const [sort,setSort] = useState<SortMode>("CHEAPEST");
  const [loading,setLoading] = useState(true);
  const [error,setError] = useState("");
@@ -38,7 +39,7 @@ export function ResultsWorkspace() {
    setHasSearch(true);
    const request = JSON.parse(raw) as SearchRequest;
    const response = await requestFlightSearch(request);
-   setRoutes(response.routes ?? []); setProvider(response.provider ?? ""); setNotice(response.notice ?? "Search complete.");
+   setRoutes(response.routes ?? []); setProvider(response.provider ?? ""); setNotice(response.notice ?? "Search complete."); setMeta(response.meta ?? {});
   } catch (cause) {
    setError(cause instanceof Error ? cause.message : "Search failed. Please try again.");
    setNotice("");
@@ -53,6 +54,7 @@ export function ResultsWorkspace() {
   <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
+  {provider === "ignav" && Boolean(meta.hubDiscovery) && <div className="notice"><strong>Automatic hub discovery</strong><div className="small muted">Geographic search across {(meta.hubDiscovery as { maxHubsPerOrigin: number }).maxHubsPerOrigin} candidate hubs per departure airport. {(meta.hubDiscovery as { origins: Array<{ origin: string; searched: string[]; firstLegMatches: string[]; connectedHubs: string[]; failedHubs: string[] }> }).origins.map(item => item.origin + ": searched " + item.searched.length + ", flight matches " + item.firstLegMatches.length + ", viable hubs " + item.connectedHubs.length + (item.failedHubs.length ? ", provider errors " + item.failedHubs.length : "")).join(" · ")}</div><details><summary className="text-link">Show searched hub airports</summary><div className="small muted">{(meta.hubDiscovery as { origins: Array<{ origin: string; searched: string[]; connectedHubs: string[] }> }).origins.map(item => item.origin + ": " + item.searched.join(", ") + (item.connectedHubs.length ? " · viable: " + item.connectedHubs.join(", ") : "")).join(" | ")}</div></details></div>}
   {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
   <RouteInsightStrip insights={insights}/>
   <section className="filter-panel">
