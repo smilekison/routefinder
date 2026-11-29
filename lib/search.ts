@@ -199,7 +199,8 @@ export async function runSearch(input: unknown) {
   const routes = destinations.flatMap(destination => demoRoutes({ ...request, destination, destinationAirports: undefined }));
   return { provider: "demo", routes: rankRoutes(routes), notice: "Demo mode: these sample itineraries help you explore the product. They are not live fares, availability or bookable offers.", meta: { destinationAirports: destinations } };
  }
- const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, 8);
+ const profile = getServerSearchProfile();
+ const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, profile.destinationFanout);
  if (provider === "ignav") {
   const hubLimit = destinations.length > 1 ? Math.min(profile.maxHubs, configuredHubLimit()) : configuredHubLimit();
   const destinationResults = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, item => searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit));
