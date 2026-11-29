@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { useDebouncedValue } from "@/features/shared/hooks/use-debounced-value";
 import { findCommonAirports } from "@/features/search/lib/common-airports";
+import { formatAirport } from "@/features/search/lib/airport-directory";
 import type { Airport } from "@/lib/types";
 export function AirportAutocomplete({label,value,onChange}:{label:string;value:string;onChange:(v:string)=>void}) {
  const listId = useId();
@@ -44,6 +45,6 @@ export function AirportAutocomplete({label,value,onChange}:{label:string;value:s
   <label>{label}</label>
   <input role="combobox" aria-autocomplete="list" aria-expanded={open && items.length>0} aria-controls={listId} aria-activedescendant={open && items[activeIndex] ? listId+"-"+items[activeIndex].code : undefined} value={query} onChange={event => { const next = event.target.value.toUpperCase(); setQuery(next); onChange(next); setOpen(true); }} onKeyDown={handleKeyDown} onFocus={() => setOpen(true)} onBlur={() => window.setTimeout(() => setOpen(false),120)} placeholder="Search city or airport" autoComplete="off"/>
   {open && (items.length>0 || loading) && <div className="airport-options" id={listId} role="listbox">{loading && <div className="airport-option muted">Checking live airport data…</div>}{items.map((airport,index) => <button type="button" role="option" id={listId+"-"+airport.code} aria-selected={index===activeIndex} className={"airport-option"+(index===activeIndex?" active":"")} key={airport.code} onMouseEnter={() => setActiveIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => selectAirport(airport)}><b>{airport.code}</b><span>{airport.city}, {airport.country}<small>{airport.name}</small></span></button>)}</div>}
-  <small className="field-hint">{value.length===3 && /^[A-Z]{3}$/.test(value) ? "Selected airport code: "+value : "Choose a suggested airport or enter its three-letter IATA code."}</small>
+  <small className="field-hint">{value.length===3 && /^[A-Z]{3}$/.test(value) ? "Selected airport code: "+value : "{formatAirport(value)}"}</small>
  </div>;
 }
