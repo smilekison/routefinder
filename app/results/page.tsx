@@ -13,6 +13,7 @@ import { ProviderDisclaimer } from "@/features/results/components/provider-discl
 import { ResultsToolbar } from "@/features/results/components/results-toolbar";
 import { downloadRoutesCsv } from "@/features/results/lib/export-csv";
 import { saveRoute } from "@/features/saved/lib/saved-routes";
+import { InlineAlert } from "@/features/shared/components/inline-alert";
 export default function ResultsPage() {
  const [routes,setRoutes] = useState<RouteOption[]>([]);
  const [notice,setNotice] = useState("Preparing your route search…");
@@ -26,6 +27,7 @@ export default function ResultsPage() {
  const [includeSelf,setIncludeSelf] = useState(true);
  const [carrier,setCarrier] = useState("all");
  const [hasSearch,setHasSearch] = useState(false);
+ const [savedMessage,setSavedMessage] = useState("");
  async function load() {
   const raw = sessionStorage.getItem(ROUTE_SEARCH_STORAGE_KEY);
   if (!raw) { setHasSearch(false); setNotice("No saved search was found. Start by creating a new search."); setLoading(false); return; }
@@ -40,10 +42,11 @@ export default function ResultsPage() {
  useEffect(() => { void load(); }, []);
  const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
- function handleSave(route: RouteOption) { saveRoute(route); window.alert("Journey saved on this device."); }
+ function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <Shell>
   <PageHeading eyebrow="ROUTE EXPLORER" title="Your route options" description="Compare total journey cost, travel time, data quality and separate-ticket connection risk."/>
   <div className="results-top-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><ResultsToolbar sort={sort} onSortChange={setSort} count={visible.length} onExport={() => downloadRoutesCsv(visible)} disabled={!visible.length}/></div>
+  {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
   <section className="filter-panel">
