@@ -115,10 +115,38 @@ tests/
 
 
 
-## Setup
-Node.js 20.9+. Copy .env.example to .env.local. The application starts in demo mode without credentials so you can try the complete search and comparison workflow immediately. The overview also includes a one-click sample round-trip search that explicitly selects demo data even when live provider credentials are configured. Demo routes and prices are illustrative only. For live fares, create an Ignav account at https://ignav.com/signup and add IGNAV_API_KEY to the server environment. The first 1,000 successful requests are free; published pricing after that is $2 per 1,000 successful requests. Run `npm install`, then `npm run dev` to start the app. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
+## Environment variables
 
-Set ROUTEFINDER_HUBS to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage free-tier usage.
+No environment variables are compulsory for the first run. RouteFinder starts in demo mode without API credentials.
+
+For live flight data, configure **one** provider:
+
+| Variable | Required when | Purpose |
+|---|---|---|
+| `IGNAV_API_KEY` | Using Ignav | Ignav API key. This alone enables Ignav live search. |
+| `AMADEUS_CLIENT_ID` | Using Amadeus | Amadeus API client ID; must be set with the secret below. |
+| `AMADEUS_CLIENT_SECRET` | Using Amadeus | Amadeus API client secret; must be set with the client ID above. |
+| `IGNAV_MARKET` | Never | Optional Ignav market override. Defaults from currency (EUR=LT, GBP=GB, USD=US). |
+| `AMADEUS_BASE_URL` | Never | Optional Amadeus endpoint. Defaults to the test API at `https://test.api.amadeus.com`. |
+| `ROUTEFINDER_HUBS` | Never | Optional comma-separated self-transfer hub list. Defaults to `IST,DOH,DXB`. |
+| `ENABLE_DEMO_RESULTS` | Never | Optional demo fallback switch. Defaults to enabled unless explicitly set to `false`. |
+
+Do not configure both providers unless you intentionally want Ignav to take precedence: the current search service selects Ignav first, then Amadeus. Keep credentials server-side; never prefix them with `NEXT_PUBLIC_`.
+
+## Setup
+
+1. Install Node.js 20.9 or newer.
+2. Copy `.env.example` to `.env.local`.
+3. For demo mode, leave provider credentials blank. No further configuration is needed.
+4. For live fares, either add `IGNAV_API_KEY`, or add both `AMADEUS_CLIENT_ID` and `AMADEUS_CLIENT_SECRET`.
+5. Install dependencies with `npm install`.
+6. Start the app with `npm run dev`.
+
+The overview includes a one-click sample round-trip search that explicitly selects demo data even when live provider credentials are configured. Demo routes and prices are illustrative only; they are not live fares, availability or bookable offers.
+
+For Ignav, create an account at https://ignav.com/signup. The first 1,000 successful requests are free; check the provider's current pricing before production use. Run `npm run check` to execute the type check, unit tests and production build in sequence. The GitHub Actions workflow runs on pushes and pull requests and can also be started manually from the Actions tab.
+
+Set `ROUTEFINDER_HUBS` to control self-transfer searches. Each configured hub can use up to three one-way searches per origin (one first-leg search and up to two onward-date searches). Reduce this list to manage provider usage.
 
 ## API
 - POST /api/search — direct fares and optional hub combinations.
