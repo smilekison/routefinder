@@ -2,13 +2,15 @@
 import { useEffect, useState } from "react";
 import { AirportAutocomplete } from "./airport-autocomplete";
 import { useFlightSearchForm } from "@/features/search/hooks/use-flight-search-form";
-import { AIRPORT_SEED_COUNTRIES, formatAirportLabel } from "@/features/search/lib/airport-seed";
+import { AIRPORT_SEED_COUNTRIES } from "@/features/search/lib/airport-seed";
+import { useAirportLabels } from "@/features/search/hooks/use-airport-labels";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 import { TooltipNote } from "@/features/shared/components/tooltip-note";
 
 export function SearchForm() {
  const { state:s, actions:a } = useFlightSearchForm();
  const [airportCountries,setAirportCountries] = useState<string[]>(AIRPORT_SEED_COUNTRIES);
+ const airportLabel = useAirportLabels([...s.origins, ...s.destinationAirports]);
  useEffect(() => {
   const controller = new AbortController();
   fetch("/api/airports?mode=directory&limit=1",{signal:controller.signal})
