@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Compass, ShieldCheck, Sparkles } from "lucide-react";
-import { Shell } from "@/components/Shell";
+import { Shell } from "@/features/shared/components/app-shell";
 import { PageHeading } from "@/features/shared/components/page-heading";
 import { FeatureGrid } from "@/features/shared/components/feature-grid";
 import { MetricCard } from "@/features/shared/components/metric-card";
