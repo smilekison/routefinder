@@ -12,13 +12,27 @@ function legsFromRoute(route: RouteOption): SearchLeg[] {
   if (!segments.length) return [];
 
   if (route.tripType === "round_trip") {
+    if (segments.length < 2) return [];
+    let turnaroundIndex = 0;
+    let longestLayover = -1;
+    for (let index = 0; index < segments.length - 1; index += 1) {
+      const arrival = Date.parse(segments[index].arrival);
+      const departure = Date.parse(segments[index + 1].departure);
+      const layover = Number.isFinite(arrival) && Number.isFinite(departure) ? departure - arrival : -1;
+      if (layover > longestLayover) {
+        longestLayover = layover;
+        turnaroundIndex = index;
+      }
+    }
     const outbound = segments[0];
-    const inbound = [...segments].reverse().find(segment => segment.to === outbound.from);
-    if (!inbound) return [];
+    const destination = segments[turnaroundIndex]?.to;
+    const returnDate = dateOnly(segments[turnaroundIndex + 1]?.departure ?? "");
+    const outboundDate = dateOnly(outbound.departure);
+    if (!destination || !outboundDate || !returnDate) return [];
     return [
-      { origin: outbound.from, destination: inbound.from, date: dateOnly(outbound.departure) },
-      { origin: inbound.from, destination: outbound.from, date: dateOnly(inbound.departure) }
-    ].filter(leg => Boolean(leg.date));
+      { origin: outbound.from, destination, date: outboundDate },
+      { origin: destination, destination: outbound.from, date: returnDate }
+    ];
   }
 
   if (route.tripType === "multi_city") {
