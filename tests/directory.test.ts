@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AIRLINE_DIRECTORY, AIRLINE_COUNTRIES, findAirlines, getAirline } from "../features/directory/lib/airline-directory";
-import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport, mergeAirportResults, searchAirportDirectory } from "../features/search/lib/airport-directory";
+import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport, mergeAirportResults, searchAirportDirectory, findNearbyAirports } from "../features/search/lib/airport-directory";
 
 describe("aviation reference directories", () => {
   it("keeps unique valid airline IATA and ICAO identifiers", () => {
@@ -77,5 +77,19 @@ describe("server-side airport directory pagination", () => {
     expect(searchAirportDirectory({ query: "KTM" }).airports[0]?.code).toBe("KTM");
     expect(searchAirportDirectory({ country: "Nepal" }).airports.every(airport => airport.country === "Nepal")).toBe(true);
     expect(searchAirportDirectory({ query: "Klaipeda" }).airports.some(airport => airport.code === "PLQ")).toBe(true);
+  });
+});
+
+describe("nearby airport alternatives", () => {
+  it("returns nearby scheduled-service airports ordered by geographic distance", () => {
+    const nearby = findNearbyAirports("KTM", 300, 6);
+    expect(nearby.length).toBeGreaterThan(0);
+    expect(nearby.some(airport => airport.code === "KTM")).toBe(false);
+    expect(nearby.every(airport => airport.distanceKm <= 300)).toBe(true);
+    expect(nearby.map(airport => airport.distanceKm)).toEqual([...nearby.map(airport => airport.distanceKm)].sort((a, b) => a - b));
+  });
+
+  it("returns no nearby suggestions for unknown airports or invalid coordinates", () => {
+    expect(findNearbyAirports("ZZZ")).toEqual([]);
   });
 });
