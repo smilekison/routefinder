@@ -1,8 +1,17 @@
 # RouteFinder
 
-A modular Next.js + TypeScript flight-route comparison workspace. It is designed to compare complete journeys rather than headline airfare alone: multiple origin airports, flight offers, baggage estimates, self-transfer risk, ground legs and total-cost ranking.
+RouteFinder is a modular Next.js + TypeScript workspace for comparing complete flight journeys rather than headline airfare alone.
 
-> This repository is an initial product foundation. Demo routes are illustrative and must never be represented as bookable fares. Live flight inventory, baggage rules, ground fares and transit requirements must be verified with their providers before purchase.
+## Included in this initial repository
+
+- Overview, search, results, saved-routes placeholder and provider-settings pages.
+- Validated server-side search endpoint.
+- Amadeus Self-Service flight-offer adapter using server-side OAuth credentials.
+- Explicitly labelled demo route scenarios when `ENABLE_DEMO_RESULTS=true`.
+- Provisional checked-baggage cost estimation, route ranking and self-transfer risk helper.
+- Indicative ground-transfer suggestions for selected Baltic routes.
+- Unit tests for pricing, ranking and connection-risk logic.
+- GitHub Actions CI for TypeScript checks, unit tests and Next.js production build.
 
 ## Run locally
 
@@ -10,20 +19,23 @@ A modular Next.js + TypeScript flight-route comparison workspace. It is designed
 2. Copy `.env.example` to `.env.local`.
 3. Run `npm install`.
 4. Run `npm test`.
-5. Run `npm run dev` and open http://localhost:3000.
+5. Run `npm run lint`.
+6. Run `npm run dev` and open http://localhost:3000.
 
-## Environment
+Without Amadeus credentials, the demo route scenarios are enabled by default in `.env.example`. They are illustrative only, not current fares, availability or bookable itineraries.
 
-See `.env.example`. Keep API credentials server-side; never commit `.env.local` or provider secrets.
+## Live flight provider
 
-## Current capabilities
+Set `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET` and optionally `AMADEUS_BASE_URL` in the server environment. Start with the Amadeus test environment. Never expose credentials through `NEXT_PUBLIC_*` variables or commit `.env.local`.
 
-- Search, results, saved-routes placeholder and provider-settings pages.
-- Server-side Amadeus flight-offer adapter and explicitly labelled demo data.
-- Provisional checked-baggage pricing, route ranking and self-transfer risk estimation.
-- Indicative ground-transfer links for selected Baltic routes.
-- Unit tests for pricing, ranking and connection-risk logic.
+## Important limitations
 
-## Known limitations
+This is an initial working foundation, not a production-complete metasearch engine. The current Amadeus adapter searches the supplied origin airports directly to the destination; it does not yet discover and combine arbitrary third-country flight legs or construct independent-ticket itineraries. The baggage charge is a clearly labelled provisional estimate because the provider response does not confirm baggage allowance. Ground fares are indicative, not live inventory. Transit-visa rules are not evaluated.
 
-Amadeus flight offers do not reliably confirm checked-bag allowance, separate-ticket protection, transit-visa eligibility, airport-change requirements or bookability as represented. The current ground fares are indicative only. Additional commercial flight and ground inventory providers, fare-rule normalisation, persistence, rate limiting, monitoring and authoritative transit-requirements data are required before production use.
+Before public production use, implement additional licensed flight-inventory providers, multi-leg graph search and itinerary validation, airline-specific baggage/fare-rule lookup, ground transport inventory, authoritative transit-requirements data, persistent saved searches, authentication, rate limiting, caching, observability and booking-provider deep links.
+
+## Security
+
+- Provider secrets are read only on the server.
+- `.env.local` and local environment files are excluded from Git.
+- Do not add API credentials, tokens, or personal travel documents to issues or commits.
