@@ -13,6 +13,8 @@ import { ProviderDisclaimer } from "@/features/results/components/provider-discl
 import { ResultsToolbar } from "@/features/results/components/results-toolbar";
 import { downloadRoutesCsv } from "@/features/results/lib/export-csv";
 import { saveRoute } from "@/features/saved/lib/saved-routes";
+import { getRouteInsights } from "@/features/results/lib/route-insights";
+import { RouteInsightStrip } from "@/features/results/components/route-insight-strip";
 import { InlineAlert } from "@/features/shared/components/inline-alert";
 export default function ResultsPage() {
  const [routes,setRoutes] = useState<RouteOption[]>([]);
@@ -42,6 +44,7 @@ export default function ResultsPage() {
  useEffect(() => { void load(); }, []);
  const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
  const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
+ const insights = useMemo(() => getRouteInsights(visible),[visible]);
  function handleSave(route: RouteOption) { saveRoute(route); setSavedMessage(route.label + " saved to your journeys on this device."); }
  return <Shell>
   <PageHeading eyebrow="ROUTE EXPLORER" title="Your route options" description="Compare total journey cost, travel time, data quality and separate-ticket connection risk."/>
@@ -49,6 +52,7 @@ export default function ResultsPage() {
   {savedMessage && <InlineAlert tone="success">{savedMessage} <button className="text-link" onClick={() => setSavedMessage("")}>Dismiss</button></InlineAlert>}
   {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
   {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
+  <RouteInsightStrip insights={insights}/>
   <section className="filter-panel">
    <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
    <div className="field"><label htmlFor="max-hours">MAX DURATION · HOURS</label><input id="max-hours" type="number" min="1" value={maxHours} onChange={event => setMaxHours(event.target.value)} placeholder="Any"/></div>
