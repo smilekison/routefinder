@@ -7,6 +7,7 @@ import { RouteStats } from "@/features/results/components/route-stats";
 import { RouteCostBreakdown } from "@/features/results/components/route-cost-breakdown";
 import { formatAirport } from "@/features/search/lib/airport-directory";
 import { buildGoogleFlightsUrl } from "@/features/results/lib/google-flights-link";
+import { getPricePresentation } from "@/features/results/lib/price-presentation";
 export function RouteCard({ route, index, onSave }: { route: RouteOption; index: number; onSave: (route: RouteOption) => void }) {
  const [links,setLinks] = useState<BookingLink[]>([]);
  const [busy,setBusy] = useState(false);
@@ -15,6 +16,7 @@ export function RouteCard({ route, index, onSave }: { route: RouteOption; index:
  const [bookingError,setBookingError] = useState("");
  const freshness = freshnessLabel(route.observedAt);
  const googleFlightsUrl = buildGoogleFlightsUrl(route);
+ const pricePresentation = getPricePresentation(route);
  const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);
  async function findBookingOptions() {
   if (!bookingIds.length) return;
@@ -31,7 +33,7 @@ export function RouteCard({ route, index, onSave }: { route: RouteOption; index:
   finally { setBusy(false); }
  }
  return <article className="route-card">
-  <div className="route-card-top"><div><span className="pill">OPTION {String(index + 1).padStart(2,"0")} · {route.dataQuality}</span> <span className={"pill risk-" + route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer && <span className="pill">SEPARATE TICKETS</span>}<h3>{route.segments.length ? formatAirport(route.segments[0].from) + " → " + formatAirport(route.segments.at(-1)!.to) : route.label}</h3><div className="muted small route-via">{[...new Set(route.segments.slice(0,-1).map(segment => segment.to))].map(code => formatAirport(code)).join(" · ")}</div><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {freshness.label}</div></div><div className="price-block"><small className="muted">ESTIMATED JOURNEY TOTAL</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div><small className="muted">Fare and known cost components</small></div></div>
+  <div className="route-card-top"><div><span className="pill">OPTION {String(index + 1).padStart(2,"0")} · {route.dataQuality}</span> <span className={"pill risk-" + route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer && <span className="pill">SEPARATE TICKETS</span>}<h3>{route.segments.length ? formatAirport(route.segments[0].from) + " → " + formatAirport(route.segments.at(-1)!.to) : route.label}</h3><div className="muted small route-via">{[...new Set(route.segments.slice(0,-1).map(segment => segment.to))].map(code => formatAirport(code)).join(" · ")}</div><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {freshness.label}</div></div><div className={"price-block price-"+pricePresentation.tone}><small className="muted">{pricePresentation.label.toUpperCase()}</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div><small className="muted">{pricePresentation.detail}</small></div></div>
   <div className="route-actions"><button className="btn secondary" onClick={() => onSave(route)}>☆ Save journey</button>{googleFlightsUrl && <a className="btn secondary" href={googleFlightsUrl} target="_blank" rel="noopener noreferrer">{route.tripType === "multi_city" ? "Open first leg on Google Flights ↗" : "Compare on Google Flights ↗"}</a>}<button className="btn secondary" aria-expanded={detailsOpen} onClick={() => setDetailsOpen(value => !value)}>{detailsOpen ? "Hide details" : "Journey details"}</button>{bookingIds.length > 0 && <button className="btn" disabled={busy} onClick={findBookingOptions}>{busy ? "Loading sellers…" : "Find booking options ↗"}</button>}</div>
   {detailsOpen && <div className="route-detail-panel"><RouteStats route={route}/><RouteCostBreakdown route={route}/><div className="timeline">{route.segments.map((segment,segmentIndex) => <div className="timeline-segment" key={segmentIndex}><div className="timeline-dot"/><b>{formatAirport(segment.from)} → {formatAirport(segment.to)}</b><div className="muted small">{segment.carrier} {segment.flightNumber ?? ""}</div><div className="small">{new Date(segment.departure).toLocaleString()} – {new Date(segment.arrival).toLocaleString()}</div>{segment.baggageIncluded === null ? <div className="muted small">Baggage inclusion not confirmed</div> : <div className="muted small">{segment.baggageIncluded ? "Baggage included" : "Baggage not included"}</div>}</div>)}</div>{route.warnings.map(warning => <p className="warning-text" key={warning}>ⓘ {warning}</p>)}{route.sources.length > 0 && <p className="muted small">Sources: {route.sources.join(" · ")}</p>}</div>}
   {bookingError && <div className="error-panel" role="alert">{bookingError}</div>}
