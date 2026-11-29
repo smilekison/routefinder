@@ -12,6 +12,7 @@ export function SearchSummary({ request }: { request: SearchRequest }) {
   <span className="summary-arrow">→</span>
   <div><span>TO</span><strong>{destinations.map(formatAirport).join(" · ")}</strong></div>
   <div><span>DEPARTURE</span><strong>{request.departureDate}</strong></div>
+  {request.tripType==="round_trip" && request.returnDate && <div><span>RETURN</span><strong>{request.returnDate}</strong></div>}
   <div><span>TRAVELLERS</span><strong>{request.adults} adult{request.adults===1?"":"s"}</strong></div>
  </div>;
 }
