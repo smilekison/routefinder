@@ -9,6 +9,7 @@ import { composeRouteGraph } from "./engine/route-graph";
 import { composeMultiCityItineraries } from "./engine/multi-city";
 import { selectHubCandidates } from "./engine/hub-discovery";
 import { getServerSearchProfile } from "@/features/search/lib/search-profile";
+import { createProviderRequestBudget, type ProviderRequestBudget } from "./engine/provider-request-budget";
 
 const DEFAULT_MAX_HUBS = 30;
 function dateOffset(date: string, days: number) {
@@ -36,12 +37,13 @@ async function mapWithConcurrency<T, R>(items: T[], limit: number, worker: (item
  return results;
 }
 
-type HubOutcome = { hub: string; firstLegCount: number; combinations: number; failed: boolean };
+type HubOutcome = { hub: string; firstLegCount: number; combinations: number; failed: boolean; skipped?: boolean };
 type HubSearchResult = { routes: RouteOption[]; firstLegRoutes: RouteOption[]; finalLegRoutes: RouteOption[]; outcome: HubOutcome };
-type HubOriginSummary = { origin: string; candidates: string[]; searched: string[]; firstLegMatches: string[]; connectedHubs: string[]; failedHubs: string[]; combinations: number; multiHopCombinations: number };
+type HubOriginSummary = { origin: string; candidates: string[]; searched: string[]; firstLegMatches: string[]; connectedHubs: string[]; failedHubs: string[]; budgetSkippedHubs: string[]; combinations: number; multiHopCombinations: number };
 type HubDiscoverySummary = { strategy: string; maxHubsPerOrigin: number; preferredHubs: string[]; origins: HubOriginSummary[] };
 
-async function searchThroughHub(origin: string, hub: string, request: SearchRequest): Promise<HubSearchResult> {
+async function searchThroughHub(origin: string, hub: string, request: SearchRequest, budget: ProviderRequestBudget): Promise<HubSearchResult> {
+ if (!budget.tryReserve()) return { routes: [], firstLegRoutes: [], finalLegRoutes: [], outcome: { hub, firstLegCount: 0, combinations: 0, failed: false, skipped: true } };
  let firstLeg: RouteOption[] = [];
  let failed = false;
  try {
@@ -60,11 +62,12 @@ async function searchThroughHub(origin: string, hub: string, request: SearchRequ
  }
  const datesToCheck = [...arrivalDates].slice(0, 2);
  const onwardResults = await mapWithConcurrency(datesToCheck, 2, async date => {
+  if (!budget.tryReserve()) return { routes: [] as RouteOption[], failed: false, skipped: true };
   try {
-   return { routes: await searchIgnavLeg(hub, request.destination, date, request), failed: false };
+   return { routes: await searchIgnavLeg(hub, request.destination, date, request), failed: false, skipped: false };
   } catch {
    failed = true;
-   return { routes: [] as RouteOption[], failed: true };
+   return { routes: [] as RouteOption[], failed: true, skipped: false };
   }
  });
  const combinations: RouteOption[] = [];
@@ -76,7 +79,7 @@ async function searchThroughHub(origin: string, hub: string, request: SearchRequ
 }
 
 /** Search a small, geographically selected inter-hub edge set, then compose valid three-flight paths. */
-async function searchTwoHubPaths(origin: string, destination: string, request: SearchRequest, hubResults: HubSearchResult[], preferences: string[]): Promise<RouteOption[]> {
+async function searchTwoHubPaths(origin: string, destination: string, request: SearchRequest, hubResults: HubSearchResult[], preferences: string[], budget: ProviderRequestBudget): Promise<RouteOption[]> {
  const firstHubs = hubResults.filter(result => result.firstLegRoutes.length > 0).slice(0, 3);
  const finalHubs = selectHubCandidates(destination, origin, preferences, 3);
  if (!firstHubs.length || !finalHubs.length) return [];
@@ -91,7 +94,9 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
   }
   return [...dateCandidates].slice(0, 2).map(date => ({ firstHub: first.outcome.hub, finalHub: final, date }));
  }));
- const boundedTasks = tasks.slice(0, 8);\n const middleResults = await mapWithConcurrency(boundedTasks, 4, async task => {
+ const boundedTasks = tasks.slice(0, 8);
+ const middleResults = await mapWithConcurrency(boundedTasks, 4, async task => {
+  if (!budget.tryReserve()) return { ...task, routes: [] as RouteOption[] };
   try { return { ...task, routes: await searchIgnavLeg(task.firstHub, task.finalHub, task.date, request) }; }
   catch { return { ...task, routes: [] as RouteOption[] }; }
  });
@@ -104,7 +109,9 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
   const day = arrival.slice(0, 10);
   for (const date of [day, dateOffset(day, 1)]) finalTaskMap.set(result.finalHub + "|" + date, { hub: result.finalHub, date });
  }
- const finalTasks = [...finalTaskMap.values()].slice(0, 12);\n const finalResults = await mapWithConcurrency(finalTasks, 4, async task => {
+ const finalTasks = [...finalTaskMap.values()].slice(0, 12);
+ const finalResults = await mapWithConcurrency(finalTasks, 4, async task => {
+  if (!budget.tryReserve()) return { ...task, routes: [] as RouteOption[] };
   try { return { ...task, routes: await searchIgnavLeg(task.hub, destination, task.date, request) }; }
   catch { return { ...task, routes: [] as RouteOption[] }; }
  });
@@ -116,8 +123,9 @@ async function searchTwoHubPaths(origin: string, destination: string, request: S
  });
 }
 
-async function searchOneDestination(request: SearchRequest, destination: string, discoverMultiHop: boolean, hubLimit: number) {
+async function searchOneDestination(request: SearchRequest, destination: string, discoverMultiHop: boolean, hubLimit: number, budget: ProviderRequestBudget) {
  const scoped: SearchRequest = { ...request, destination, destinationAirports: undefined };
+ if (!budget.tryReserve(scoped.origins.length)) throw new Error("Provider request budget exhausted before direct fares could be checked.");
  const direct = await searchIgnav(scoped);
  let oneHub: RouteOption[] = [];
  let multiHop: RouteOption[] = [];
@@ -128,22 +136,23 @@ async function searchOneDestination(request: SearchRequest, destination: string,
   const hubTasks = candidatesByOrigin.flatMap((item, originIndex) => item.candidates.map(hub => ({ origin: item.origin, originIndex, hub })));
   const searchedTasks = await mapWithConcurrency(hubTasks, 6, async task => ({
    originIndex: task.originIndex,
-   result: await searchThroughHub(task.origin, task.hub, scoped)
+   result: await searchThroughHub(task.origin, task.hub, scoped, budget)
   }));
   const originResults = await Promise.all(candidatesByOrigin.map(async (item, originIndex) => {
    const outcomes = searchedTasks.filter(task => task.originIndex === originIndex).map(task => task.result);
    const routes = outcomes.flatMap(result => result.routes);
    const graphRoutes = discoverMultiHop && originIndex === 0
-    ? await searchTwoHubPaths(item.origin, destination, scoped, outcomes, preferences)
+    ? await searchTwoHubPaths(item.origin, destination, scoped, outcomes, preferences, budget)
     : [];
    const searched = outcomes.map(result => result.outcome);
    return {
     routes, graphRoutes,
     summary: {
-     origin: item.origin, candidates: item.candidates, searched: searched.map(result => result.hub),
+     origin: item.origin, candidates: item.candidates, searched: searched.filter(result => !result.skipped).map(result => result.hub),
      firstLegMatches: searched.filter(result => result.firstLegCount > 0).map(result => result.hub),
      connectedHubs: searched.filter(result => result.combinations > 0).map(result => result.hub),
      failedHubs: searched.filter(result => result.failed).map(result => result.hub),
+     budgetSkippedHubs: searched.filter(result => result.skipped).map(result => result.hub),
      combinations: routes.length, multiHopCombinations: graphRoutes.length
     }
    };
@@ -160,27 +169,43 @@ async function searchOneDestination(request: SearchRequest, destination: string,
  return { direct, oneHub, multiHop, hubDiscovery };
 }
 
-async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amadeus" | "demo") {
+async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amadeus" | "demo", budget: ProviderRequestBudget) {
  const legs = request.multiCityLegs ?? [];
- const options = await mapWithConcurrency(legs, 3, async (leg: MultiCityLeg) => {
+ const results = await mapWithConcurrency(legs, 3, async (leg: MultiCityLeg) => {
   const legRequest: SearchRequest = {
    ...request, origins: [leg.origin], destination: leg.destination, departureDate: leg.departureDate,
    returnDate: undefined, tripType: "one_way", multiCityLegs: undefined, destinationAirports: undefined,
    allowSelfTransfer: false
   };
-  if (provider === "ignav") return searchIgnavLeg(leg.origin, leg.destination, leg.departureDate, legRequest);
-  if (provider === "amadeus") return searchAmadeus(legRequest);
-  return demoRoutes(legRequest);
+  if (provider !== "demo" && !budget.tryReserve()) return { routes: [] as RouteOption[], failed: true, skipped: true };
+  try {
+   const routes = provider === "ignav"
+    ? await searchIgnavLeg(leg.origin, leg.destination, leg.departureDate, legRequest)
+    : provider === "amadeus" ? await searchAmadeus(legRequest) : demoRoutes(legRequest);
+   return { routes, failed: false, skipped: false };
+  } catch {
+   return { routes: [] as RouteOption[], failed: true, skipped: false };
+  }
  });
+ const options = results.map(result => result.routes);
  const rankedOptions = options.map(items => rankRoutes(items).slice(0, 12));
  const routes = composeMultiCityItineraries(rankedOptions, request, 40);
+ const failedLegs = results.flatMap((result, index) => result.failed ? [index + 1] : []);
  return {
   provider,
   routes: rankRoutes(routes),
-  notice: provider === "demo"
+  notice: (provider === "demo"
    ? "Illustrative multi-city demo only. These are not live fares, availability or bookable offers."
-   : "Each multi-city leg is searched and priced independently. Confirm every flight and allow enough time between planned stops.",
-  meta: { multiCityLegCount: legs.length, legResults: options.map((items, index) => ({ leg: legs[index], resultCount: items.length })) }
+   : "Each multi-city leg is searched and priced independently. Confirm every flight and allow enough time between planned stops.") +
+   (failedLegs.length ? " Some flight legs could not be searched: " + failedLegs.join(", ") + ". Complete itineraries may be missing." : ""),
+  meta: {
+   multiCityLegCount: legs.length,
+   legResults: options.map((items, index) => ({ leg: legs[index], resultCount: items.length })),
+   failedLegs,
+   providerRequestsUsed: budget.used,
+   providerRequestsRemaining: budget.remaining,
+   providerRequestLimit: budget.limit
+  }
  };
 }
 
@@ -195,19 +220,20 @@ export async function runSearch(input: unknown) {
   notice: "Free external-search mode: no live fare provider is configured and no sample prices are shown. Use the Google Flights comparison link to check current fares directly. RouteFinder does not receive or verify those external prices.",
   meta: { externalSearchOnly: true, destinationAirports: request.destinationAirports ?? [request.destination] }
  };
- if (request.tripType === "multi_city") return searchMultiCity(request, provider);
+ const profile = getServerSearchProfile();
+ const budget = createProviderRequestBudget(profile.id);
+ if (request.tripType === "multi_city") return searchMultiCity(request, provider, budget);
  if (provider === "demo") {
   const destinations = request.destinationAirports?.length ? request.destinationAirports : [request.destination];
   const routes = destinations.flatMap(destination => demoRoutes({ ...request, destination, destinationAirports: undefined }));
   return { provider: "demo", routes: rankRoutes(routes), notice: "Demo mode: these sample itineraries help you explore the product. They are not live fares, availability or bookable offers.", meta: { destinationAirports: destinations } };
  }
- const profile = getServerSearchProfile();
  const destinations = [...new Set(request.destinationAirports?.length ? request.destinationAirports : [request.destination])].slice(0, profile.destinationFanout);
  if (provider === "ignav") {
   const hubLimit = destinations.length > 1 ? Math.min(profile.maxHubs, configuredHubLimit()) : configuredHubLimit();
   const destinationSettled = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, async item => {
    try {
-    return { destination: item.destination, result: await searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit) };
+    return { destination: item.destination, result: await searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit, budget) };
    } catch (error) {
     return { destination: item.destination, error: error instanceof Error ? error.message : "Provider search failed" };
    }
@@ -231,10 +257,11 @@ export async function runSearch(input: unknown) {
    notice: (destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
     : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
-   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit }
+   meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit }
   };
  }
  const destinationResults = await mapWithConcurrency(destinations, 3, async destination => {
+  if (!budget.tryReserve(request.origins.length)) return { destination, routes: [] as RouteOption[], failed: true };
   try { return { destination, routes: await searchAmadeus({ ...request, destination, destinationAirports: undefined }) }; }
   catch { return { destination, routes: [] as RouteOption[], failed: true }; }
  });
@@ -245,6 +272,6 @@ export async function runSearch(input: unknown) {
   provider: "amadeus",
   routes: rankRoutes(routes),
   notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
-  meta: { destinationAirports: destinations, failedDestinations }
+  meta: { destinationAirports: destinations, failedDestinations, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit }
  };
 }
