@@ -235,24 +235,29 @@ export async function runSearch(input: unknown) {
   const hubLimit = destinations.length > 1 ? Math.min(profile.maxHubs, configuredHubLimit()) : configuredHubLimit();
   const destinationSettled = await mapWithConcurrency(destinations.map((destination, index) => ({ destination, index })), 2, async item => {
    try {
-    return { destination: item.destination, result: await searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit, budget) };
+    return {
+     ok: true as const,
+     destination: item.destination,
+     result: await searchOneDestination(request, item.destination, profile.discoverMultiHop && item.index === 0, hubLimit, budget)
+    };
    } catch (error) {
-    return { destination: item.destination, error: error instanceof Error ? error.message : "Provider search failed" };
+    return {
+     ok: false as const,
+     destination: item.destination,
+     error: error instanceof Error ? error.message : "Provider search failed"
+    };
    }
   });
-  type DestinationOutcome = {
+  type DestinationSuccess = {
+   ok: true;
    destination: string;
-   result?: Awaited<ReturnType<typeof searchOneDestination>>;
-   error?: string;
+   result: Awaited<ReturnType<typeof searchOneDestination>>;
   };
-  const successfulDestinationResults = (destinationSettled as DestinationOutcome[]).filter(
-   (item): item is DestinationOutcome & { result: Awaited<ReturnType<typeof searchOneDestination>> } =>
-    item.result !== undefined
+  const successfulDestinationResults = destinationSettled.filter(
+   (item): item is DestinationSuccess => item.ok
   );
   const destinationResults = successfulDestinationResults.map(item => item.result);
-  const failedDestinations = (destinationSettled as DestinationOutcome[])
-   .filter(item => item.result === undefined)
-   .map(item => item.destination);
+  const failedDestinations = destinationSettled.filter(item => !item.ok).map(item => item.destination);
   if (!destinationResults.length && failedDestinations.length) throw new Error("All destination searches failed. Check provider status and try again.");
   const direct = destinationResults.flatMap(result => result.direct);
   const oneHub = destinationResults.flatMap(result => result.oneHub);
@@ -264,6 +269,8 @@ export async function runSearch(input: unknown) {
    if (!existing || route.totalCost < existing.totalCost) unique.set(signature, route);
   }
   const hubDiscovery = successfulDestinationResults.flatMap(item =>
+   item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []
+  );
    item.result.hubDiscovery ? [{ destination: item.destination, ...item.result.hubDiscovery }] : []
   );
   const skippedOrigins = [...new Set(destinationResults.flatMap(result => result.skippedOrigins))];
