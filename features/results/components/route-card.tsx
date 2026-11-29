@@ -5,11 +5,10 @@ import { formatDuration, formatMoney } from "@/lib/engine/format";
 import { freshnessLabel } from "@/lib/engine/freshness";
 import { RouteStats } from "@/features/results/components/route-stats";
 import { RouteCostBreakdown } from "@/features/results/components/route-cost-breakdown";
-import { useAirportLabels } from "@/features/search/hooks/use-airport-labels";
 import { buildGoogleFlightsUrl } from "@/features/results/lib/google-flights-link";
 import { getPricePresentation } from "@/features/results/lib/price-presentation";
 import { getOfficialAirlineLinks } from "@/features/results/lib/airline-links";
-export function RouteCard({ route, index, onSave }: { route: RouteOption; index: number; onSave: (route: RouteOption) => void }) {
+export function RouteCard({ route, index, onSave, airportLabel }: { route: RouteOption; index: number; onSave: (route: RouteOption) => void; airportLabel: (code: string) => string }) {
  const [links,setLinks] = useState<BookingLink[]>([]);
  const [busy,setBusy] = useState(false);
  const [detailsOpen,setDetailsOpen] = useState(false);
@@ -19,7 +18,6 @@ export function RouteCard({ route, index, onSave }: { route: RouteOption; index:
  const freshness = freshnessLabel(route.observedAt);
  const googleFlightsUrl = buildGoogleFlightsUrl(route);
  const pricePresentation = getPricePresentation(route);
- const airportLabel = useAirportLabels(route.segments.flatMap(segment => [segment.from, segment.to]));
  const airlineLinks = getOfficialAirlineLinks(route);
  const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);
  async function findBookingOptions() {
