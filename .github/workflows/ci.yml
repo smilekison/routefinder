@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: routefinder-ci-${{ github.workflow }}-${{ github.ref }}
@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate lockfile from manifest
+      - name: Regenerate complete npm lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install locked dependencies
@@ -44,3 +44,16 @@ jobs:
         run: npm run build
         env:
           ENABLE_DEMO_RESULTS: "true"
+
+      - name: Commit regenerated lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: sync npm lockfile with package manifest"
+          git push
