@@ -1,8 +1,59 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
-import {Shell} from "@/components/Shell";
-import type {RouteOption} from "@/lib/types";
-import {rankRoutes,type SortMode} from "@/lib/engine/optimizer";
-import {filterRoutes} from "@/lib/engine/filters";
-import {RouteCard} from "@/components/RouteCard";
-export default function Results(){const[routes,setRoutes]=useState<RouteOption[]>([]),[notice,setNotice]=useState("Run a search to compare routes."),[sort,setSort]=useState<SortMode>("CHEAPEST"),[loading,setLoading]=useState(false),[error,setError]=useState(""),[maxPrice,setMaxPrice]=useState(""),[maxHours,setMaxHours]=useState(""),[risk,setRisk]=useState("all"),[includeSelf,setIncludeSelf]=useState(true),[provider,setProvider]=useState(""),[carrier,setCarrier]=useState("all");async function load(){const raw=sessionStorage.getItem("routefinder-search");if(!raw){setNotice("No search found. Start by creating a search.");return;}setLoading(true);setError("");try{const r=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},body:raw}),d=await r.json();if(!r.ok)throw new Error(d.error);setRoutes(d.routes??[]);setNotice(d.notice??"Search complete.");setProvider(d.provider??"");}catch(e){setError(e instanceof Error?e.message:"Search failed");}finally{setLoading(false);}}useEffect(()=>{void load()},[]);const visible=useMemo(()=>rankRoutes(filterRoutes(routes,{maxPrice:maxPrice?Number(maxPrice):undefined,maxDurationHours:maxHours?Number(maxHours):undefined,risks:risk==="all"?[]:[risk],airlines:carrier==="all"?[]:[carrier],includeSelfTransfers:includeSelf}),sort),[routes,sort,maxPrice,maxHours,risk,includeSelf,carrier]);function exportCsv(){const rows=[["Route","Total","Currency","Duration minutes","Risk","Self transfer","Data quality","Segments"],...visible.map(r=>[r.label,String(r.totalCost),r.currency,String(r.durationMinutes),r.risk,String(r.selfTransfer),r.dataQuality,r.segments.map(s=>s.carrier+" "+(s.flightNumber??"")+" "+s.from+"-"+s.to).join(" | ")])];const csv=rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="routefinder-results.csv";a.click();URL.revokeObjectURL(url);}function save(r:RouteOption){const a=JSON.parse(localStorage.getItem("routefinder-saved")||"[]") as RouteOption[];if(!a.some(x=>x.id===r.id))localStorage.setItem("routefinder-saved",JSON.stringify([r,...a].slice(0,100)));alert("Saved on this device.");}return <Shell><div className="muted">ROUTE EXPLORER</div><h1 className="title">Your route options</h1><p className="muted">Compare fare, separate-ticket risk and booking links.</p><div className="toolbar"><button className="btn secondary" onClick={load} disabled={loading}>{loading?"Searching…":"↻ Refresh"}</button><span className="pill">{provider||"Not searched"}</span><span className="muted small">{routes.length} returned · {visible.length} shown</span><button className="btn secondary" onClick={exportCsv} disabled={!visible.length}>Export CSV ↓</button></div>{notice&&<div className="notice">{notice}</div>}{error&&<div className="error-panel">{error}</div>}<section className="filter-panel"><div className="field"><label>SORT</label><select value={sort} onChange={e=>setSort(e.target.value as SortMode)}><option value="CHEAPEST">Cheapest</option><option value="FASTEST">Fastest</option><option value="BALANCED">Best balance</option></select></div><div className="field"><label>MAX PRICE</label><input type="number" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder="Any"/></div><div className="field"><label>MAX DURATION · HOURS</label><input type="number" value={maxHours} onChange={e=>setMaxHours(e.target.value)} placeholder="Any"/></div><div className="field"><label>RISK</label><select value={risk} onChange={e=>setRisk(e.target.value)}><option value="all">All</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div><div className="field"><label>AIRLINE</label><select value={carrier} onChange={e=>setCarrier(e.target.value)}><option value="all">All airlines</option>{[...new Set(routes.flatMap(r=>r.segments.map(s=>s.carrier)))].sort().map(code=><option key={code}>{code}</option>)}</select></div><label className="check-filter"><input type="checkbox" checked={includeSelf} onChange={e=>setIncludeSelf(e.target.checked)}/> Self-transfers</label></section>{loading?<div className="card">Searching providers and configured hubs…</div>:visible.length?visible.map((r,i)=><RouteCard key={r.id} route={r} index={i} onSave={save}/>):<div className="card empty-state"><h3>No matching routes</h3><p className="muted">Relax filters, widen dates or disable self-transfer search.</p></div>}</Shell>;}
+import { useEffect, useMemo, useState } from "react";
+import { Shell } from "@/components/Shell";
+import { RouteCard } from "@/components/RouteCard";
+import type { RouteOption, SearchRequest } from "@/lib/types";
+import { rankRoutes, type SortMode } from "@/lib/engine/optimizer";
+import { filterRoutes } from "@/lib/engine/filters";
+import { requestFlightSearch } from "@/features/search/lib/search-client";
+import { ROUTE_SEARCH_STORAGE_KEY } from "@/features/shared/constants";
+import { PageHeading } from "@/features/shared/components/page-heading";
+import { ResultsEmptyState } from "@/features/results/components/results-empty-state";
+import { ProviderDisclaimer } from "@/features/results/components/provider-disclaimer";
+import { ResultsToolbar } from "@/features/results/components/results-toolbar";
+import { downloadRoutesCsv } from "@/features/results/lib/export-csv";
+import { saveRoute } from "@/features/saved/lib/saved-routes";
+export default function ResultsPage() {
+ const [routes,setRoutes] = useState<RouteOption[]>([]);
+ const [notice,setNotice] = useState("Preparing your route search…");
+ const [provider,setProvider] = useState("");
+ const [sort,setSort] = useState<SortMode>("CHEAPEST");
+ const [loading,setLoading] = useState(true);
+ const [error,setError] = useState("");
+ const [maxPrice,setMaxPrice] = useState("");
+ const [maxHours,setMaxHours] = useState("");
+ const [risk,setRisk] = useState("all");
+ const [includeSelf,setIncludeSelf] = useState(true);
+ const [carrier,setCarrier] = useState("all");
+ const [hasSearch,setHasSearch] = useState(false);
+ async function load() {
+  const raw = sessionStorage.getItem(ROUTE_SEARCH_STORAGE_KEY);
+  if (!raw) { setHasSearch(false); setNotice("No saved search was found. Start by creating a new search."); setLoading(false); return; }
+  setHasSearch(true); setLoading(true); setError("");
+  try {
+   const request = JSON.parse(raw) as SearchRequest;
+   const response = await requestFlightSearch(request);
+   setRoutes(response.routes ?? []); setProvider(response.provider ?? ""); setNotice(response.notice ?? "Search complete.");
+  } catch (cause) { setError(cause instanceof Error ? cause.message : "Search failed. Please try again."); }
+  finally { setLoading(false); }
+ }
+ useEffect(() => { void load(); }, []);
+ const visible = useMemo(() => rankRoutes(filterRoutes(routes, { maxPrice: maxPrice ? Number(maxPrice) : undefined, maxDurationHours: maxHours ? Number(maxHours) : undefined, risks: risk === "all" ? [] : [risk], airlines: carrier === "all" ? [] : [carrier], includeSelfTransfers: includeSelf }), sort), [routes,sort,maxPrice,maxHours,risk,carrier,includeSelf]);
+ const carriers = useMemo(() => [...new Set(routes.flatMap(route => route.segments.map(segment => segment.carrier)))].sort(), [routes]);
+ function handleSave(route: RouteOption) { saveRoute(route); window.alert("Journey saved on this device."); }
+ return <Shell>
+  <PageHeading eyebrow="ROUTE EXPLORER" title="Your route options" description="Compare total journey cost, travel time, data quality and separate-ticket connection risk."/>
+  <div className="results-toolbar"><div><strong>{visible.length}</strong><span> of {routes.length} journeys shown {provider && <>· <b>{provider}</b></>}</span></div><div className="results-toolbar-actions"><button className="btn secondary" onClick={() => void load()} disabled={loading}>{loading ? "Searching…" : "↻ Refresh"}</button><button className="btn secondary" onClick={() => downloadRoutesCsv(visible)} disabled={!visible.length}>Export CSV ↓</button></div></div>
+  {notice && <div className="notice">{notice}</div>}{error && <div className="error-panel" role="alert">{error}</div>}
+  {provider === "demo" && <ProviderDisclaimer demo/>}{provider !== "demo" && routes.length > 0 && <ProviderDisclaimer/>}
+  <section className="filter-panel">
+   <div className="field"><label htmlFor="sort-routes">SORT BY</label><select id="sort-routes" value={sort} onChange={event => setSort(event.target.value as SortMode)}><option value="CHEAPEST">Lowest price</option><option value="FASTEST">Shortest journey</option><option value="BALANCED">Best balance</option></select></div>
+   <div className="field"><label htmlFor="max-price">MAX PRICE</label><input id="max-price" type="number" min="0" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} placeholder="Any"/></div>
+   <div className="field"><label htmlFor="max-hours">MAX DURATION · HOURS</label><input id="max-hours" type="number" min="1" value={maxHours} onChange={event => setMaxHours(event.target.value)} placeholder="Any"/></div>
+   <div className="field"><label htmlFor="risk-filter">CONNECTION RISK</label><select id="risk-filter" value={risk} onChange={event => setRisk(event.target.value)}><option value="all">All risk levels</option><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div>
+   <div className="field"><label htmlFor="airline-filter">AIRLINE</label><select id="airline-filter" value={carrier} onChange={event => setCarrier(event.target.value)}><option value="all">All airlines</option>{carriers.map(code => <option key={code} value={code}>{code}</option>)}</select></div>
+   <label className="check-filter"><input type="checkbox" checked={includeSelf} onChange={event => setIncludeSelf(event.target.checked)}/> Include separate tickets</label>
+  </section>
+  {loading ? <div className="card">Searching configured providers and route options…</div> : visible.length ? visible.map((route,index) => <RouteCard key={route.id} route={route} index={index} onSave={handleSave}/>) : <ResultsEmptyState filtered={hasSearch && routes.length > 0}/>}
+ </Shell>;
+}
