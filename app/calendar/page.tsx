@@ -1,5 +1,17 @@
 "use client";
-import {useState} from "react";
-import {Shell} from "@/features/shared/components/app-shell";
-type FareDate={departure_date:string;return_date?:string;price?:{amount:number;currency:string;status?:string}};
-export default function CalendarPage(){const[o,setO]=useState("KTM"),[d,setD]=useState("PLQ"),[start,setStart]=useState("2027-01-01"),[end,setEnd]=useState("2027-01-14"),[stay,setStay]=useState(""),[dates,setDates]=useState<FareDate[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState("");async function search(){setBusy(true);setError("");try{const r=await fetch("/api/cheapest-dates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({origin:o,destination:d,start,end,adults:1,checkedBags:0,stayDays:stay?Number(stay):undefined})}),data=await r.json();if(!r.ok)throw new Error(data.error);setDates(data.dates??[]);}catch(e){setError(e instanceof Error?e.message:"Calendar search failed");}finally{setBusy(false);}}return <Shell><div className="muted">FARE CALENDAR</div><h1 className="title">Find cheaper travel dates</h1><p className="muted">Compare provider-reported lowest fares across up to 31 departure dates. These are date-level estimates, not selected flight offers.</p><section className="card form-grid"><div className="field"><label>ORIGIN</label><input value={o} onChange={e=>setO(e.target.value.toUpperCase())}/></div><div className="field"><label>DESTINATION</label><input value={d} onChange={e=>setD(e.target.value.toUpperCase())}/></div><div className="field"><label>START DATE</label><input type="date" value={start} onChange={e=>setStart(e.target.value)}/></div><div className="field"><label>END DATE · MAX 31 DAYS</label><input type="date" value={end} onChange={e=>setEnd(e.target.value)}/></div><div className="field"><label>RETURN STAY · OPTIONAL DAYS</label><input type="number" min="0" max="365" value={stay} onChange={e=>setStay(e.target.value)} placeholder="One-way"/></div><button className="btn" disabled={busy} onClick={search}>{busy?"Checking dates…":"Find cheapest dates"}</button></section>{error&&<div className="error-panel">{error}</div>}{dates.length>0&&<section className="card" style={{marginTop:18}}><h2>Fare calendar</h2>{[...dates].sort((a,b)=>(a.price?.amount??Infinity)-(b.price?.amount??Infinity)).map(x=><div className="booking-option" key={x.departure_date}><span><b>{new Date(x.departure_date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"})}</b><small>{x.return_date?"Return "+x.return_date:"One way"} · {x.price?.status??"price estimate"}</small></span><strong>{x.price?new Intl.NumberFormat("en-GB",{style:"currency",currency:x.price.currency}).format(x.price.amount):"No fare"}</strong></div>)}</section>}</Shell>;}
+import { Shell } from "@/features/shared/components/app-shell";
+import { PageHeading } from "@/features/shared/components/page-heading";
+import { InlineAlert } from "@/features/shared/components/inline-alert";
+import { CalendarSearchForm } from "@/features/calendar/components/calendar-search-form";
+import { FareDateList } from "@/features/calendar/components/fare-date-list";
+import { useCheapestDates } from "@/features/calendar/hooks/use-cheapest-dates";
+export default function CalendarPage() {
+ const { dates, busy, error, search } = useCheapestDates();
+ return <Shell>
+  <PageHeading eyebrow="FLEXIBLE DATE INTELLIGENCE" title="Find cheaper travel dates" description="Explore a range of departure dates and spot opportunities before committing to a specific day."/>
+  <InlineAlert tone="info">Calendar prices are provider-reported date-level estimates, not selected flight offers or guaranteed availability.</InlineAlert>
+  <CalendarSearchForm busy={busy} onSearch={search}/>
+  {error && <InlineAlert tone="error">{error}</InlineAlert>}
+  {dates.length > 0 && <FareDateList dates={dates}/>}
+ </Shell>;
+}
