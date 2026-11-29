@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { isAirportCode, normaliseAirportCode, parseAirportCodes } from "@/features/shared/utils/airports";
+import { addDays, isValidDateInput } from "@/features/shared/utils/dates";
+import { formatMoney } from "@/features/shared/utils/currency";
+import { normaliseSearchRequest } from "@/features/search/lib/normalise-search";
+import { routesToCsv } from "@/features/results/lib/export-csv";
+import type { RouteOption, SearchRequest } from "@/lib/types";
+describe("shared airport utilities", () => {
+ it("normalises IATA codes", () => expect(normaliseAirportCode(" ktm ")).toBe("KTM"));
+ it("validates three-letter codes", () => { expect(isAirportCode("KTM")).toBe(true); expect(isAirportCode("KATMANDU")).toBe(false); });
+ it("deduplicates and rejects invalid airport tokens", () => expect(parseAirportCodes("ktm, PKR;invalid KTM")).toEqual(["KTM","PKR"]));
+});
+describe("date utilities", () => {
+ it("adds days across a month boundary", () => expect(addDays("2027-01-30", 3)).toBe("2027-02-02"));
+ it("handles leap day", () => expect(addDays("2028-02-28", 1)).toBe("2028-02-29"));
+ it("validates date input shape and values", () => { expect(isValidDateInput("2027-02-01")).toBe(true); expect(isValidDateInput("not-a-date")).toBe(false); });
+});
+describe("currency formatting", () => {
+ it("formats a supported currency", () => expect(formatMoney(1250,"EUR")).toContain("1,250"));
+ it("falls back safely for an invalid currency", () => expect(formatMoney(1250,"XYZ")).toContain("XYZ"));
+});
+describe("search request normalisation", () => {
+ it("normalises airport and airline codes", () => {
+  const request: SearchRequest = { origins: ["ktm"," PKR "], destination: "plq", departureDate: "2027-01-27", tripType: "one_way", adults: 1, checkedBags: 1, allowSelfTransfer: true, allowGround: false, currency: "EUR", airlinesInclude: [" tk ","qr"], airlinesExclude: [" w6 "] };
+  const result = normaliseSearchRequest(request);
+  expect(result.origins).toEqual(["KTM","PKR"]); expect(result.destination).toBe("PLQ"); expect(result.airlinesInclude).toEqual(["TK","QR"]); expect(result.airlinesExclude).toEqual(["W6"]);
+ });
+});
+describe("CSV export", () => {
+ it("escapes quotes and emits a header row", () => {
+  const route = { id:"r1", label:'KTM → PLQ "via hub"', segments:[], groundLegs:[], ticketPrice:100, baggageCost:0, transferCost:0, overnightCost:0, totalCost:100, currency:"EUR", durationMinutes:500, selfTransfer:false, risk:"LOW", warnings:[], sources:[], dataQuality:"DEMO" } as RouteOption;
+  const csv = routesToCsv([route]);
+  expect(csv.startsWith('"Route","Total price"')).toBe(true);
+  expect(csv).toContain('""via hub""');
+ });
+});
