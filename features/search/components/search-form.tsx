@@ -26,9 +26,9 @@ export function SearchForm() {
    <div className="field"><label htmlFor="flight-exclude">EXCLUDE AIRLINES</label><input id="flight-exclude" value={s.airlinesExclude} onChange={event => a.setAirlinesExclude(event.target.value)} placeholder="W6, FR"/></div>
    <div className="field"><label htmlFor="flight-currency">CURRENCY</label><select id="flight-currency" value={s.currency} onChange={event => a.setCurrency(event.target.value)}><option>EUR</option><option>USD</option><option>GBP</option></select></div>
   </div>
-  <div className="toggle-row"><label><input type="checkbox" checked={s.allowSelfTransfer} onChange={event => a.setAllowSelfTransfer(event.target.checked)}/> Discover separate-ticket hub routes</label></div>
+  <div className="toggle-row"><label><input type="checkbox" checked={s.allowSelfTransfer} onChange={event => a.setAllowSelfTransfer(event.target.checked)}/> Discover automatic global hub routes</label></div>
   {s.error && <InlineAlert tone="error">{s.error}</InlineAlert>}
   <button className="btn" type="button" onClick={a.submit}>Search flights and combinations →</button>
-  <TooltipNote>Separate tickets are not protected connections. Verify baggage, transit permission, terminal changes and transfer requirements before booking.</TooltipNote>
+  <TooltipNote>RouteFinder automatically searches geographically relevant global hubs. Preferred hubs in environment settings are added, not used as a restriction. Separate tickets are not protected connections; verify baggage, transit permission, terminal changes and transfer requirements.</TooltipNote>
  </div>;
 }
