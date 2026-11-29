@@ -256,7 +256,7 @@ export async function runSearch(input: unknown) {
    routes: rankRoutes([...unique.values()]).slice(0, 100),
    notice: (destinations.length > 1
     ? "Country search: live fares are checked across the selected destination airports. Automatic connection discovery is prioritised for the first airport to keep provider requests controlled."
-    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
+    : "Live provider results with automatic one-hub discovery for all selected departure airports and bounded two-hub exploration for the first selected departure airport. Prices may be cached or change; verify fare, baggage, seller and transit requirements before booking.") + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some connection options may not have been checked." : ""),
    meta: { directResults: direct.length, selfTransferResults: oneHub.length, multiHopResults: multiHop.length, destinationAirports: destinations, failedDestinations, hubDiscovery, searchProfile: profile.id, maxHubs: hubLimit, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
   };
  }
@@ -271,7 +271,7 @@ export async function runSearch(input: unknown) {
  return {
   provider: "amadeus",
   routes: rankRoutes(routes),
-  notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : ""),
+  notice: "Offers from configured Amadeus endpoint. Verify baggage and fare rules." + (failedDestinations.length ? " Some destination searches failed: " + failedDestinations.join(", ") + ". Results may be incomplete." : "") + (budget.remaining === 0 ? " The configured provider request budget was reached; some destination options may not have been checked." : ""),
   meta: { destinationAirports: destinations, failedDestinations, providerRequestsUsed: budget.used, providerRequestsRemaining: budget.remaining, providerRequestLimit: budget.limit, requestBudgetReached: budget.remaining === 0 }
  };
 }
