@@ -20,6 +20,7 @@ Demo itineraries and prices are illustrative only. They are not live fares, avai
 
 - `app/` — Next.js pages and server API routes.
 - `features/search/` — airport/country directory, multi-city and country search forms, autocomplete, request handling and demo launch.
+- `features/directory/` — airline reference data, alliance/country filtering and the dedicated airport/airline directory workspace.
 - `features/results/` — results workspace, filters, route details and exports.
 - `features/calendar/`, `features/compare/`, `features/saved/`, `features/alerts/` — dedicated product workspaces.
 - `features/budget/`, `features/checklist/`, `features/connections/` — trip-planning tools.
@@ -61,7 +62,8 @@ The overview includes a one-click demo search. Demo results are never represente
 ## API
 
 - `POST /api/search` — direct fares and optional automatic hub combinations.
-- `GET /api/airports?q=` — airport autocomplete.
+- `GET /api/airports?q=` — live airport autocomplete merged with the offline airport directory; falls back locally when the provider is unavailable.
+- `GET /api/airlines?q=&country=&alliance=` — searchable airline reference directory.
 - `POST /api/booking-links` — external seller links.
 - `POST /api/cheapest-dates` — flexible-date search.
 - `GET /api/health` — provider configuration status without exposing secrets.
@@ -90,3 +92,12 @@ RouteFinder also coalesces identical in-flight searches and keeps a short-lived,
 **What can be free and effectively unlimited:** local airport/country directory lookups, building Google Flights search hand-offs, connection-buffer calculations and ranking when flight segments are available, and opening external comparison searches. These do not require a paid flight-data API. The airport catalogue is curated, not a complete worldwide live-airport feed.
 
 **What cannot be promised as free and unlimited:** live fare inventory, real-time seat availability, verified prices, or booking links from airlines and travel sellers. Those require data access from the relevant providers and may be quota-limited or commercial. When no live provider is configured and `ENABLE_DEMO_RESULTS` is unset or false, RouteFinder returns no invented fares and offers a Google Flights hand-off instead. Set `ENABLE_DEMO_RESULTS=true` only when you explicitly want illustrative demo itineraries. Do not interpret a calculated route or demo itinerary as proof that a flight operates.
+
+
+## Airport and airline directory
+
+Open **Airport & airline directory** from the main navigation or visit `/directory`. The workspace provides searchable airport and airline views, country filters, airline-alliance filters, airport IATA identities, airline IATA/ICAO codes and official airline website hand-offs.
+
+The airline list is a curated reference catalogue, not an authoritative operational registry or a complete list of every active airline. Airport data in the current bundled directory is also curated. Airport autocomplete merges live provider matches with local records and remains usable when the live airport provider is unavailable. The API endpoint `GET /api/airlines` supports `q`, `country`, `alliance` and `limit` filters.
+
+Reference codes, names, alliances and websites can change. Confirm current operating status, route availability and codes with the airline or airport before booking.
