@@ -17,7 +17,7 @@ The codebase is organised by product capability rather than concentrating behavi
 - `features/budget/` — trip expense planning, group and per-person calculations, budget limits and safe local persistence.
 - `features/connections/` — a connection-window assessment tool for independent-ticket transfers and airport changes.
 - `features/results/` — route filters, metrics, CSV export and results UI.
-- `features/saved/` — browser-persisted itinerary shortlist.
+- `features/saved/` — browser-persisted itinerary shortlist with search, filtering and cost/risk/duration sorting.
 - `features/alerts/` — local fare-target rules and their UI.
 - `features/settings/` — provider readiness and configuration guidance.
 - `features/shared/` — navigation, constants, accessible UI primitives, hooks and utilities.
