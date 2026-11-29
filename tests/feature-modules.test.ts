@@ -94,3 +94,33 @@ describe("connection planner assessment", () => {
  it("flags a layover longer than 36 hours", () => expect(assessConnection({ ...base, departureTime: "2027-02-03T00:01:00Z" }).status).toBe("long_layover"));
  it("rejects departure before arrival", () => expect(assessConnection({ ...base, departureTime: "2027-02-01T09:00:00Z" }).status).toBe("invalid"));
 });
+
+import { normaliseBudgetLines, summariseBudget } from "../features/budget/lib/budget";
+
+describe("trip budget calculations", () => {
+ it("calculates shared and per-person expenses for a group", () => {
+  const lines = [
+   { id: "hotel", label: "Hotel", category: "accommodation" as const, amount: 300, currency: "EUR", perPerson: false },
+   { id: "food", label: "Food", category: "food" as const, amount: 50, currency: "EUR", perPerson: true }
+  ];
+  const summary = summariseBudget(lines, 2, 400, 1000);
+  expect(summary.total).toBe(800);
+  expect(summary.perPerson).toBe(400);
+  expect(summary.remaining).toBe(200);
+  expect(summary.overBudget).toBe(false);
+ });
+ it("flags an exceeded budget and clamps invalid traveller counts", () => {
+  const summary = summariseBudget([], 0, 1200, 1000);
+  expect(summary.total).toBe(1200);
+  expect(summary.perPerson).toBe(1200);
+  expect(summary.overBudget).toBe(true);
+ });
+ it("drops malformed, unsupported and negative stored expenses", () => {
+  expect(normaliseBudgetLines([
+   { id: "ok", label: "Hotel", category: "accommodation", amount: 100, currency: "EUR", perPerson: false },
+   { id: "bad", label: "Bad", category: "other", amount: -5, currency: "EUR", perPerson: false },
+   { id: "fx", label: "FX", category: "other", amount: 20, currency: "NPR", perPerson: false },
+   null
+  ])).toHaveLength(1);
+ });
+});
