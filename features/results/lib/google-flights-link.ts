@@ -68,19 +68,17 @@ export function buildGoogleFlightsUrl(
   const legs = legsFromRoute(route);
   if (!legs.length || legs.some(leg => !/^[A-Z]{3}$/.test(leg.origin) || !/^[A-Z]{3}$/.test(leg.destination))) return null;
 
-  const description = legs.map(leg =>
-    `flights from ${leg.origin} to ${leg.destination} on ${leg.date}`
-  ).join(" and ");
-  const query = legs.length > 1 && route.tripType === "round_trip"
-    ? `round trip ${description}`
-    : legs.length > 1
-      ? `multi city ${description}`
-      : description;
+  const passengerCount = Math.max(1, Math.min(9, Math.floor(adults) || 1));
+  const query = route.tripType === "round_trip" && legs.length === 2
+    ? `Flights from ${legs[0].origin} to ${legs[0].destination} on ${legs[0].date} returning ${legs[1].date} ${passengerCount} adults`
+    : route.tripType === "multi_city"
+      ? `Multi-city flights: ${legs.map(leg => `${leg.origin} to ${leg.destination} on ${leg.date}`).join("; ")} · ${passengerCount} adults`
+      : `Flights from ${legs[0].origin} to ${legs[0].destination} on ${legs[0].date} ${passengerCount} adults`;
 
   const url = new URL("https://www.google.com/travel/flights");
   url.searchParams.set("q", query);
   url.searchParams.set("hl", "en");
   url.searchParams.set("curr", /^[A-Z]{3}$/.test(currency) ? currency : "EUR");
-  url.searchParams.set("adults", String(Math.max(1, Math.min(9, Math.floor(adults) || 1))));
+  url.searchParams.set("adults", String(passengerCount));
   return url.toString();
 }
