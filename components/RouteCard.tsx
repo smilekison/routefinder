@@ -1,6 +1,36 @@
 "use client";
-import {useState} from "react";
-import type {RouteOption,BookingLink} from "@/lib/types";
-import {formatDuration,formatMoney} from "@/lib/engine/format";
-import {freshnessLabel} from "@/lib/engine/freshness";
-export function RouteCard({route,index,onSave}:{route:RouteOption;index:number;onSave:(r:RouteOption)=>void}){const[links,setLinks]=useState<BookingLink[]>([]),[busy,setBusy]=useState(false),[open,setOpen]=useState(false),fresh=freshnessLabel(route.observedAt);async function book(){const ids=route.bookingIds??(route.bookingId?[route.bookingId]:[]);if(!ids.length)return;setBusy(true);try{const results=await Promise.all(ids.map(async ignavId=>{const r=await fetch("/api/booking-links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ignavId})}),d=await r.json();if(!r.ok)throw new Error(d.error);return(d.bookingLinks??[]) as BookingLink[]}));setLinks(results.flat());setOpen(true);}catch(e){alert(e instanceof Error?e.message:"Booking lookup failed");}finally{setBusy(false);}}return <article className="route-card"><div className="route-card-top"><div><span className="pill">#{index+1} · {route.dataQuality}</span> <span className={"pill risk-"+route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer&&<span className="pill">SEPARATE TICKETS</span>}<h3>{route.label}</h3><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {fresh.label}</div></div><div className="price-block"><small className="muted">PROVIDER FARE</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div></div></div><div className="timeline">{route.segments.map((s,i)=><div className="timeline-segment" key={i}><div className="timeline-dot"/><b>{s.from} → {s.to}</b><div className="muted small">{s.carrier} {s.flightNumber??""}</div><div className="small">{new Date(s.departure).toLocaleString()} – {new Date(s.arrival).toLocaleString()}</div></div>)}</div>{route.warnings.map(w=><p className="warning-text" key={w}>ⓘ {w}</p>)}<div className="route-actions"><button className="btn secondary" onClick={()=>onSave(route)}>☆ Save</button><button className="btn secondary" onClick={()=>setOpen(v=>!v)}>Details</button>{(route.bookingId||route.bookingIds?.length)&&<button className="btn" disabled={busy} onClick={book}>{busy?"Loading…":"Find booking options ↗"}</button>}</div>{open&&<div className="booking-options">{links.length?links.map((l,i)=><a className="booking-option" key={i} href={l.url} target="_blank" rel="noreferrer"><span><b>{l.provider}</b><small>{l.providerType??"Seller"}{l.specificity==="exact_flight"?" · Exact flight":" · Check flight selection"}</small></span><strong>{l.price?formatMoney(l.price,l.currency||route.currency):"View offer"} ↗</strong></a>):<p className="muted small">No usable seller links were returned.</p>}</div>}</article>;}
+import { useState } from "react";
+import type { RouteOption, BookingLink } from "@/lib/types";
+import { formatDuration, formatMoney } from "@/lib/engine/format";
+import { freshnessLabel } from "@/lib/engine/freshness";
+import { RouteStats } from "@/features/results/components/route-stats";
+export function RouteCard({ route, index, onSave }: { route: RouteOption; index: number; onSave: (route: RouteOption) => void }) {
+ const [links,setLinks] = useState<BookingLink[]>([]);
+ const [busy,setBusy] = useState(false);
+ const [detailsOpen,setDetailsOpen] = useState(false);
+ const [bookingOpen,setBookingOpen] = useState(false);
+ const [bookingError,setBookingError] = useState("");
+ const freshness = freshnessLabel(route.observedAt);
+ const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);
+ async function findBookingOptions() {
+  if (!bookingIds.length) return;
+  setBusy(true); setBookingError("");
+  try {
+   const responses = await Promise.all(bookingIds.map(async ignavId => {
+    const response = await fetch("/api/booking-links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ignavId }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error ?? "Booking lookup failed.");
+    return (data.bookingLinks ?? []) as BookingLink[];
+   }));
+   setLinks(responses.flat()); setBookingOpen(true);
+  } catch (cause) { setBookingError(cause instanceof Error ? cause.message : "Booking lookup failed."); }
+  finally { setBusy(false); }
+ }
+ return <article className="route-card">
+  <div className="route-card-top"><div><span className="pill">OPTION {String(index + 1).padStart(2,"0")} · {route.dataQuality}</span> <span className={"pill risk-" + route.risk.toLowerCase()}>{route.risk} RISK</span> {route.selfTransfer && <span className="pill">SEPARATE TICKETS</span>}<h3>{route.label}</h3><div className="muted small">{route.segments.length} segments · {formatDuration(route.durationMinutes)} · {freshness.label}</div></div><div className="price-block"><small className="muted">ESTIMATED JOURNEY TOTAL</small><div className="kpi">{formatMoney(route.totalCost,route.currency)}</div><small className="muted">Fare and known cost components</small></div></div>
+  <div className="route-actions"><button className="btn secondary" onClick={() => onSave(route)}>☆ Save journey</button><button className="btn secondary" aria-expanded={detailsOpen} onClick={() => setDetailsOpen(value => !value)}>{detailsOpen ? "Hide details" : "Journey details"}</button>{bookingIds.length > 0 && <button className="btn" disabled={busy} onClick={findBookingOptions}>{busy ? "Loading sellers…" : "Find booking options ↗"}</button>}</div>
+  {detailsOpen && <div className="route-detail-panel"><RouteStats route={route}/><div className="timeline">{route.segments.map((segment,segmentIndex) => <div className="timeline-segment" key={segmentIndex}><div className="timeline-dot"/><b>{segment.from} → {segment.to}</b><div className="muted small">{segment.carrier} {segment.flightNumber ?? ""}</div><div className="small">{new Date(segment.departure).toLocaleString()} – {new Date(segment.arrival).toLocaleString()}</div>{segment.baggageIncluded === null ? <div className="muted small">Baggage inclusion not confirmed</div> : <div className="muted small">{segment.baggageIncluded ? "Baggage included" : "Baggage not included"}</div>}</div>)}</div>{route.warnings.map(warning => <p className="warning-text" key={warning}>ⓘ {warning}</p>)}{route.sources.length > 0 && <p className="muted small">Sources: {route.sources.join(" · ")}</p>}</div>}
+  {bookingError && <div className="error-panel" role="alert">{bookingError}</div>}
+  {bookingOpen && <div className="booking-options"><div className="booking-heading"><strong>Available seller handoffs</strong><button className="text-link" onClick={() => setBookingOpen(false)}>Close</button></div>{links.length ? links.map((link,linkIndex) => <a className="booking-option" key={linkIndex} href={link.url} target="_blank" rel="noreferrer"><span><b>{link.provider}</b><small>{link.providerType ?? "Seller"}{link.specificity === "exact_flight" ? " · Exact flight" : " · Confirm flight selection"}</small></span><strong>{link.price ? formatMoney(link.price,link.currency || route.currency) : "View offer"} ↗</strong></a>) : <p className="muted small">No usable seller links were returned for this itinerary.</p>}</div>}
+ </article>;
+}
