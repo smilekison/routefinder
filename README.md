@@ -19,7 +19,7 @@ RouteFinder is a modular Next.js + TypeScript workspace for comparing complete f
 1. Use Node.js 20.9 or newer.
 2. Copy `.env.example` to `.env.local`.
 3. Create a free Ignav account at https://ignav.com/ and copy your API key into `IGNAV_API_KEY` in `.env.local`.
-4. Optionally set `IGNAV_MARKET` to a two-letter pricing market (for example `GB`, `US`, or another market supported by the provider). The default is `US`.
+4. Optionally set `IGNAV_MARKET` to a two-letter pricing market supported by the provider. Without an override, RouteFinder maps EUR to LT, GBP to GB and USD to US.
 5. Run `npm install`.
 6. Run `npm test`.
 7. Run `npm run lint`.
