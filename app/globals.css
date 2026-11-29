@@ -51,3 +51,19 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 
 .budget-heading-actions{display:flex;align-items:center;gap:9px}.budget-heading-actions .btn{padding:8px 11px;font-size:11px}
 @media(max-width:650px){.budget-section-heading{align-items:flex-start;flex-direction:column}.budget-heading-actions{width:100%;justify-content:space-between}}
+
+/* Detailed route-planner controls */
+.multi-city-builder{display:grid;gap:16px;margin:4px 0 20px;padding:17px;border:1px solid #dfe7f2;border-radius:13px;background:#f8faff}
+.planner-section-heading,.multi-city-leg-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.planner-section-heading strong{display:block;font-size:14px}
+.planner-section-heading small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.multi-city-leg{padding:14px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.multi-city-leg-heading{font-size:10px;letter-spacing:1.2px;color:#657795;margin-bottom:12px}
+.multi-city-leg .form-grid{margin-bottom:0}
+.country-airport-summary{grid-column:1/-1;display:grid;gap:5px;padding:11px 13px;border:1px solid #dce8ff;border-radius:9px;background:#f4f7ff;font-size:11px;color:#4e6286}
+.country-airport-summary strong{font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.route-via{margin-top:5px;line-height:1.5}
+.airport-options .airport-option{align-items:flex-start}
+.airport-options .airport-option span{min-width:0}
+.airport-options .airport-option small{font-size:10px;line-height:1.4;margin-top:3px}
+@media(max-width:800px){.multi-city-leg .form-grid{grid-template-columns:1fr}.multi-city-builder{padding:12px}}
