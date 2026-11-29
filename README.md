@@ -108,3 +108,48 @@ Reference codes, names, alliances and websites can change. Confirm current opera
 
 Every itinerary is labelled by data quality. A verified provider fare is shown as a **Provider fare**; when baggage, transfers or other add-ons are estimated, the card explicitly says **Provider fare + estimated costs**. Unverified provider offers are labelled as estimates. Demo itineraries are labelled as illustrative and not bookable. Route totals are planning comparisons, not checkout quotes; final prices and inclusions must be confirmed with the seller.
 
+
+
+## Architecture and contribution boundaries
+
+RouteFinder follows a feature-first architecture on top of the Next.js App Router. Keep route files thin: a page should compose a feature workspace and shared layout, while domain-specific UI, hooks, validation and data transforms belong in that feature's folder.
+
+```text
+app/                         Next.js routes, layouts and route handlers
+  api/                       HTTP boundary; validate input before calling domain logic
+  <route>/page.tsx           Thin route composition
+features/
+  <feature>/
+    components/              Feature-specific interface
+    hooks/                   Feature state and client integration
+    lib/                     Feature business rules and adapters
+    data/                    Static/reference content owned by feature
+    types.ts                 Feature domain contracts
+    index.ts                 Public feature exports
+  shared/
+    components/              Reusable application UI
+    hooks/                   Cross-feature React hooks
+    utils/                   Small dependency-light utilities
+    navigation.ts            Primary navigation metadata
+lib/
+  engine/                    Pure route composition, ranking and connection rules
+  providers/                 Server-only external provider adapters
+  validation/                API request schemas
+data/                        Generated reference snapshots
+scripts/                     Repeatable data ingestion and maintenance
+tests/                      Unit and regression coverage
+```
+
+### Engineering rules
+
+- Keep flight-provider credentials and provider SDK calls on the server. Never use `NEXT_PUBLIC_` for secrets.
+- Treat `lib/engine` as domain logic: prefer deterministic, side-effect-free functions with unit tests.
+- Parse and validate external input at API boundaries with the existing Zod schemas.
+- Avoid importing large airport catalogue data into client components; use the paginated API.
+- Add new product areas under `features/<feature>` and expose only intentional imports from that feature's `index.ts`.
+- Preserve explicit distinctions between provider fares, estimated costs, demo itineraries and external booking hand-offs.
+- A feature is not complete until type checking, relevant tests and the production build pass in GitHub Actions.
+
+### Verification
+
+Run `npm ci` followed by `npm run check` locally. The CI workflow performs type checking, Vitest regression tests and a Next.js production build on pushes and pull requests targeting `main`.
