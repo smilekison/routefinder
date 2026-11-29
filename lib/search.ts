@@ -184,7 +184,7 @@ export async function runSearch(input: unknown) {
  const request = searchSchema.parse(input) as SearchRequest;
  const hasIgnav = Boolean(process.env.IGNAV_API_KEY);
  const hasAmadeus = Boolean(process.env.AMADEUS_CLIENT_ID && process.env.AMADEUS_CLIENT_SECRET);
- const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : process.env.ENABLE_DEMO_RESULTS !== "false" ? "demo" : "external";
+ const provider = request.demoMode ? "demo" : hasIgnav ? "ignav" : hasAmadeus ? "amadeus" : process.env.ENABLE_DEMO_RESULTS === "true" ? "demo" : "external";
  if (provider === "external") return {
   provider: "external",
   routes: [],
