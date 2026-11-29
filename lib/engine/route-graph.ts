@@ -35,13 +35,15 @@ export function composeRouteGraph(
   for (const edge of outgoing.get(airport) ?? []) {
    const first = edge.segments[0];
    const last = edge.segments.at(-1);
-   if (!first || !last || visited.has(last.to)) continue;
+   if (!first || !last) continue;
+   const traversedAirports = edge.segments.map(segment => segment.to);
+   if (traversedAirports.some(code => visited.has(code)) || new Set(traversedAirports).size !== traversedAirports.length) continue;
    const combined = current
     ? composeSelfTransfers([current], [edge], 1, minimumConnectionMinutes)[0]
     : edge;
    if (!combined) continue;
    const nextVisited = new Set(visited);
-   nextVisited.add(last.to);
+   for (const code of traversedAirports) nextVisited.add(code);
    visit(combined, last.to, nextVisited, depth + 1);
    if (results.size >= maxRoutes) return;
   }
