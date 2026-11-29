@@ -264,3 +264,106 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .ticket-breakdown-unknown{border-color:#ead9b4;background:#fffbf1}
 .ticket-breakdown-unknown .ticket-breakdown-heading strong{color:#805b1d}
 .ticket-breakdown-unknown p{margin:0;color:#796744;font-size:11px;line-height:1.6}
+
+
+/* Route results: compact header, useful highlights and ticket-first itinerary */
+.results-workspace{display:grid;gap:14px;max-width:1500px;margin:0 auto}
+.results-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 4px}
+.results-page-heading{min-width:0}
+.results-page-heading .eyebrow{display:block;margin-bottom:5px}
+.results-page-heading h1{margin:0;color:#14233e;font-size:clamp(25px,2.5vw,34px);letter-spacing:-1.1px;line-height:1.15;text-transform:none}
+.results-page-heading p{margin:5px 0 0;color:#62718a;font-size:13px;line-height:1.5}
+.results-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.results-page-actions .btn{white-space:nowrap}
+.results-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.results-highlight{display:grid;gap:4px;align-content:start;min-width:0;padding:15px 17px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.results-highlight>span{color:#5f7190;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.results-highlight>strong{color:#2458d3;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
+.results-highlight>small{color:#748198;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.results-highlight.highlight-fastest>strong{color:#c17a16}
+.results-filter-panel{margin:0;grid-template-columns:repeat(4,minmax(130px,1fr)) auto;gap:10px;padding:13px 15px}
+.results-filter-panel .field{gap:5px}
+.results-filter-panel .field label{font-size:9px}
+.results-filter-panel .field input,.results-filter-panel .field select{padding:9px 10px;font-size:12px}
+.results-filter-panel .check-filter{padding:0 2px 9px;font-size:11px;white-space:nowrap}
+.results-workspace .results-toolbar{margin:0;padding:11px 14px}
+.results-workspace .route-card{padding:19px;margin:0;border-radius:14px}
+.results-workspace .route-card-top{padding-bottom:12px;border-bottom:1px solid #edf0f5}
+.results-workspace .route-card h3{font-size:19px;line-height:1.35;margin:10px 0 5px}
+.results-workspace .price-block .kpi{font-size:27px;color:#142c66}
+.results-workspace .route-actions{margin:13px 0 15px;gap:8px}
+.results-workspace .route-actions .btn{font-size:11px;padding:10px 13px}
+.results-workspace .ticket-breakdown{margin:0;padding:0;border:0;background:transparent;gap:9px}
+.results-workspace .ticket-breakdown-heading{padding:0 0 3px}
+.results-workspace .ticket-breakdown-heading strong{color:#1b2e50;font-size:13px}
+.results-workspace .ticket-breakdown-heading>span{color:#7b8799}
+.ticket-group-list{display:grid;grid-template-columns:1fr;gap:9px}
+.ticket-group-wrap{display:grid;gap:0}
+.ticket-group{padding:13px 14px;border:1px solid #dce4f0;border-radius:11px;background:#fff}
+.ticket-group-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.ticket-number{padding:5px 9px;background:#eaf1ff;color:#2458c9;font-size:10px}
+.ticket-group-heading>strong{font-size:13px;color:#172947}
+.ticket-independent-label{grid-column:auto;color:#536fa8;font-size:10px;text-align:right}
+.ticket-group-segment-count{grid-column:2/-1;color:#7b8799;font-size:9px;text-align:right}
+.ticket-flight-list{display:grid;margin-top:8px}
+.ticket-flight{display:grid;grid-template-columns:minmax(85px,.7fr) minmax(110px,1fr) minmax(85px,.75fr) minmax(110px,1fr) auto;gap:12px;align-items:center;padding:11px 2px;border-top:1px solid #edf1f6}
+.ticket-airline{display:grid;gap:3px;min-width:0}
+.ticket-airline strong{font-size:11px;color:#273c65}
+.ticket-airline small,.ticket-flight-endpoint small{font-size:9px;color:#8793a6}
+.ticket-flight-endpoint{display:grid;gap:3px;min-width:0}
+.ticket-flight-endpoint strong{font-size:14px;color:#152747;font-variant-numeric:tabular-nums}
+.ticket-flight-endpoint span{font-size:10px;color:#52617b;overflow-wrap:anywhere}
+.ticket-flight-duration{display:grid;gap:5px;justify-items:center;min-width:0}
+.ticket-flight-duration span{font-size:9px;color:#75839a}
+.ticket-flight-duration i{width:100%;height:1px;background:#d8e1ef;position:relative}
+.ticket-flight-duration i:after{content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;border-radius:50%;background:#b6c4da}
+.ticket-flight-duration small{font-size:8px;color:#9aa5b5}
+.ticket-flight-baggage{font-size:9px;color:#8390a3;white-space:nowrap;text-align:right}
+.ticket-transfer{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;margin:9px 12px;padding:10px 12px;border:1px solid #f3dfd4;border-radius:9px;background:#fff6f1}
+.ticket-transfer-icon{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ffe9df;color:#a73b24;font-weight:800}
+.ticket-transfer>div:nth-child(2){min-width:0}
+.ticket-transfer strong{display:block;color:#a63220;font-size:11px}
+.ticket-transfer p{margin:3px 0 0;color:#76584d;font-size:10px;line-height:1.5}
+.ticket-not-protected{padding:5px 8px;border-radius:20px;background:#ffe9e2;color:#a52f20;font-size:9px;font-weight:800;white-space:nowrap}
+.ticket-breakdown-note{padding:8px 10px;border-radius:8px;background:#fff8eb;color:#88632b;font-size:10px;line-height:1.55}
+.ticket-breakdown-unknown{padding:12px!important;border:1px solid #ead9b4!important;background:#fffbf1!important}
+.route-stats-summary{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0 0;padding-top:12px;border-top:1px solid #e9edf4}
+.route-stats-summary div{padding:10px;background:#f7f9fc;border-radius:8px;min-width:0}
+.route-stats-summary span{font-size:8px;letter-spacing:.55px}
+.route-stats-summary strong{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.route-stats-summary .connection-unprotected{color:#b33b2a}
+.route-stats-summary .connection-single{color:#24724f}
+.results-workspace .route-detail-panel{margin-top:14px;padding-top:12px;border-top:1px solid #edf0f5}
+.results-loading{padding:24px;text-align:center;color:#6e7c92;font-size:13px}
+.results-notice{margin:0}
+@media(max-width:1100px){
+ .results-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .results-filter-panel .check-filter{padding:8px 2px}
+ .ticket-flight{grid-template-columns:75px minmax(90px,1fr) 70px minmax(90px,1fr)}
+ .ticket-flight-baggage{grid-column:2/-1;text-align:left}
+}
+@media(max-width:700px){
+ .results-page-header{align-items:flex-start;flex-direction:column}
+ .results-page-actions{width:100%}
+ .results-highlights{grid-template-columns:1fr 1fr}
+ .results-filter-panel{grid-template-columns:1fr 1fr}
+ .results-workspace .route-card{padding:14px}
+ .results-workspace .route-card-top{display:flex;flex-direction:column}
+ .results-workspace .price-block{text-align:left;margin-top:0}
+ .ticket-group-heading{grid-template-columns:auto 1fr}
+ .ticket-independent-label{grid-column:1/-1;text-align:left}
+ .ticket-group-segment-count{grid-column:1/-1;text-align:left}
+ .ticket-flight{grid-template-columns:1fr 1fr;gap:8px;padding:10px 0}
+ .ticket-airline{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+ .ticket-flight-duration{display:none}
+ .ticket-flight-baggage{grid-column:1/-1;text-align:left}
+ .ticket-transfer{grid-template-columns:27px minmax(0,1fr);margin:8px 0;padding:9px}
+ .ticket-not-protected{grid-column:2;justify-self:start}
+ .route-stats-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .route-stats-summary div:last-child{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .results-highlights{grid-template-columns:1fr}
+ .results-filter-panel{grid-template-columns:1fr}
+ .results-page-actions .btn{flex:1}
+}
