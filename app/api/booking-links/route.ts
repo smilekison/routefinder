@@ -1,5 +1,16 @@
-import {NextResponse} from "next/server";
-import {z} from "zod";
-import {getIgnavBookingLinks} from "@/lib/providers/ignav";
-const schema=z.object({ignavId:z.string().min(8).max(128).regex(/^[a-zA-Z0-9_-]+$/)});
-export async function POST(request:Request){try{const x=schema.parse(await request.json());return NextResponse.json({bookingLinks:await getIgnavBookingLinks(x.ignavId)});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Booking lookup failed"},{status:400});}}
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { getIgnavBookingLinks } from "@/lib/providers/ignav";
+import { readJsonBody, safeApiError } from "@/lib/http/request";
+const schema = z.object({ignavId:z.string().trim().min(8).max(128).regex(/^[a-zA-Z0-9_-]+$/)});
+export const runtime = "nodejs";
+export async function POST(request: Request) {
+ try {
+  const input = schema.parse(await readJsonBody(request,5_000));
+  const bookingLinks = await getIgnavBookingLinks(input.ignavId);
+  return NextResponse.json({bookingLinks},{headers:{"Cache-Control":"private, no-store"}});
+ } catch (error) {
+  const mapped = safeApiError(error,"Booking options could not be retrieved. Try again or visit the airline directly.");
+  return NextResponse.json({error:mapped.error},{status:mapped.status});
+ }
+}
