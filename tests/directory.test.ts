@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AIRLINE_DIRECTORY, AIRLINE_COUNTRIES, findAirlines, getAirline } from "../features/directory/lib/airline-directory";
-import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport, mergeAirportResults } from "../features/search/lib/airport-directory";
+import { AIRPORT_DIRECTORY, findAirports, findAirportsByCountry, getAirport, mergeAirportResults, searchAirportDirectory } from "../features/search/lib/airport-directory";
 
 describe("aviation reference directories", () => {
   it("keeps unique valid airline IATA and ICAO identifiers", () => {
@@ -59,5 +59,23 @@ describe("live and offline airport result merging", () => {
   it("respects a safe maximum result limit", () => {
     expect(mergeAirportResults(AIRPORT_DIRECTORY, [], 2)).toHaveLength(2);
     expect(mergeAirportResults(AIRPORT_DIRECTORY, [], 500)).toHaveLength(20);
+  });
+});
+
+describe("server-side airport directory pagination", () => {
+  it("returns stable pages and the complete country filter list", () => {
+    const first = searchAirportDirectory({ limit: 10, offset: 0 });
+    const second = searchAirportDirectory({ limit: 10, offset: 10 });
+    expect(first.airports).toHaveLength(10);
+    expect(second.airports).toHaveLength(10);
+    expect(first.airports[0].code).not.toBe(second.airports[0].code);
+    expect(first.total).toBe(second.total);
+    expect(first.countries).toContain("Nepal");
+  });
+
+  it("filters by IATA code, city and country without returning unrelated records", () => {
+    expect(searchAirportDirectory({ query: "KTM" }).airports[0]?.code).toBe("KTM");
+    expect(searchAirportDirectory({ country: "Nepal" }).airports.every(airport => airport.country === "Nepal")).toBe(true);
+    expect(searchAirportDirectory({ query: "Klaipeda" }).airports.some(airport => airport.code === "PLQ")).toBe(true);
   });
 });
