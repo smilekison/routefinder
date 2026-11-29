@@ -20,7 +20,8 @@ export function RouteCard({ route, index, onSave, airportLabel }: { route: Route
  const googleFlightsUrl = buildGoogleFlightsUrl(route);
  const pricePresentation = getPricePresentation(route);
  const airlineLinks = getOfficialAirlineLinks(route);
- const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);\n const ticketCount = route.ticketGroups?.length;
+ const bookingIds = route.bookingIds ?? (route.bookingId ? [route.bookingId] : []);
+ const ticketCount = route.ticketGroups?.length;
  async function findBookingOptions() {
   if (!bookingIds.length) return;
   setBusy(true); setBookingError("");
