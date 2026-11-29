@@ -6,9 +6,27 @@ import { AIRPORT_SEED } from "@/features/search/lib/airport-seed";
 
 const GENERATED_AIRPORTS = Array.isArray(airportData.airports) ? airportData.airports as Airport[] : [];
 const airportIndex = new Map<string, Airport>();
+
+/**
+ * The curated seed contains the canonical identities used in the UI. Prefer
+ * those records over generated source aliases (for example, airport datasets
+ * that list Pokhara under PHH) while retaining generated coordinates and
+ * optional metadata when the seed has no value for them.
+ */
 for (const airport of [...GENERATED_AIRPORTS, ...AIRPORT_SEED]) {
  const existing = airportIndex.get(airport.code);
- airportIndex.set(airport.code, existing ? { ...existing, ...airport } : airport);
+ airportIndex.set(airport.code, existing
+  ? { ...airport, ...existing, ...Object.fromEntries(Object.entries(airport).filter(([key, value]) => value !== undefined && value !== "")) }
+  : airport);
+}
+// Remove non-canonical alias records when the curated seed explicitly maps
+// the served city to a canonical IATA airport code.
+const canonicalSeedByCity = new Map(AIRPORT_SEED.map(airport => [normalise(airport.city) + "|" + normalise(airport.country), airport.code]));
+for (const airport of [...airportIndex.values()]) {
+ const canonical = canonicalSeedByCity.get(normalise(airport.city) + "|" + normalise(airport.country));
+ if (canonical && canonical !== airport.code && !AIRPORT_SEED.some(seed => seed.code === airport.code)) {
+  airportIndex.delete(airport.code);
+ }
 }
 export const AIRPORT_DIRECTORY: Airport[] = [...airportIndex.values()];
 
