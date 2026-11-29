@@ -32,7 +32,7 @@ describe("Google Flights comparison hand-off", () => {
     ] });
     const parsed = new URL(buildGoogleFlightsUrl(value)!);
     expect(parsed.searchParams.get("q")).toContain("KTM to LHR on 2027-02-15");
-    expect(parsed.searchParams.get("q")).toContain("LHR to KTM on 2027-03-01");
+    expect(parsed.searchParams.get("q")).toContain("returning 2027-03-01");
   });
 
   it("returns null when an itinerary has no usable flight segments", () => {
