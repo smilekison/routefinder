@@ -5,32 +5,36 @@ import { AIRPORT_SEED } from "@/features/search/lib/airport-seed";
 
 
 const GENERATED_AIRPORTS = Array.isArray(airportData.airports) ? airportData.airports as Airport[] : [];
+const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
 const airportIndex = new Map<string, Airport>();
 
 /**
- * The curated seed contains the canonical identities used in the UI. Prefer
- * those records over generated source aliases (for example, airport datasets
- * that list Pokhara under PHH) while retaining generated coordinates and
- * optional metadata when the seed has no value for them.
+ * Curated airport identities are authoritative for user-facing names, city,
+ * country and IATA code. Generated records enrich matching airports with
+ * coordinates and metadata without replacing the curated identity.
  */
-for (const airport of [...GENERATED_AIRPORTS, ...AIRPORT_SEED]) {
+for (const airport of AIRPORT_SEED) airportIndex.set(airport.code, { ...airport });
+for (const airport of GENERATED_AIRPORTS) {
  const existing = airportIndex.get(airport.code);
  airportIndex.set(airport.code, existing
-  ? { ...airport, ...existing, ...Object.fromEntries(Object.entries(airport).filter(([key, value]) => value !== undefined && value !== "")) }
+  ? {
+      ...airport,
+      ...existing,
+      ...(typeof airport.latitude === "number" ? { latitude: airport.latitude } : {}),
+      ...(typeof airport.longitude === "number" ? { longitude: airport.longitude } : {}),
+      ...(airport.icao ? { icao: airport.icao } : {}),
+      ...(airport.size ? { size: airport.size } : {}),
+      ...(airport.scheduledFlights !== undefined ? { scheduledFlights: airport.scheduledFlights } : {})
+    }
   : airport);
 }
-// Remove non-canonical alias records when the curated seed explicitly maps
-// the served city to a canonical IATA airport code.
 const canonicalSeedByCity = new Map(AIRPORT_SEED.map(airport => [normalise(airport.city) + "|" + normalise(airport.country), airport.code]));
 for (const airport of [...airportIndex.values()]) {
  const canonical = canonicalSeedByCity.get(normalise(airport.city) + "|" + normalise(airport.country));
- if (canonical && canonical !== airport.code && !AIRPORT_SEED.some(seed => seed.code === airport.code)) {
-  airportIndex.delete(airport.code);
- }
+ if (canonical && canonical !== airport.code && !AIRPORT_SEED.some(seed => seed.code === airport.code)) airportIndex.delete(airport.code);
 }
 export const AIRPORT_DIRECTORY: Airport[] = [...airportIndex.values()];
 
-const normalise = (value: string) => value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export const AIRPORT_COUNTRIES = [...new Set(AIRPORT_DIRECTORY.map(airport => airport.country))].sort((a,b) => a.localeCompare(b));
 
 export function getAirport(code: string): Airport | undefined {
