@@ -1,5 +1,5 @@
 import type { Airport } from "@/lib/types";
-import { findAirports } from "@/features/search/lib/airport-directory";
+import { findSeedAirports } from "@/features/search/lib/airport-seed";
 export const COMMON_AIRPORTS: Airport[] = [
  {code:"KTM",name:"Tribhuvan International Airport",city:"Kathmandu",country:"Nepal"},
  {code:"PKR",name:"Pokhara International Airport",city:"Pokhara",country:"Nepal"},
@@ -32,5 +32,5 @@ export const COMMON_AIRPORTS: Airport[] = [
  {code:"KUL",name:"Kuala Lumpur International Airport",city:"Kuala Lumpur",country:"Malaysia"}
 ];
 export function findCommonAirports(query: string, limit = 8): Airport[] {
- return findAirports(query, limit);
+ return findSeedAirports(query, limit);
 }
