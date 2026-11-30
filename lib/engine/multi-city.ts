@@ -77,6 +77,8 @@ export function composeMultiCityItineraries(legs: RouteOption[][], request: Sear
   const next:Combination[]=[];
   for(const current of combinations) for(const option of validOptions) {
    if(current.items.length && current.currency!==option.currency) continue;
+   // For multi-city, maxPrice is the whole journey budget, not a per-flight-leg cap.
+   if(request.maxPrice !== undefined && current.cost + option.totalCost > request.maxPrice) continue;
    const previous=current.items.at(-1);
    const previousSegment=previous?.segments.at(-1);
    const nextSegment=option.segments[0];
