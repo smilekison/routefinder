@@ -45,6 +45,9 @@ export function ResultsWorkspace() {
    setHasSearch(true);
    const request = JSON.parse(raw) as SearchRequest;
    setSearchRequest(request);
+   // Multi-city journeys default to fastest complete combination; users can
+   // still switch to cheapest or balanced in the results toolbar.
+   setSort(request.tripType === "multi_city" ? "FASTEST" : "CHEAPEST");
    const response = await requestFlightSearch(request);
    setRoutes(response.routes ?? []);
    setProvider(response.provider ?? "");
