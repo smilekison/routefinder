@@ -10,7 +10,7 @@ describe("overview feature module", () => {
 
   it("links every overview tool to an existing top-level navigation route", () => {
     const navigationPaths = new Set(navigation.map((item) => item.href));
-    expect(overviewTools).toHaveLength(8);
+    expect(overviewTools).toHaveLength(9);
     for (const tool of overviewTools) {
       expect(navigationPaths.has(tool.href)).toBe(true);
     }
