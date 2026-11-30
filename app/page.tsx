@@ -14,7 +14,7 @@ export default function Home() {
       <PageHeading
         eyebrow="YOUR TRAVEL WORKSPACE"
         title="Find a smarter way there."
-        description="A clearer way to explore flight options, compare complete journeys and make confident travel decisions."
+        description="Discover better flight options, design a day-by-day itinerary and understand the full cost and risk of every journey."
         action={<StatusPill tone="success">Workspace ready</StatusPill>}
       />
       <OverviewHero />

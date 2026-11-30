@@ -11,6 +11,7 @@ export function OverviewHero() {
         <p>Explore direct flights and creative connections, understand the trade-offs, then choose where to book.</p>
         <div className="hero-actions">
           <Link className="btn" href="/search">Build a flight search <ArrowRight size={16} aria-hidden="true" /></Link>
+          <Link className="hero-link" href="/itinerary">Build an itinerary <ArrowUpRight size={15} aria-hidden="true" /></Link>
           <Link className="hero-link" href="/calendar">Explore flexible dates <ArrowUpRight size={15} aria-hidden="true" /></Link>
           <DemoSearchLauncher />
         </div>

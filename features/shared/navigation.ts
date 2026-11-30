@@ -18,6 +18,7 @@ export const navigation: NavigationItem[] = [
   { href: "/saved", label: "Saved routes", description: "Your shortlisted journeys", icon: "bookmark", group: "manage" },
   { href: "/alerts", label: "Fare alerts", description: "Manage target fares", icon: "bell", group: "manage" },
   { href: "/settings", label: "Settings", description: "Provider and preferences", icon: "settings", group: "manage" },
+  { href: "/help", label: "Help & guidance", description: "Understand fares, transfers and data quality", icon: "book-open", group: "manage" },
 ];
 
 export const navigationGroups = {

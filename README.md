@@ -160,3 +160,52 @@ Run `npm ci` followed by `npm run check` locally. The CI workflow performs type 
 Open **Trip itinerary** from the workspace navigation or visit `/itinerary`. Create a destination plan for 1–31 days, select interests, generate editable starter suggestions, add/remove activities, maintain day notes and export the plan as JSON. Plans are stored in browser localStorage and are not cloud-synchronised. Suggestions are deterministic templates, not AI-generated live recommendations or verified opening hours.
 
 Affiliate-first outbound referrals are available for Travelpayouts, Viator and GetYourGuide after you join each programme and configure approved destination deep-link templates. See [README.itinerary.md](./README.itinerary.md) for the integration contract and environment variables. The app does not book travel, collect payments or promise commission; external partners own checkout and booking support.
+
+
+## Application architecture and feature boundaries
+
+The application uses the Next.js App Router with a feature-first architecture. Keep `app/` focused on route composition and HTTP handlers; feature-specific UI, state, domain rules and schemas belong under `features/<feature>/`. Cross-feature primitives belong under `features/shared/`, and provider/route-composition logic belongs under `lib/`.
+
+```text
+app/
+  api/                      Thin HTTP handlers; validate at the boundary
+  <feature>/page.tsx         Dedicated page composition
+features/
+  <feature>/
+    components/              Feature-specific React UI
+    hooks/                   Feature state and client behaviour
+    lib/                     Domain rules, adapters and transforms
+    data/                    Feature-owned static/reference content
+    types.ts                 Public feature contracts
+    index.ts                 Intentional public exports
+  shared/
+    components/              Navigation, page chrome and reusable UI
+    hooks/                   Cross-feature React hooks
+    utils/                   Stateless shared utilities
+    constants.ts             Stable app-wide identifiers
+lib/
+  engine/                    Flight route calculations and composition
+  providers/                 Server-only external data providers
+  validation/                External API request contracts
+  http/                      Bounded body parsing and safe response helpers
+data/                        Generated airport reference snapshot
+scripts/                     Repeatable ingestion and maintenance
+tests/                       Unit, contract and regression coverage
+```
+
+### New architecture foundations
+
+- `lib/http/api.ts` provides bounded streamed JSON parsing, shared Zod validation, safe error mapping and defensive JSON response headers.
+- `features/shared/hooks/use-persistent-state.ts` provides a typed browser persistence hook for new user preference and draft features.
+- `features/shared/components/navigation-icons.ts` is the icon registry. Navigation items should have a valid icon key and a dedicated App Router page.
+- `/help` provides customer guidance for fare quality, independent-ticket risk, whole-journey comparisons and planning tools.
+- The overview links directly to itinerary creation and the help workspace.
+
+### Definition of done for new feature slices
+
+1. Create a dedicated `features/<name>` module with typed domain contracts and focused components.
+2. Add an App Router page that composes the feature module; do not grow the overview page into a feature container.
+3. Put input validation at API boundaries and keep credentials/server-only integrations out of client modules.
+4. Add deterministic tests for domain logic, invalid input, persistence migrations and failure states.
+5. Check navigation, responsive layout, keyboard access and reduced-motion behaviour.
+6. Run `npm run typecheck`, `npm test` and `npm run build` against the exact commit before calling it production-ready.

@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getIgnavBookingLinks } from "@/lib/providers/ignav";
 import { buildSearchCacheKey, getOrCreateSearchResult } from "@/lib/search-cache";
-import { readJsonBody, safeApiError } from "@/lib/http/request";
+import { safeApiError } from "@/lib/http/request";
+import { apiErrorResponse, parseWithSchema, readJson } from "@/lib/http/api";
 
 const schema = z.object({
   ignavId: z.string().trim().min(8).max(128).regex(/^[a-zA-Z0-9_-]+$/),
@@ -12,7 +13,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const input = schema.parse(await readJsonBody(request, 5_000));
+    const input = parseWithSchema(schema, await readJson(request, 5_000));
     const bookingLinks = await getOrCreateSearchResult(
       buildSearchCacheKey({ ignavId: input.ignavId }, { provider: "ignav", credential: process.env.IGNAV_API_KEY }),
       () => getIgnavBookingLinks(input.ignavId),
@@ -23,10 +24,7 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "private, max-age=120, stale-while-revalidate=300" } },
     );
   } catch (error) {
-    const mapped = safeApiError(
-      error,
-      "Booking options could not be retrieved. Try again or visit the airline directly.",
-    );
+    const mapped = apiErrorResponse(error, "Booking options could not be retrieved. Try again or visit the airline directly.");
     return NextResponse.json({ error: mapped.error }, { status: mapped.status });
   }
 }
