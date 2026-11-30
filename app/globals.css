@@ -431,3 +431,7 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 .multi-city-breakdown-leg>header small{color:#68758b;font-size:11px}
 .multi-city-gap{display:grid;gap:3px;margin:12px 0 4px;padding:10px 12px;background:#f0f5ff;border-radius:9px;font-size:11px;color:#35548b}
 .multi-city-gap span{color:#68758b}
+
+.multi-city-transfer-note{display:grid;gap:4px;margin:12px 0;padding:11px 13px;border:1px solid #f0d9a8;background:#fff9eb;border-radius:9px;color:#795c24;font-size:12px}
+.multi-city-transfer-note span{color:#806f4e;line-height:1.5}
+.multi-city-traveller-fields{margin-top:14px;max-width:640px}
