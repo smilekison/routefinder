@@ -18,7 +18,7 @@ function ticketGroupsFor(items: RouteOption[]): TicketGroup[] {
  return groups;
 }
 
-function isValidLegOption(option: RouteOption, requested: SearchRequest["multiCityLegs"] extends (infer T)[] | undefined ? T : never): boolean {
+function isValidLegOption(option: RouteOption, requested: NonNullable<SearchRequest["multiCityLegs"]>[number]): boolean {
  const first = option.segments[0];
  const last = option.segments.at(-1);
  if (!first || !last || first.from !== requested.origin || last.to !== requested.destination) return false;
