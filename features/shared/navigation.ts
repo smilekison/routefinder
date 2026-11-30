@@ -8,6 +8,7 @@ export const navigation: NavigationItem[] = [
   { href: "/", label: "Overview", description: "Your travel workspace", icon: "layout-dashboard", group: "workspace" },
   { href: "/search", label: "Search flights", description: "Build a flight search", icon: "search", group: "workspace" },
   { href: "/directory", label: "Airport & airline directory", description: "Explore airports and carriers", icon: "book-open", group: "workspace" },
+  { href: "/itinerary", label: "Trip itinerary", description: "Design day-by-day travel plans", icon: "calendar-days", group: "workspace" },
   { href: "/calendar", label: "Cheapest dates", description: "Explore flexible dates", icon: "calendar-days", group: "workspace" },
   { href: "/results", label: "Route results", description: "Compare available journeys", icon: "route", group: "workspace" },
   { href: "/compare", label: "Compare", description: "Compare saved itineraries", icon: "arrow-left-right", group: "workspace" },
