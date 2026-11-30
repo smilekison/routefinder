@@ -10,6 +10,9 @@ describe("itinerary domain",()=>{
  it("updates only the selected day",()=>{const trip=createItinerary({destination:"Oslo",startDate:"2027-06-01",endDate:"2027-06-02",travellers:1,interests:[]}),updated=updateDay(trip,trip.days[1].id,{title:"Fjord day"});expect(updated.days[0].title).toBe("Day 1");expect(updated.days[1].title).toBe("Fjord day");});
  it("ignores malformed persisted data",()=>{expect(normaliseItineraries([{id:1},null,{id:"ok",destination:"Paris",startDate:"2027-01-01",endDate:"2027-01-02",days:[]}])).toHaveLength(1);});
 });
+describe("AI itinerary response validation",()=>{
+it("validates structured AI itinerary output and rejects missing days",()=>{const {parseAiItinerary}=require("@/features/itinerary/lib/ai-itinerary") as typeof import("@/features/itinerary/lib/ai-itinerary");const raw=JSON.stringify({days:[{dayIndex:0,title:"Historic centre",notes:"Walkable day",activities:[{title:"Museum",description:"Explore local history",time:"10:00",category:"history",durationHours:2}]}]});expect(parseAiItinerary(raw,1)[0].title).toBe("Historic centre");expect(()=>parseAiItinerary(raw,2)).toThrow(/format/);});
+});
 describe("affiliate links",()=>{
  it("hides providers until approved URLs are configured",()=>{expect(getAffiliateLinks("Paris")).toEqual([]);expect(affiliateProviderStatus().every(p=>!p.configured)).toBe(true);});
  it("inserts encoded destinations and rejects insecure or unapproved hosts",()=>{process.env.VIATOR_ITINERARY_URL="https://www.viator.com/searchResults/all?text={destination}&pid=partner";process.env.GETYOURGUIDE_ITINERARY_URL="http://www.getyourguide.com/search?q={destination}";process.env.TRAVELPAYOUTS_ITINERARY_URL="https://evil.example/search?q={destination}";const links=getAffiliateLinks("New York");expect(links).toHaveLength(1);expect(links[0].href).toContain("text=New%20York");expect(links[0].href).toContain("pid=partner");});
