@@ -1,4 +1,5 @@
 import type { FareDate } from "@/features/calendar/types";
+import { isValidDateInput } from "@/features/shared/utils/dates";
 import type { FareAlertCheck } from "../types";
 
 export function evaluateFareAlert(
@@ -8,6 +9,7 @@ export function evaluateFareAlert(
   checkedAt = new Date().toISOString()
 ): FareAlertCheck {
   const fares = dates.flatMap(date => {
+    if (!isValidDateInput(date.departure_date)) return [];
     const price = date.one_way_price ?? date.price;
     if (!price || !Number.isFinite(price.amount) || price.amount <= 0 ||
         typeof price.currency !== "string" || !/^[A-Z]{3}$/.test(price.currency)) return [];
