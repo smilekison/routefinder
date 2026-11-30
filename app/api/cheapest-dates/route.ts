@@ -25,7 +25,7 @@ export async function POST(request: Request) {
    const basePayload = {
     origin:input.origin,destination:input.destination,
     departure_date_range:{start:input.start,end:input.end},
-    adults:input.adults,checked_bags:input.checkedBags*input.adults,
+    adults:input.adults ?? 1,checked_bags:(input.checkedBags ?? 0)*(input.adults ?? 1),
     market:process.env.IGNAV_MARKET||"LT"
    };
    // Always fetch a true one-way fare. When a return stay is selected, fetch
