@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Bell, Bookmark, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Compass, LayoutDashboard, ListChecks, Menu, PlaneLanding, PlaneTakeoff, Route, Search, Settings, WalletCards, X } from "lucide-react";
+import { ArrowLeftRight, Bell, Bookmark, BookOpen, CalendarDays, Compass, LayoutDashboard, ListChecks, PlaneLanding, Route, Search, Settings, WalletCards } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export const navigationIcons: Record<string, LucideIcon> = {
@@ -7,4 +7,3 @@ export const navigationIcons: Record<string, LucideIcon> = {
  "list-checks": ListChecks, "plane-landing": PlaneLanding, "wallet-cards": WalletCards,
  bookmark: Bookmark, bell: Bell, settings: Settings, compass: Compass,
 };
-export { ArrowLeftRight, Bell, Bookmark, BookOpen, CalendarDays, ChevronLeft, ChevronRight, LayoutDashboard, ListChecks, Menu, PlaneLanding, PlaneTakeoff, Route, Search, Settings, WalletCards, X };
