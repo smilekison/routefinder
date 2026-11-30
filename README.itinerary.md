@@ -1,6 +1,6 @@
 # Itinerary planner and affiliate configuration
 
-The planner supports editable manual plans and deterministic, interest-based day suggestions. These are starter ideas, not AI-generated live recommendations or verified opening hours.
+The planner supports editable manual plans and AI-generated day-by-day suggestions through the OpenAI Responses API. Configure OPENAI_API_KEY server-side; OPENAI_ITINERARY_MODEL defaults to gpt-6.2-sol. If the API is not configured or is unavailable, the UI clearly falls back to deterministic editable starter ideas. AI output is not live inventory and does not verify opening hours, prices, availability or transport times.
 
 ## Affiliate-first integrations
 
