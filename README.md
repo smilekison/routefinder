@@ -153,3 +153,10 @@ tests/                      Unit and regression coverage
 ### Verification
 
 Run `npm ci` followed by `npm run check` locally. The CI workflow performs type checking, Vitest regression tests and a Next.js production build on pushes and pull requests targeting `main`.
+
+
+## Day-by-day itinerary planner
+
+Open **Trip itinerary** from the workspace navigation or visit `/itinerary`. Create a destination plan for 1–31 days, select interests, generate editable starter suggestions, add/remove activities, maintain day notes and export the plan as JSON. Plans are stored in browser localStorage and are not cloud-synchronised. Suggestions are deterministic templates, not AI-generated live recommendations or verified opening hours.
+
+Affiliate-first outbound referrals are available for Travelpayouts, Viator and GetYourGuide after you join each programme and configure approved destination deep-link templates. See [README.itinerary.md](./README.itinerary.md) for the integration contract and environment variables. The app does not book travel, collect payments or promise commission; external partners own checkout and booking support.
