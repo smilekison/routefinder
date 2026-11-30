@@ -89,3 +89,19 @@ describe("safe API error mapping", () => {
     expect(mapped).toEqual({ error: "Request failed.", status: 500 });
   });
 });
+
+
+import { parseWithSchema, ApiRequestError, jsonResponse } from "../lib/http/api";
+import { z } from "zod";
+describe("shared bounded request utilities", () => {
+ it("validates route-owned Zod schemas without returning field internals", () => {
+  const schema = z.object({ code: z.string().regex(/^[A-Z]{3}$/) });
+  expect(parseWithSchema(schema, { code: "KTM" })).toEqual({ code: "KTM" });
+  expect(() => parseWithSchema(schema, { code: "Kathmandu" })).toThrow(ApiRequestError);
+ });
+ it("adds defensive JSON response headers", () => {
+  const response = jsonResponse({ ok: true });
+  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(response.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+ });
+});
