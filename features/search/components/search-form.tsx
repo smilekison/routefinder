@@ -32,7 +32,12 @@ export function SearchForm() {
      <div className="field"><label htmlFor={"multi-date-"+index}>DEPARTURE DATE</label><input id={"multi-date-"+index} type="date" min={index===0 ? s.today : s.multiCityLegs[index-1]?.departureDate ?? s.today} value={leg.departureDate} onChange={event => a.updateLeg(index,{departureDate:event.target.value})}/></div>
     </div>
    </div>)}
+   {s.multiCityLegs.map((leg,index) => index>0 && s.multiCityLegs[index-1].destination!==leg.origin ? <div className="multi-city-transfer-note" key={"transfer-"+index}> <strong>Transfer between airports or cities</strong><span>Flight {index} arrives at {s.multiCityLegs[index-1].destination}, but this flight departs from {leg.origin}. RouteFinder cannot assume a transfer is included; arrange ground transport and allow enough time.</span></div> : null)}
    <button className="btn secondary" type="button" onClick={a.addLeg} disabled={s.multiCityLegs.length>=6}>+ Add another flight</button>
+   <div className="form-grid multi-city-traveller-fields">
+    <div className="field"><label htmlFor="multi-adults">TRAVELLERS</label><select id="multi-adults" value={s.adults} onChange={event=>a.setAdults(Number(event.target.value))}>{Array.from({length:9},(_,i)=>i+1).map(n=><option key={n} value={n}>{n} {n===1?"adult":"adults"}</option>)}</select></div>
+    <div className="field"><label htmlFor="multi-cabin">CABIN CLASS</label><select id="multi-cabin" value={s.cabinClass} onChange={event=>a.setCabinClass(event.target.value)}><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
+   </div>
   </section> : <div className="simple-route-grid">
    <AirportAutocomplete label="FROM" value={origin} onChange={value => {a.setOrigins([value]);a.setOriginCountry("");}}/>
    <div className="route-swap-wrap"><button type="button" className="route-swap-button" aria-label="Swap departure and destination" title="Swap airports" onClick={() => {a.setOrigins([s.destination]);a.setDestination(origin);a.setOriginCountry("");a.chooseDestinationCountry("");}}>⇄</button></div>
