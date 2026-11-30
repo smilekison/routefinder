@@ -1,0 +1,11 @@
+export type CabinClass="economy"|"premium_economy"|"business"|"first";
+export type TripType="one_way"|"round_trip"|"multi_city";
+export type MultiCityLeg={origin:string;destination:string;departureDate:string};
+export type SearchRequest={origins:string[];destination:string;departureDate:string;returnDate?:string;tripType?:TripType;multiCityLegs?:MultiCityLeg[];destinationAirports?:string[];adults:number;checkedBags:number;carryOnBags?:number;cabinClass?:CabinClass;maxStops?:0|1|2;maxPrice?:number;minConnectionHours?:number;airlinesInclude?:string[];airlinesExclude?:string[];allowSelfTransfer:boolean;allowGround:boolean;currency:string;demoMode?:boolean};
+export type Segment={from:string;to:string;departure:string;arrival:string;carrier:string;flightNumber?:string;durationMinutes:number;baggageIncluded:boolean|null;baggagePrice?:number;source:string};
+export type GroundLeg={mode:"BUS"|"TRAIN";from:string;to:string;durationMinutes:number;price:number;currency:string;source:string;bookingUrl?:string};
+export type TicketGroup={id:string;segmentIndexes:number[];bookingId?:string;label?:string};
+export type BookingLink={provider:string;providerType?:string;price?:number;currency?:string;url:string;specificity?:string;legIndexes?:number[]};
+export type MultiCityJourneyLeg={legNumber:number;origin:string;destination:string;departureDate:string;segmentStart:number;segmentEnd:number;departure:string;arrival:string;flightDurationMinutes:number;timeBeforeMinutes:number;airportChangeBefore:boolean};
+export type RouteOption={id:string;label:string;segments:Segment[];groundLegs:GroundLeg[];ticketPrice:number;baggageCost:number;transferCost:number;overnightCost:number;totalCost:number;currency:string;durationMinutes:number;totalElapsedMinutes?:number;journeyLegs?:MultiCityJourneyLeg[];selfTransfer:boolean;risk:"LOW"|"MEDIUM"|"HIGH";warnings:string[];sources:string[];dataQuality:"LIVE"|"ESTIMATE"|"DEMO";observedAt?:string|null;bookingId?:string;bookingIds?:string[];bookingLinks?:BookingLink[];ticketGroups?:TicketGroup[];stops?:number;airlineCodes?:string[];tripType?:TripType};
+export type Airport={code:string;name:string;city:string;country:string;servedCity?:string;icao?:string;latitude?:number;longitude?:number;size?:"large"|"medium"|"small";scheduledFlights?:boolean};
