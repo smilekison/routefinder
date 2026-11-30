@@ -107,7 +107,15 @@ export function useFlightSearchForm() {
   } finally { setCountryLookupLoading(false); }
  }
  function updateLeg(index: number, patch: Partial<MultiCityLeg>) {
-  setMultiCityLegs(current => current.map((leg,i) => i===index ? {...leg,...patch} : leg));
+  setMultiCityLegs(current => current.map((leg,i) => {
+   if (i === index) return {...leg,...patch};
+   // Keep the next leg connected when the user edits a destination that was
+   // previously chained to it. Preserve an intentional different-airport transfer.
+   if (i === index + 1 && patch.destination && leg.origin === current[index].destination) {
+    return {...leg,origin:patch.destination};
+   }
+   return leg;
+  }));
  }
  function addLeg() {
   setMultiCityLegs(current => {
