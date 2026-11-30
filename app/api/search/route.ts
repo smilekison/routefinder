@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { runSearch } from "@/lib/search";
 import { buildSearchCacheKey, getOrCreateSearchResult, getSearchCacheStats, getSearchCacheTtlMs } from "@/lib/search-cache";
 import { readJsonBody, safeApiError } from "@/lib/http/request";
+import { apiErrorResponse, parseWithSchema, readJson } from "@/lib/http/api";
 import { searchSchema } from "@/lib/validation/search";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const rawInput = await readJsonBody(request, 20_000);
-    const input = searchSchema.parse(rawInput);
+    const rawInput = await readJson(request, 20_000);
+    const input = parseWithSchema(searchSchema, rawInput);
     const provider = input.demoMode
       ? "demo"
       : process.env.IGNAV_API_KEY
@@ -50,10 +51,14 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
-    const mapped = safeApiError(
+    const mapped = apiErrorResponse(error, "Flight search failed. Check your search details and provider configuration.");
+    if (mapped.status !== 500 || error instanceof Error && error.name === "ApiRequestError") {
+      return NextResponse.json({ error: mapped.error }, { status: mapped.status });
+    }
+    const legacyMapped = safeApiError(
       error,
       "Flight search failed. Check your search details and provider configuration.",
     );
-    return NextResponse.json({ error: mapped.error }, { status: mapped.status });
+    return NextResponse.json({ error: legacyMapped.error }, { status: legacyMapped.status });
   }
 }
