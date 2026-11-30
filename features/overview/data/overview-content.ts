@@ -48,11 +48,12 @@ export const overviewCapabilities: OverviewCapability[] = [
 
 export const overviewTools: OverviewTool[] = [
   { number: "01", title: "Search flights", description: "Build flexible airport and fare searches", href: "/search" },
-  { number: "02", title: "Airport & airline directory", description: "Look up airport identities and carrier codes", href: "/directory" },
-  { number: "03", title: "Compare routes", description: "Review prices, time and connection risk", href: "/results" },
-  { number: "04", title: "Save your shortlist", description: "Keep the journeys worth revisiting", href: "/saved" },
-  { number: "05", title: "Set fare targets", description: "Track the prices you want to pay", href: "/alerts" },
-  { number: "06", title: "Plan your trip budget", description: "Estimate total and per-person costs", href: "/budget" },
-  { number: "07", title: "Assess connections", description: "Review transfer time and airport changes", href: "/connections" },
-  { number: "08", title: "Prepare your journey", description: "Track documents, bookings and airport tasks", href: "/checklist" },
+  { number: "02", title: "Plan your itinerary", description: "Build editable day-by-day travel plans", href: "/itinerary" },
+  { number: "03", title: "Airport & airline directory", description: "Look up airport identities and carrier codes", href: "/directory" },
+  { number: "04", title: "Compare routes", description: "Review prices, time and connection risk", href: "/results" },
+  { number: "05", title: "Save your shortlist", description: "Keep the journeys worth revisiting", href: "/saved" },
+  { number: "06", title: "Set fare targets", description: "Track the prices you want to pay", href: "/alerts" },
+  { number: "07", title: "Plan your trip budget", description: "Estimate total and per-person costs", href: "/budget" },
+  { number: "08", title: "Assess connections", description: "Review transfer time and airport changes", href: "/connections" },
+  { number: "09", title: "Prepare your journey", description: "Track documents, bookings and airport tasks", href: "/checklist" },
 ];
