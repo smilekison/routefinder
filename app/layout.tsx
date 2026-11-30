@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     "flight connections",
     "airport alternatives",
     "travel budget planner",
+    "day-by-day itinerary planner",
+    "travel activities and experiences",
   ],
   openGraph: {
     type: "website",
