@@ -33,3 +33,49 @@ describe("multi-hop route graph",()=>{
   expect(composeRouteGraph(edges,"A","D",{maxFlightLegs:3,minimumConnectionMinutes:180})).toHaveLength(0);
  });
 });
+
+import { composeMultiCityItineraries, selectMultiCityCandidates } from "../lib/engine/multi-city";
+describe("multi-city itinerary integrity and optimisation",()=>{
+ const seg=(from:string,to:string,departure:string,arrival:string)=>({from,to,departure,arrival,carrier:"XX",durationMinutes:60,baggageIncluded:null,source:"test"});
+ const option=(id:string,from:string,to:string,departure:string,arrival:string,duration:number,cost:number):RouteOption=>({...route(id,cost,duration,"LOW",[seg(from,to,departure,arrival)]),bookingId:id});
+ const request={
+  origins:["A"],destination:"C",departureDate:"2027-01-01",tripType:"multi_city" as const,
+  multiCityLegs:[{origin:"A",destination:"B",departureDate:"2027-01-01"},{origin:"B",destination:"C",departureDate:"2027-01-03"}],
+  adults:1,checkedBags:1,allowSelfTransfer:false,allowGround:false,currency:"EUR"
+ };
+ it("rejects provider results that do not match the requested leg endpoints",()=>{
+  const result=composeMultiCityItineraries([
+   [option("wrong","A","X","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",60,100)],
+   [option("bc","B","C","2027-01-03T08:00:00Z","2027-01-03T09:00:00Z",60,100)]
+  ],request);
+  expect(result).toHaveLength(0);
+ });
+ it("rejects broken or backwards segment connections inside a leg",()=>{
+  const broken={...option("broken","A","B","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",60,100),segments:[
+   seg("A","X","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z"),
+   seg("Y","B","2027-01-01T10:00:00Z","2027-01-01T11:00:00Z")
+  ]};
+  expect(composeMultiCityItineraries([[broken],[option("bc","B","C","2027-01-03T08:00:00Z","2027-01-03T09:00:00Z",60,100)]],request)).toHaveLength(0);
+ });
+ it("preserves each requested city leg and separates flight time from whole-trip elapsed time",()=>{
+  const result=composeMultiCityItineraries([
+   [option("ab","A","B","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",60,100)],
+   [option("bc","B","C","2027-01-03T08:00:00Z","2027-01-03T09:00:00Z",60,120)]
+  ],request);
+  expect(result).toHaveLength(1);
+  expect(result[0].durationMinutes).toBe(120);
+  expect(result[0].totalElapsedMinutes).toBe(2940);
+  expect(result[0].journeyLegs?.map(leg=>[leg.origin,leg.destination,leg.segmentStart,leg.segmentEnd])).toEqual([["A","B",0,0],["B","C",1,1]]);
+ });
+ it("keeps a fastest candidate even when it is not among the cheapest",()=>{
+  const candidates=[option("cheap-1","A","B","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",600,100),option("cheap-2","A","B","2027-01-01T10:00:00Z","2027-01-01T11:00:00Z",500,110),option("fast","A","B","2027-01-01T12:00:00Z","2027-01-01T13:00:00Z",100,500)];
+  expect(selectMultiCityCandidates(candidates,2).map(item=>item.id)).toContain("fast");
+ });
+ it("rejects inter-city departures that leave too soon after arrival",()=>{
+  const result=composeMultiCityItineraries([
+   [option("ab","A","B","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",60,100)],
+   [option("bc","B","C","2027-01-01T10:00:00Z","2027-01-01T11:00:00Z",60,100)]
+  ],{...request,multiCityLegs:[request.multiCityLegs[0],{...request.multiCityLegs[1],departureDate:"2027-01-01"}]});
+  expect(result).toHaveLength(0);
+ });
+});
