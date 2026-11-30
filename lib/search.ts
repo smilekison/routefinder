@@ -176,6 +176,8 @@ async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amad
   const legRequest: SearchRequest = {
    ...request, origins: [leg.origin], destination: leg.destination, departureDate: leg.departureDate,
    returnDate: undefined, tripType: "one_way", multiCityLegs: undefined, destinationAirports: undefined,
+   // The user's maxPrice applies to all multi-city legs combined.
+   maxPrice: undefined,
    allowSelfTransfer: false
   };
   if (provider !== "demo" && !budget.tryReserve()) return { routes: [] as RouteOption[], failed: true, skipped: true };
