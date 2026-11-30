@@ -2,31 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navigationIcons } from "@/features/shared/components/navigation-icons";
-import {
-  ArrowLeftRight,
-  Bell,
-  Bookmark,
-  BookOpen,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  LayoutDashboard,
-  ListChecks,
-  Menu,
-  PlaneLanding,
-  PlaneTakeoff,
-  Route,
-  Search,
-  Settings,
-  WalletCards,
-  X,
-} from "lucide-react";
 import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Menu, PlaneTakeoff, X } from "lucide-react";
+import { navigationIcons } from "@/features/shared/components/navigation-icons";
 import { navigation } from "@/features/shared/navigation";
 import { AppFooter } from "@/features/shared/components/app-footer";
-
-
 
 type NavigationGroup = "workspace" | "manage";
 
