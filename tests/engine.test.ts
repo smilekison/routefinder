@@ -79,3 +79,14 @@ describe("multi-city itinerary integrity and optimisation",()=>{
   expect(result).toHaveLength(0);
  });
 });
+
+it("applies the maximum price to the complete multi-city journey",()=>{
+ const cheap=(id:string,from:string,to:string,departure:string,arrival:string,cost:number):RouteOption=>({...route(id,cost,60,"LOW",[{from,to,departure,arrival,carrier:"XX",durationMinutes:60,baggageIncluded:true,source:"test"}])});
+ const legs=[
+  [cheap("ab","A","B","2027-01-01T08:00:00Z","2027-01-01T09:00:00Z",120)],
+  [cheap("bc","B","C","2027-01-03T08:00:00Z","2027-01-03T09:00:00Z",140)]
+ ];
+ const request={origins:["A"],destination:"C",departureDate:"2027-01-01",tripType:"multi_city" as const,multiCityLegs:[{origin:"A",destination:"B",departureDate:"2027-01-01"},{origin:"B",destination:"C",departureDate:"2027-01-03"}],adults:1,checkedBags:0,allowSelfTransfer:false,allowGround:false,currency:"EUR",maxPrice:250};
+ expect(composeMultiCityItineraries(legs,request)).toHaveLength(0);
+ expect(composeMultiCityItineraries(legs,{...request,maxPrice:260})).toHaveLength(1);
+});
