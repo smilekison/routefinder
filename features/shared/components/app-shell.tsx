@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { navigationIcons } from "@/features/shared/components/navigation-icons";
 import {
   ArrowLeftRight,
   Bell,
