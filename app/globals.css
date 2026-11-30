@@ -442,3 +442,15 @@ body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,s
 
 /* Dedicated help and guidance page */
 .help-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.help-topic{display:flex;align-items:flex-start;gap:13px}.help-topic p{margin:0;color:#687890;font-size:13px;line-height:1.7}.help-links{display:flex;gap:10px;flex-wrap:wrap}.help-links a{display:inline-flex;align-items:center;gap:7px;background:#f4f7fc;border:1px solid #e5eaf2;border-radius:9px;padding:10px 12px;color:#315fce;font-size:12px;font-weight:700}.help-links a:hover{background:#eef3ff;border-color:#ccd9f5}@media(max-width:760px){.help-grid{grid-template-columns:1fr}}
+
+/* Explainable route confidence: transparent checks, never a booking guarantee */
+.route-confidence{margin:14px 0 0;padding:13px 15px;border:1px solid #e5eaf2;border-radius:12px;background:#fbfcfe}
+.route-confidence-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#34435b}
+.route-confidence-heading span{font-weight:750;color:#315fce;font-variant-numeric:tabular-nums}
+.route-confidence-track{height:6px;margin-top:9px;overflow:hidden;border-radius:20px;background:#e8edf5}
+.route-confidence-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d69a35,#315fce)}
+.route-confidence p,.route-confidence li{font-size:11px;line-height:1.55;color:#718096}
+.route-confidence p{margin:8px 0 0}
+.route-confidence ul{margin:6px 0 0;padding-left:18px}
+.route-confidence li+li{margin-top:3px}
+@media(prefers-reduced-motion:reduce){.route-confidence-track span{transition:none}}
