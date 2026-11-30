@@ -1,2 +1,0 @@
-export function formatMoney(amount:number,currency:string,locale="en-GB"){try{return new Intl.NumberFormat(locale,{style:"currency",currency,maximumFractionDigits:0}).format(amount);}catch{return currency+" "+Math.round(amount).toLocaleString(locale);}}
-export function formatDuration(minutes:number){if(!Number.isFinite(minutes)||minutes<0)return "Duration unavailable";const days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60),mins=minutes%60;return(days?days+"d ":"")+(hours?hours+"h ":"")+mins+"m";}

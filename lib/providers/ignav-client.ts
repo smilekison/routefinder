@@ -1,4 +1,0 @@
-const BASE="https://ignav.com/api";
-export function getIgnavKey(){const key=process.env.IGNAV_API_KEY;if(!key)throw new Error("Add IGNAV_API_KEY to the server environment to enable live fares.");return key;}
-export async function ignavPost<T>(path:string,body:unknown):Promise<T>{const r=await fetch(BASE+path,{method:"POST",headers:{"X-Api-Key":getIgnavKey(),"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(25000)});if(!r.ok){const detail=await r.text().catch(()=>"");const e=new Error("Flight provider returned "+r.status+(detail?": "+detail.slice(0,250):"")) as Error&{status?:number};e.status=r.status;throw e;}return r.json() as Promise<T>;}
-export async function ignavGet<T>(path:string):Promise<T>{const r=await fetch(BASE+path,{headers:{"X-Api-Key":getIgnavKey()},cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error("Flight provider returned "+r.status);return r.json() as Promise<T>;}
