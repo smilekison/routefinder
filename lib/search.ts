@@ -6,7 +6,7 @@ import { demoRoutes } from "./providers/demo";
 import { rankRoutes } from "./engine/optimizer";
 import { composeSelfTransfers } from "./engine/route-composer";
 import { composeRouteGraph } from "./engine/route-graph";
-import { composeMultiCityItineraries } from "./engine/multi-city";
+import { composeMultiCityItineraries, selectMultiCityCandidates } from "./engine/multi-city";
 import { selectHubCandidates } from "./engine/hub-discovery";
 import { getServerSearchProfile } from "@/features/search/lib/search-profile";
 import { createProviderRequestBudget, reserveAvailableOrigins, type ProviderRequestBudget } from "./engine/provider-request-budget";
@@ -189,7 +189,7 @@ async function searchMultiCity(request: SearchRequest, provider: "ignav" | "amad
   }
  });
  const options = results.map(result => result.routes);
- const rankedOptions = options.map(items => rankRoutes(items).slice(0, 12));
+ const rankedOptions = options.map(items => selectMultiCityCandidates(items, 12));
  const routes = composeMultiCityItineraries(rankedOptions, request, 40);
  const failedLegs = results.flatMap((result, index) => result.failed ? [index + 1] : []);
  return {
